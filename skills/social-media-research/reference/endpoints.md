@@ -6,7 +6,7 @@ Endpoints this skill uses, grouped by platform. Call them via `scripts/crawlora.
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**143 endpoints across 11 platform group(s).**
+**167 endpoints across 11 platform group(s).**
 
 ## Instagram (5)
 
@@ -40,7 +40,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Retrieve paginated Instagram user posts. Returns public posts and Reels from the logged-out Posts tab for an Instagram username. Each item exposes the fields available in Instagram's public grid; source-omitted metrics and dimensions are not inferred. Pass `paging_info.max_id` back as `max_id` for the next page.
 - **Params:** `max_id` (string, optional) — Opaque cursor from the previous response's paging_info.max_id; `username` (string, **required**) — Instagram username, optionally prefixed with @
 
-## TikTok (68)
+## TikTok (67)
 
 ### `tiktok_category`
 
@@ -77,12 +77,6 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /tiktok/creative-center/hashtags`
 - **What:** Retrieve TikTok Creative Center trending hashtags. Returns TikTok Creative Center's ranked trending hashtags for a country, period, and optional industry. TikTok gates this endpoint's full result set behind a logged-in TikTok One account: an anonymous request always receives at most 3 hashtags per filter combination regardless of country, period, or industry, so selecting an industry returns that industry's own ranked top three. See the filters endpoint for the complete country, period, and industry value lists.
 - **Params:** `country_code` (string, **required**) — ISO-2 country code; `industry_id` (string, optional) — Creative Center industry id to restrict the ranking to; `period` (integer, optional) — Lookback window in days
-
-### `tiktok_creative_center_top_content`
-
-- **HTTP:** `GET /tiktok/creative-center/top-content`
-- **What:** Retrieve TikTok Creative Center top content. Returns TikTok Creative Center's current Top Content set: four top-performing branded videos, each with the video object (anonymous MP4 and cover URLs), engagement metrics, the author profile and follower count, and (by default) the video's top comments plus keyword mention counts derived from them. The set is a daily snapshot and there is no pagination or historical query; the four titles rotate when the snapshot changes. Set include_comments=false for a smaller response with only video, author, and metrics.
-- **Params:** `include_comments` (boolean, optional) — Include each object's top comments and comment-keyword counts
 
 ### `tiktok_creative_center_videos`
 
@@ -455,7 +449,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `threads_post`
 
 - **HTTP:** `GET /threads/post/{username}/{code}`
-- **What:** Retrieve a public Threads post. Returns one public Threads post by `username` (with or without a leading `@`) and the post `code` from its URL. The response has the post text, canonical URL, preview image URL, and the author's id, name and username. Replies and logged-in fields are not included. An unavailable post returns 404.
+- **What:** Retrieve a public Threads post. Returns one public Threads post by `username` (with or without a leading `@`) and the post `code` from its URL. The response includes the text, canonical URL, preview image, and author, plus post ID, timestamp, engagement counts, media, and topic when available. An unavailable post returns 404.
 - **Params:** `code` (string, **required**) — Threads post code; `username` (string, **required**) — Threads username
 
 ### `threads_post_replies`
@@ -467,7 +461,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `threads_profile`
 
 - **HTTP:** `GET /threads/profile/{username}`
-- **What:** Retrieve a public Threads profile. Returns a public Threads profile by `username` (with or without a leading `@`): name, profile URL, biography, avatar URL, `followers_count` and `threads_count`. Counts are derived from the compact figures shown on the profile page. An unavailable profile returns 404.
+- **What:** Retrieve a public Threads profile. Returns a public Threads profile by `username` (with or without a leading `@`): name, profile URL, biography, avatar URL, `followers_count` and `threads_count`. Counts are derived from the compact figures shown on the profile page. The profile ID, verification state, and bio links are included when available. An unavailable profile returns 404.
 - **Params:** `username` (string, **required**) — Threads username
 
 ### `threads_profile_media`
@@ -503,7 +497,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `threads_search`
 
 - **HTTP:** `GET /threads/search`
-- **What:** Search public Threads posts. Returns the public first page of Threads search results for a query. `sort` supports `top` and `recent`; `pagination_limited` marks the logged-out login wall because search has no continuation cursor. Author and date filters in Threads require login and are not exposed here.
+- **What:** Search public Threads posts. Returns the first public page of Threads search results for a query. Request `top` or `recent`. The response reports `sort: top` and `requested_sort: recent` when Threads redirects a Recent request to its default search page. `pagination_limited` marks the login wall for more results.
 - **Params:** `q` (string, **required**) — Search query (1-100 characters); `sort` (string, optional) — Result order; defaults to top
 
 ### `threads_topic_search`
@@ -580,7 +574,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Bluesky's current trending topics. Returns Bluesky's current trending topics and suggested feeds, each with a link to its feed. This surface is less stable than the rest of this family -- Bluesky may change its shape without notice.
 - **Params:** _none_
 
-## X (3)
+## X (8)
 
 ### `x_post`
 
@@ -588,17 +582,47 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Retrieve an X post. Returns a public X post by numeric post id, including author, text, visible metrics, and a quoted post preview when present.
 - **Params:** `id` (string, **required**) — X post id; `username` (string, optional) — Expected author username. When provided, mismatched authors return 404.
 
+### `x_post_detail`
+
+- **HTTP:** `GET /x/post/{id}/detail`
+- **What:** Retrieve full public X post detail. Returns the rich public payload for one X post: full text (including long-form note text), creation time, language, author, complete interaction counts (replies, reposts, likes, bookmarks, quotes, views), media attachments with dimensions and video URLs, hashtags, mentions, expanded URLs, and a quoted-post preview. Use this when `x_post`'s smaller page-parsed payload is not enough; it reads the same public post X's logged-out client receives and does not require login.
+- **Params:** `id` (string, **required**) — X post id
+
 ### `x_profile`
 
 - **HTTP:** `GET /x/profile/{username}`
 - **What:** Retrieve an X profile. Returns the public profile of an X account by `username`, with or without a leading `@`: name, description, location, avatar and banner images, creation date, verification flags, and `metrics` for followers, following, posts, likes, listed and media. `verified_type` and `affiliate_label` appear only when the account has them. Returns 404 when the profile is not public.
 - **Params:** `username` (string, **required**) — X username
 
+### `x_profile_highlights`
+
+- **HTTP:** `GET /x/profile/{username}/highlights`
+- **What:** List public X profile highlights. Returns a page of an X profile's curated `highlights` timeline: the posts X selects for the profile's Highlights area, not the chronological timeline. This feed is curated rather than real-time and can lag the profile's newest posts. Pass `next_cursor` back as `cursor` to fetch the next page; a page with `has_more: false` and no `next_cursor` is the end of the list.
+- **Params:** `cursor` (string, optional) — Opaque pagination cursor from a previous page's next_cursor.; `limit` (integer, optional) — Maximum posts returned per page. Defaults to 20 and must be 1-50.; `username` (string, **required**) — X username
+
 ### `x_profile_posts`
 
 - **HTTP:** `GET /x/profile/{username}/posts`
 - **What:** List public X profile posts. Returns posts present in the first public profile page payload for an X username. The endpoint does not paginate replies, media-only tabs, or search results.
 - **Params:** `limit` (integer, optional) — Maximum posts returned from the first page payload. Defaults to 20 and must be 1-50.; `username` (string, **required**) — X username
+
+### `x_trending`
+
+- **HTTP:** `GET /x/trending`
+- **What:** List public X trending posts. Returns the posts in X's logged-out trending timeline, newest first as X serves them. This is a post feed, not a trends/topic list: the payload carries no trend names, ranks, or categories. X returns one fixed set per call (no pagination cursor) and may include fewer than twenty posts.
+- **Params:** _none_
+
+### `x_trends`
+
+- **HTTP:** `GET /x/trends`
+- **What:** List X trending topics for a location. Returns X's trending topics for one WOEID location: each trend's name, the search query and URL X links it to, whether it is promoted, and X's tweet-volume estimate when X supplies one. This is the topics list that complements `x_trending` (which returns posts); it is not a paginated search. `woeid` defaults to `1` (Worldwide); discover the complete accepted value space with `x_trends_locations`. X returns one fixed set per call (no cursor) with up to fifty trends, and `tweet_volume` is null for many trends.
+- **Params:** `woeid` (integer, optional) — X trends location WOEID. Defaults to 1 (Worldwide); use x_trends_locations to list valid values.
+
+### `x_trends_locations`
+
+- **HTTP:** `GET /x/trends/locations`
+- **What:** List or resolve X trends locations. Without coordinates, returns X's complete trends location catalog: each location's name, WOEID, place type, parent WOEID, country and ISO country code. Pass those WOEIDs to `x_trends` for that location's trending topics. With both `lat` and `long`, resolves the single nearest catalog location instead of listing the catalog; both coordinates are required together.
+- **Params:** `lat` (number, optional) — Latitude (-90 to 90) for nearest-location resolution; requires long.; `long` (number, optional) — Longitude (-180 to 180) for nearest-location resolution; requires lat.
 
 ## Pinterest (8)
 
@@ -693,10 +717,10 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `facebook_page`
 
 - **HTTP:** `GET /facebook/{page}`
-- **What:** Get Facebook page details. Fetches public data about a Facebook Page given its page ID, vanity name, or full page URL: name, follower/like counts, intro, category, business hours/price range, review count, and any public contact details (email, phone, address, website, WhatsApp number) exposed on the Page's About tab.
+- **What:** Get Facebook page details. Fetches public data about a Facebook Page given its page ID, vanity name, or full page URL: name, follower/like counts, intro, category, business hours/price range, review count, stable numeric page id, and any public contact details (email, phone, address, website, WhatsApp number) exposed on the Page's About tab. Also returns the Page's most recent public timeline entries (up to 5) with per-post message, publish time, attachment type, image and reaction/comment/share counts, plus its verified badge, when Facebook's public page-embed widget carries them for that Page.
 - **Params:** `page` (string, **required**) — Facebook Page reference: vanity name, handle, profile.php id, or full Facebook URL
 
-## Reddit (19)
+## Reddit (39)
 
 ### `reddit_archive_comments_ids`
 
@@ -740,16 +764,28 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get historical Reddit archive time series. Returns Arctic Shift's native time-series values. Supply an absolute creation-time range and a precision; ranges that could exceed 1,000 points are rejected. Counts, score sums, and retrieval-delay sums are archive metrics, not current Reddit totals. Arctic Shift says time-series data may be approximate and take hours or days to update.
 - **Params:** `created_after` (string, **required**) — Absolute start time: epoch seconds/milliseconds or ISO 8601; `created_before` (string, **required**) — Absolute end time: epoch seconds/milliseconds or ISO 8601; `metric` (string, **required**) — Archive metric; `precision` (string, **required**) — Time bucket precision; `subreddit` (string, optional) — Optional subreddit scope; required for subreddit_subscribers, and unsupported for retrieval-delay metrics
 
+### `reddit_comment`
+
+- **HTTP:** `GET /reddit/comment/{id}`
+- **What:** Get a Reddit comment. Returns one comment by id with its author, body, score, permalink and the post context (`post_id`, `post_title`, `subreddit`). The id accepts a `t1_` comment id or a Reddit comment URL. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, a malformed id returns 400, an unknown or removed comment returns 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** `id` (string, **required**) — Comment id with or without t1_, or a comment URL
+
+### `reddit_comment_awards`
+
+- **HTTP:** `GET /reddit/comment/{id}/awards`
+- **What:** Get Reddit comment awards. Returns the award types a comment received, with each award's id, name, description, icon and tags plus how many times it was given. A comment without awards returns 200 with an empty `awards` list. The id accepts a `t1_` comment id or a Reddit comment URL. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, a malformed id returns 400, an unknown comment returns 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** `id` (string, **required**) — Comment id with or without t1_, or a comment URL
+
 ### `reddit_comments`
 
 - **HTTP:** `GET /reddit/comments/{id}`
-- **What:** Get Reddit post comments. Returns a Reddit post with its public comments. The default mode is 1 credit. Set `include_metrics=true` to return the comments with public net score and award count plus post engagement metrics for 3 credits. Large threads may expose only an initial comment subset. Reddit does not expose per-comment upvote ratios or exact upvote/downvote totals anonymously. A post that exists but has no comments yet returns a 200 response with an empty comments list; a post that does not exist returns 404, and a temporary block or upstream failure returns 503 (retryable) rather than 404. If source.type is redlib, public fields and credit weights are preserved.
-- **Params:** `depth` (integer, optional) — Maximum flat comment depth returned in metrics mode.; `id` (string, **required**) — Reddit post id or t3_ id; `include_metrics` (boolean, optional) — Include public post and per-comment engagement metrics; costs 3 credits instead of 1; `limit` (integer, optional) — Maximum comments returned, defaults to 25 and clamps to 100; `sort` (string, optional) — Comment order: confidence, top, new, controversial, old, or qa. Applied to the anonymous HTML request when metrics are enabled.
+- **What:** Get Reddit post comments. Returns a Reddit post with its public comments, including post engagement metrics and per-comment public score and award count, in one 3-credit request. Large threads may expose only an initial comment subset. Reddit does not expose per-comment upvote ratios or exact upvote/downvote totals anonymously. A post that exists but has no comments yet returns a 200 response with an empty comments list; a post that does not exist returns 404, and a temporary block or upstream failure returns 503 (retryable) rather than 404. If source.type is app, the data was read through Reddit's authenticated app surface and the public fields and credit weight are preserved.
+- **Params:** `depth` (integer, optional) — Maximum flat comment depth returned.; `id` (string, **required**) — Reddit post id or t3_ id; `limit` (integer, optional) — Maximum comments returned, defaults to 25 and clamps to 100; `sort` (string, optional) — Comment order: confidence, top, new, controversial, old, or qa.
 
 ### `reddit_domain_posts`
 
 - **HTTP:** `GET /reddit/domain/{domain}/posts`
-- **What:** List Reddit domain posts. Returns public posts submitted from a linked domain. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is redlib, public fields and credit weights are preserved.
+- **What:** List Reddit domain posts. Returns public posts submitted from a linked domain. The app source serves this listing when the native feed fails. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is app, the data was read through Reddit's authenticated app surface and the public fields and credit weights are preserved.
 - **Params:** `after` (string, optional) — Reddit pagination token; `domain` (string, **required**) — Domain hostname, without scheme or path; `limit` (integer, optional) — Maximum posts, defaults to 25 and clamps to 100; `sort` (string, optional) — Sort: hot, new, top, or rising; `time` (string, optional) — Time window for top sort: hour, day, week, month, year, or all
 
 ### `reddit_leads`
@@ -758,59 +794,167 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Find Reddit buying-intent leads. Scans a Reddit search page for people actively asking for a product or service, scores each post 0-10 for buying intent, and returns them ranked highest-first with the signals that fired. Self-promotion, hiring posts, freelancer service adverts, revenue-milestone posts, duplicate reposts, and Title Case article headlines are filtered out before scoring. A deterministic prefilter always runs; when `classifier` resolves to `llm` the surviving candidates are additionally refined in one batched model call. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. The lead-response fields and credit weights are preserved regardless of the underlying Reddit data source.
 - **Params:** `classifier` (string, optional) — Classifier: auto uses the model when configured, heuristic skips it, llm requires it; `limit` (integer, optional) — Maximum leads returned, defaults to 25 and clamps to 100; `min_score` (integer, optional) — Minimum buying-intent score to return, 0-10, defaults to 4; `q` (string, **required**) — What you offer, in plain language; `sort` (string, optional) — Sort: relevance, hot, new, top, or comments; `subreddit` (string, optional) — Restrict the search to a subreddit name, without r/; `time` (string, optional) — Time window: hour, day, week, month, year, or all
 
+### `reddit_popular`
+
+- **HTTP:** `GET /reddit/popular`
+- **What:** List Reddit popular posts. Returns posts from Reddit's public popular feed. The feed exposes `hot` and `top`; `top` accepts a time window. This route reads Reddit's authenticated app surface, so it requires the app source to be enabled; a disabled source returns a retryable 503. Invalid sort/time values or limits return 400; empty feeds return 404; upstream blocks and rate limits return 503 with a `Retry-After` header.
+- **Params:** `after` (string, optional) — Pagination cursor from a previous response; `limit` (integer, optional) — Maximum posts, defaults to 25 and clamps to 100; `sort` (string, optional) — Sort order: hot or top; `time` (string, optional) — Time window for top: hour, day, week, month, year, or all
+
 ### `reddit_post`
 
 - **HTTP:** `GET /reddit/post/{id}`
-- **What:** Get Reddit post. Returns a public Reddit post. The default mode is 1 credit. Set `include_metrics=true` to return public net score, upvote ratio, comment count, award count, and estimated upvote/downvote totals for 3 credits. Reddit fuzzes voting data, so estimates are approximate; share, repost/crosspost, and view counts are not exposed anonymously. If source.type is redlib, public fields and credit weights are preserved.
-- **Params:** `id` (string, **required**) — Reddit post id or t3_ id; `include_metrics` (boolean, optional) — Include public engagement metrics; costs 3 credits instead of 1
+- **What:** Get Reddit post. Returns a public Reddit post with public engagement metrics (net score, upvote ratio, comment count, award count, and approximate upvote/downvote totals) in one 3-credit request. Reddit fuzzes voting data, so the vote totals are estimates; share, repost/crosspost and view counts are not exposed anonymously. If source.type is app, the data was read through Reddit's authenticated app surface and the public fields and credit weight are preserved.
+- **Params:** `id` (string, **required**) — Reddit post id or t3_ id
+
+### `reddit_post_awards`
+
+- **HTTP:** `GET /reddit/post/{id}/awards`
+- **What:** Get Reddit post awards. Returns the award types a post received, with each award's id, name, description, icon and tags plus how many times it was given. An unawarded post returns 200 with an empty `awards` list. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, an invalid post id returns 400, an unknown post returns 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** `id` (string, **required**) — Reddit post id or t3_ id
+
+### `reddit_posts_by_ids`
+
+- **HTTP:** `GET /reddit/posts/ids`
+- **What:** Get Reddit posts by ids. Looks up 1 to 100 comma-separated Reddit post ids in one app-surface request and returns the resolved posts in input order, with ids that did not resolve listed in `missing_ids`. This route reads Reddit's authenticated app surface, so it requires the app source to be enabled; a disabled source returns a retryable 503. A missing, malformed, duplicate-only or oversized id list returns 400; when none of the ids resolve the response is 404.
+- **Params:** `ids` (string, **required**) — Comma-separated post ids, with or without the t3_ prefix (maximum 100)
 
 ### `reddit_search`
 
 - **HTTP:** `GET /reddit/search`
-- **What:** Search Reddit posts. Searches public Reddit content and returns public post entries. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is redlib, public fields and credit weights are preserved.
+- **What:** Search Reddit posts. Searches public Reddit content and returns public post entries. The app source (source.type=app) is the default because anonymous Reddit search is blocked; `sort`, `time`, and `subreddit` map to the app's own search filters. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is app, the data was read through Reddit's authenticated app surface and the public fields and credit weights are preserved.
 - **Params:** `after` (string, optional) — Reddit pagination token; `limit` (integer, optional) — Maximum posts, defaults to 25 and clamps to 100; `q` (string, **required**) — Search keywords; `sort` (string, optional) — Sort: relevance, hot, new, top, or comments; `subreddit` (string, optional) — Restrict search to a subreddit name, without r/; `time` (string, optional) — Time window for top/comments sorts: hour, day, week, month, year, or all
+
+### `reddit_search_comments`
+
+- **HTTP:** `GET /reddit/search/comments`
+- **What:** Search Reddit comments. Searches comments across public Reddit and returns them with the post id, post title and subreddit each comment belongs to. Comment scores are included. This route reads Reddit's authenticated app surface, so it requires the app source to be enabled; a disabled source returns a retryable 503. Invalid sort/time values or limits return 400; empty result sets return 404; upstream blocks and rate limits return 503 with a `Retry-After` header.
+- **Params:** `after` (string, optional) — Opaque app pagination cursor from a previous response; `limit` (integer, optional) — Maximum comments, defaults to 25 and clamps to 100; `q` (string, **required**) — Search keywords; `sort` (string, optional) — Sort: relevance, hot, new, top, or comments; `subreddit` (string, optional) — Restrict search to a subreddit name, without r/; `time` (string, optional) — Time window for top/comments sorts: hour, day, week, month, year, or all
+
+### `reddit_search_people`
+
+- **HTTP:** `GET /reddit/search/people`
+- **What:** Search Reddit people. Searches public Reddit accounts by username or profile keyword and returns matching users with karma, avatar, follower settings and profile URL. This route reads Reddit's authenticated app surface, so it requires the app source to be enabled; a disabled source returns a retryable 503. An invalid sort or limit returns 400; no matches return 404; upstream blocks and rate limits return 503 with a `Retry-After` header. `after` is the app's opaque page cursor.
+- **Params:** `after` (string, optional) — Opaque app pagination cursor from a previous response; `limit` (integer, optional) — Maximum people, defaults to 25 and clamps to 100; `q` (string, **required**) — Username or profile keyword; `sort` (string, optional) — Sort: relevance, hot, new, top, or comments
 
 ### `reddit_subreddit_about`
 
 - **HTTP:** `GET /reddit/subreddit/{subreddit}/about`
-- **What:** Get Reddit subreddit metadata. Returns public metadata and sample posts for a subreddit. Subscriber counts, icons, and banners are omitted because they are not available on anonymous Reddit pages. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is redlib, public fields and credit weights are preserved.
+- **What:** Get Reddit subreddit metadata. Returns public metadata and sample posts for a subreddit. Community counts, description, type, icon, banner, and creation time are populated when the app source (source.type=app) serves the request and are omitted when the anonymous native or Redlib source has no such fields. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is app, the data was read through Reddit's authenticated app surface and the public fields and credit weights are preserved.
 - **Params:** `limit` (integer, optional) — Maximum sample posts inspected, defaults to 25 and clamps to 100; `subreddit` (string, **required**) — Subreddit name, without r/
 
 ### `reddit_subreddit_comments`
 
 - **HTTP:** `GET /reddit/subreddit/{subreddit}/comments`
-- **What:** List Reddit subreddit comments. Returns flat public comment entries from a subreddit latest-comments feed. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is redlib, public fields and credit weights are preserved.
+- **What:** List Reddit subreddit comments. Returns flat public comment entries from a subreddit latest-comments feed. When the native and Redlib sources are unavailable, the app source scans the community's five most recent listings, reads each post's newest comments and merges them newest-first with post context; unavailable posts are skipped and the aggregation serves the first page only. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is redlib, public fields and credit weights are preserved.
 - **Params:** `after` (string, optional) — Reddit pagination token; `limit` (integer, optional) — Maximum comments, defaults to 25 and clamps to 100; `subreddit` (string, **required**) — Subreddit name, without r/
+
+### `reddit_subreddit_flairs`
+
+- **HTTP:** `GET /reddit/subreddit/{subreddit}/flairs`
+- **What:** List Reddit community post flairs. Returns a community's public post flair templates (tags) with their ids, text, type, layout colors and moderation flags. `type` is `text` or `richtext`; `allowable_content` is `ALL`, `TEXT` or `LINK`; `text_color` is `DARK` or `LIGHT`. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, an invalid subreddit returns 400, an unknown community or one without public flairs returns 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** `subreddit` (string, **required**) — Subreddit name, without r/
+
+### `reddit_subreddit_highlights`
+
+- **HTTP:** `GET /reddit/subreddit/{subreddit}/highlights`
+- **What:** List Reddit community highlights. Lists the posts a community currently highlights, each with its optional label, expiry and normalized post fields. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, an invalid subreddit returns 400, an unknown community or one without highlights returns 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** `subreddit` (string, **required**) — Subreddit name, without r/
+
+### `reddit_subreddit_leaderboard_categories`
+
+- **HTTP:** `GET /reddit/subreddit/{subreddit}/leaderboard/categories`
+- **What:** List Reddit community leaderboard categories. Lists the community leaderboard categories Reddit exposes for a subreddit, with each category's id, name, description, active flag, cadence labels and selectable periods. Reddit serves the category vocabulary publicly but returns a null ranking for anonymous callers, so ranking rows are not exposed by this API. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, an invalid subreddit returns 400, an unknown community returns 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** `subreddit` (string, **required**) — Subreddit name, without r/
 
 ### `reddit_subreddit_posts`
 
 - **HTTP:** `GET /reddit/subreddit/{subreddit}/posts`
-- **What:** List Reddit subreddit posts. Returns public posts from a subreddit. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is redlib, public fields and credit weights are preserved.
-- **Params:** `after` (string, optional) — Reddit pagination token; `limit` (integer, optional) — Maximum posts, defaults to 25 and clamps to 100; `sort` (string, optional) — Sort: hot, new, top, or rising; `subreddit` (string, **required**) — Subreddit name, without r/; `time` (string, optional) — Time window for top sort: hour, day, week, month, year, or all
+- **What:** List Reddit subreddit posts. Returns public posts from a subreddit. `sort=hot`, `sort=top` and `sort=controversial` are served by the authenticated app listing when the native feed fails, while `sort=new` and `sort=rising` are served by the app feed surface (its page size is upstream-controlled, so `limit` is an upper bound and posts carry the fields that feed exposes). A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is app, the data was read through Reddit's authenticated app surface and the public fields and credit weights are preserved.
+- **Params:** `after` (string, optional) — Reddit pagination token; `limit` (integer, optional) — Maximum posts, defaults to 25 and clamps to 100; `sort` (string, optional) — Sort: hot, new, top, rising, or controversial; `subreddit` (string, **required**) — Subreddit name, without r/; `time` (string, optional) — Time window for top sort: hour, day, week, month, year, or all
+
+### `reddit_subreddit_rules`
+
+- **HTTP:** `GET /reddit/subreddit/{subreddit}/rules`
+- **What:** Get Reddit community rules. Returns a community's public posting rules plus the Reddit-wide site rules shown with them. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, an invalid subreddit returns 400, an unknown community returns 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** `subreddit` (string, **required**) — Subreddit name, without r/
+
+### `reddit_subreddit_user_flairs`
+
+- **HTTP:** `GET /reddit/subreddit/{subreddit}/user-flairs`
+- **What:** List Reddit community user flairs. Returns a community's public user-flair templates (account tags): id, text, layout colors and moderation flags. `type` is `text` or `richtext`; `allowable_content` is `ALL`, `TEXT` or `LINK`; `text_color` is `DARK` or `LIGHT`. A community that offers no public user flairs returns 200 with an empty `flairs` list. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, an invalid subreddit returns 400, an unknown community returns 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** `subreddit` (string, **required**) — Subreddit name, without r/
+
+### `reddit_subreddit_wiki`
+
+- **HTTP:** `GET /reddit/subreddit/{subreddit}/wiki`
+- **What:** Get Reddit community wiki. Returns a community wiki's page tree plus the requested page content, defaulting to the `index` page. Page paths use letters, digits, underscore, hyphen and slash (for example `config/description`). This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, an invalid subreddit or page path returns 400, an unknown community or missing wiki returns 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** `page` (string, optional) — Wiki page path, defaults to index; `subreddit` (string, **required**) — Subreddit name, without r/
+
+### `reddit_subreddits_discover`
+
+- **HTTP:** `GET /reddit/subreddits/discover`
+- **What:** List Reddit community discovery feeds. Lists Reddit's public community directory feeds and returns their subreddits with subscriber counts, descriptions, types, icons and creation dates. `feed` accepts the upstream's own variants `popular`, `new` and `default` and defaults to `popular`. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, an invalid feed or limit returns 400, an empty feed returns 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** `after` (string, optional) — Pagination cursor from a previous response; `feed` (string, optional) — Community feed: popular, new, or default; `limit` (integer, optional) — Maximum communities, defaults to 25 and clamps to 100
 
 ### `reddit_subreddits_posts`
 
 - **HTTP:** `GET /reddit/subreddits/posts`
-- **What:** List Reddit multi-subreddit posts. Returns public posts from a combined multi-subreddit feed. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is redlib, public fields and credit weights are preserved.
+- **What:** List Reddit multi-subreddit posts. Returns public posts from a combined multi-subreddit feed. When the native and Redlib sources are unavailable, the app source aggregates one bounded listing per community (at most ten), deduplicates posts and merges them by score for `hot`/`top` or creation time for `new`/`rising`; unreadable communities appear in `warnings` and the aggregation serves the first merged page only. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is redlib, public fields and credit weights are preserved.
 - **Params:** `after` (string, optional) — Reddit pagination token; `limit` (integer, optional) — Maximum posts, defaults to 25 and clamps to 100; `sort` (string, optional) — Sort: hot, new, top, or rising; `subreddits` (string, **required**) — Comma-separated subreddit names, without r/, maximum 10; `time` (string, optional) — Time window for top sort: hour, day, week, month, year, or all
+
+### `reddit_subreddits_search`
+
+- **HTTP:** `GET /reddit/subreddits/search`
+- **What:** Search Reddit communities. Searches Reddit's public community directory and returns matching subreddits with subscriber counts and descriptions. This route reads Reddit's authenticated app surface, so it requires the app source to be enabled; a disabled source returns a retryable 503. A missing query or invalid limit returns 400; no matches return 404; upstream blocks and rate limits return 503 with a `Retry-After` header.
+- **Params:** `after` (string, optional) — Pagination cursor from a previous response; `limit` (integer, optional) — Maximum communities, defaults to 25 and clamps to 100; `q` (string, **required**) — Community name search query
+
+### `reddit_subreddits_suggest`
+
+- **HTTP:** `GET /reddit/subreddits/suggest`
+- **What:** Suggest Reddit communities. Returns community typeahead suggestions for a prefix or name, with display name, subscriber count, icon and NSFW flag. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, a missing query returns 400, no matches return 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** `q` (string, **required**) — Community name or prefix
+
+### `reddit_topics`
+
+- **HTTP:** `GET /reddit/topics`
+- **What:** List Reddit taxonomy topics. Lists the taxonomy topics Reddit's discovery surfaces use, with each topic's id, name, title, type and parent node ids. Use the ids as navigation context, or pass a topic's name to the search endpoints. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, invalid limits return 400, an empty taxonomy returns 404, and upstream blocks or rate limits return 503 with a `Retry-After` header. `after` is the app's opaque page cursor.
+- **Params:** `after` (string, optional) — Opaque app pagination cursor from a previous response; `limit` (integer, optional) — Maximum topics, defaults to 25 and clamps to 100
+
+### `reddit_topics_broad`
+
+- **HTTP:** `GET /reddit/topics/broad`
+- **What:** List Reddit broad topics. Lists Reddit's broad onboarding topics with their id, image and preselection flag. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, an empty taxonomy returns 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** _none_
+
+### `reddit_topics_search`
+
+- **HTTP:** `GET /reddit/topics/search`
+- **What:** Search Reddit topics. Searches Reddit's taxonomy topics and returns matching topics with id, name, title, type and parent node ids. This route reads Reddit's authenticated app surface; a disabled source returns a retryable 503, a missing query returns 400, no matches return 404, and upstream blocks or rate limits return 503 with a `Retry-After` header.
+- **Params:** `q` (string, **required**) — Topic search query
 
 ### `reddit_trends`
 
 - **HTTP:** `GET /reddit/trends`
-- **What:** List Reddit trends. Returns public posts from broad Reddit hot, new, rising, or top feeds. For subreddit-specific trends, use `/reddit/subreddit/{subreddit}/posts` with `sort=hot`, `sort=new`, `sort=rising`, or `sort=top`. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is redlib, public fields and credit weights are preserved.
+- **What:** List Reddit trends. Returns public posts from broad Reddit hot, new, rising, or top feeds. For subreddit-specific trends, use `/reddit/subreddit/{subreddit}/posts` with `sort=hot`, `sort=new`, `sort=rising`, or `sort=top`. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is app, the data was read through Reddit's authenticated app surface and the public fields and credit weights are preserved; when source.type is redlib, public fields and credit weights are also preserved.
 - **Params:** `after` (string, optional) — Reddit pagination token; `limit` (integer, optional) — Maximum posts, defaults to 25 and clamps to 100; `sort` (string, optional) — Sort: hot, new, rising, or top; `time` (string, optional) — Time window for top sort: hour, day, week, month, year, or all
 
 ### `reddit_user_comments`
 
 - **HTTP:** `GET /reddit/user/{username}/comments`
-- **What:** List Reddit user comments. Returns flat public comment entries from a public Reddit user's comments feed. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is redlib, public fields and credit weights are preserved.
+- **What:** List Reddit user comments. Returns flat public comment entries from a public Reddit user's comments feed. The app source serves this listing when the native feed fails and populates comment scores. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is app, the data was read through Reddit's authenticated app surface and the public fields and credit weights are preserved.
 - **Params:** `after` (string, optional) — Reddit pagination token; `limit` (integer, optional) — Maximum comments, defaults to 25 and clamps to 100; `username` (string, **required**) — Public Reddit username, without u/
 
 ### `reddit_user_posts`
 
 - **HTTP:** `GET /reddit/user/{username}/posts`
-- **What:** List Reddit user posts. Returns public posts from a public Reddit user's submitted feed. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is redlib, public fields and credit weights are preserved.
+- **What:** List Reddit user posts. Returns public posts from a public Reddit user's submitted feed. The app source serves this listing when the native feed fails. A `503` with a `Retry-After` header means Reddit is temporarily throttling the request; wait that many seconds and retry. If source.type is app, the data was read through Reddit's authenticated app surface and the public fields and credit weights are preserved.
 - **Params:** `after` (string, optional) — Reddit pagination token; `limit` (integer, optional) — Maximum posts, defaults to 25 and clamps to 100; `username` (string, **required**) — Public Reddit username, without u/
+
+### `reddit_user_profile`
+
+- **HTTP:** `GET /reddit/user/{username}/profile`
+- **What:** Get a Reddit user profile. Returns the public profile of a Reddit user: username, karma, post and comment counts, trophy count, avatar, banner, description and account flags. This route reads Reddit's authenticated app surface, so it requires the app source to be enabled; a disabled source returns a retryable 503. An invalid username returns 400, an unknown or deleted user returns 404, and upstream blocks and rate limits return 503 with a `Retry-After` header.
+- **Params:** `username` (string, **required**) — Public Reddit username, without u/
 
 ## Bilibili (8)
 

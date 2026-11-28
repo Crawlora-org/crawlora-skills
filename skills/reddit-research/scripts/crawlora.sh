@@ -63,21 +63,41 @@ case "$path" in
   /reddit/archive/subreddits/search) route_allowed=true ;;
   /reddit/archive/time-series) route_allowed=true ;;
   /reddit/leads) route_allowed=true ;;
+  /reddit/popular) route_allowed=true ;;
+  /reddit/posts/ids) route_allowed=true ;;
   /reddit/search) route_allowed=true ;;
+  /reddit/search/comments) route_allowed=true ;;
+  /reddit/search/people) route_allowed=true ;;
+  /reddit/subreddits/discover) route_allowed=true ;;
   /reddit/subreddits/posts) route_allowed=true ;;
+  /reddit/subreddits/search) route_allowed=true ;;
+  /reddit/subreddits/suggest) route_allowed=true ;;
+  /reddit/topics) route_allowed=true ;;
+  /reddit/topics/broad) route_allowed=true ;;
+  /reddit/topics/search) route_allowed=true ;;
   /reddit/trends) route_allowed=true ;;
 esac
 if [ "$route_allowed" = false ]; then
   route_regexes=(
   '^/reddit/archive/comments/[^/]+/tree$'
+  '^/reddit/comment/[^/]+$'
+  '^/reddit/comment/[^/]+/awards$'
   '^/reddit/comments/[^/]+$'
   '^/reddit/domain/[^/]+/posts$'
   '^/reddit/post/[^/]+$'
+  '^/reddit/post/[^/]+/awards$'
   '^/reddit/subreddit/[^/]+/about$'
   '^/reddit/subreddit/[^/]+/comments$'
+  '^/reddit/subreddit/[^/]+/flairs$'
+  '^/reddit/subreddit/[^/]+/highlights$'
+  '^/reddit/subreddit/[^/]+/leaderboard/categories$'
   '^/reddit/subreddit/[^/]+/posts$'
+  '^/reddit/subreddit/[^/]+/rules$'
+  '^/reddit/subreddit/[^/]+/user-flairs$'
+  '^/reddit/subreddit/[^/]+/wiki$'
   '^/reddit/user/[^/]+/comments$'
   '^/reddit/user/[^/]+/posts$'
+  '^/reddit/user/[^/]+/profile$'
   )
   for route_regex in ${route_regexes[@]+"${route_regexes[@]}"}; do
     if [[ "$path" =~ $route_regex ]]; then
