@@ -56,12 +56,16 @@ esac
 # segment; unlike a case '*', [^/]+ cannot consume another slash.
 route_allowed=false
 case "$path" in
-
+  /x/trending) route_allowed=true ;;
+  /x/trends) route_allowed=true ;;
+  /x/trends/locations) route_allowed=true ;;
 esac
 if [ "$route_allowed" = false ]; then
   route_regexes=(
   '^/x/post/[^/]+$'
+  '^/x/post/[^/]+/detail$'
   '^/x/profile/[^/]+$'
+  '^/x/profile/[^/]+/highlights$'
   '^/x/profile/[^/]+/posts$'
   )
   for route_regex in ${route_regexes[@]+"${route_regexes[@]}"}; do

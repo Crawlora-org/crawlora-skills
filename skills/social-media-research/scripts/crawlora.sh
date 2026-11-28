@@ -92,8 +92,18 @@ case "$path" in
   /reddit/archive/subreddits/search) route_allowed=true ;;
   /reddit/archive/time-series) route_allowed=true ;;
   /reddit/leads) route_allowed=true ;;
+  /reddit/popular) route_allowed=true ;;
+  /reddit/posts/ids) route_allowed=true ;;
   /reddit/search) route_allowed=true ;;
+  /reddit/search/comments) route_allowed=true ;;
+  /reddit/search/people) route_allowed=true ;;
+  /reddit/subreddits/discover) route_allowed=true ;;
   /reddit/subreddits/posts) route_allowed=true ;;
+  /reddit/subreddits/search) route_allowed=true ;;
+  /reddit/subreddits/suggest) route_allowed=true ;;
+  /reddit/topics) route_allowed=true ;;
+  /reddit/topics/broad) route_allowed=true ;;
+  /reddit/topics/search) route_allowed=true ;;
   /reddit/trends) route_allowed=true ;;
   /threads/search) route_allowed=true ;;
   /threads/search/topics) route_allowed=true ;;
@@ -101,7 +111,6 @@ case "$path" in
   /tiktok/comments) route_allowed=true ;;
   /tiktok/creative-center/filters) route_allowed=true ;;
   /tiktok/creative-center/hashtags) route_allowed=true ;;
-  /tiktok/creative-center/top-content) route_allowed=true ;;
   /tiktok/creative-center/videos) route_allowed=true ;;
   /tiktok/hashtags) route_allowed=true ;;
   /tiktok/mobile/anchor/list) route_allowed=true ;;
@@ -161,6 +170,9 @@ case "$path" in
   /tiktok/top-ads/spotlight) route_allowed=true ;;
   /tiktok/top-ads/suggestions) route_allowed=true ;;
   /tiktok/trending) route_allowed=true ;;
+  /x/trending) route_allowed=true ;;
+  /x/trends) route_allowed=true ;;
+  /x/trends/locations) route_allowed=true ;;
 esac
 if [ "$route_allowed" = false ]; then
   route_regexes=(
@@ -179,14 +191,24 @@ if [ "$route_allowed" = false ]; then
   '^/pinterest/user/[^/]+/boards$'
   '^/pinterest/user/[^/]+/pins$'
   '^/reddit/archive/comments/[^/]+/tree$'
+  '^/reddit/comment/[^/]+$'
+  '^/reddit/comment/[^/]+/awards$'
   '^/reddit/comments/[^/]+$'
   '^/reddit/domain/[^/]+/posts$'
   '^/reddit/post/[^/]+$'
+  '^/reddit/post/[^/]+/awards$'
   '^/reddit/subreddit/[^/]+/about$'
   '^/reddit/subreddit/[^/]+/comments$'
+  '^/reddit/subreddit/[^/]+/flairs$'
+  '^/reddit/subreddit/[^/]+/highlights$'
+  '^/reddit/subreddit/[^/]+/leaderboard/categories$'
   '^/reddit/subreddit/[^/]+/posts$'
+  '^/reddit/subreddit/[^/]+/rules$'
+  '^/reddit/subreddit/[^/]+/user-flairs$'
+  '^/reddit/subreddit/[^/]+/wiki$'
   '^/reddit/user/[^/]+/comments$'
   '^/reddit/user/[^/]+/posts$'
+  '^/reddit/user/[^/]+/profile$'
   '^/threads/post/[^/]+/[^/]+$'
   '^/threads/post/[^/]+/[^/]+/replies$'
   '^/threads/profile/[^/]+$'
@@ -200,7 +222,9 @@ if [ "$route_allowed" = false ]; then
   '^/tiktok/post/[^/]+$'
   '^/tiktok/profile/[^/]+$'
   '^/x/post/[^/]+$'
+  '^/x/post/[^/]+/detail$'
   '^/x/profile/[^/]+$'
+  '^/x/profile/[^/]+/highlights$'
   '^/x/profile/[^/]+/posts$'
   )
   for route_regex in ${route_regexes[@]+"${route_regexes[@]}"}; do

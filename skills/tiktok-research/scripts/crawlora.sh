@@ -60,7 +60,6 @@ case "$path" in
   /tiktok/comments) route_allowed=true ;;
   /tiktok/creative-center/filters) route_allowed=true ;;
   /tiktok/creative-center/hashtags) route_allowed=true ;;
-  /tiktok/creative-center/top-content) route_allowed=true ;;
   /tiktok/creative-center/videos) route_allowed=true ;;
   /tiktok/hashtags) route_allowed=true ;;
   /tiktok/mobile/anchor/list) route_allowed=true ;;
