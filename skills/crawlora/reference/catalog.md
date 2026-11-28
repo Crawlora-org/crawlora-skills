@@ -13074,7 +13074,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `itchio_sales`
 
 - **HTTP:** `GET /itchio/sales`
-- **What:** List itch.io sales and bundles. Reads the native sales, bundles or co-op bundles listing with the Goals filter: each promotion's id, type, title, path, author, discount, deal text, prices, end date, platforms, thumbnails and fundraising goal, plus the sales page's Editor's Picks.
+- **What:** List itch.io sales and bundles. Reads the native sales, bundles or co-op bundles listing with the Goals filter: each promotion's id, type, title, path, author, discount, deal text, prices, end date, platforms, thumbnails and fundraising goal, plus the sales page's Editor's Picks. During site-wide sale events (such as Black Friday) itch.io replaces the default sales listing with a sale explorer; the response then carries the event header and its discounted project cards in event and games, and items is empty.
 - **Params:** `goal` (string, optional) — Native Goals filter; `type` (string, optional) — Native listing type
 
 ### `itchio_search`
