@@ -2535,20 +2535,28 @@ case "$path" in
   /nationalpost/headlines) route_allowed=true ;;
   /nationalpost/news) route_allowed=true ;;
   /nationalpost/sections) route_allowed=true ;;
+  /nba/all-time-leaders) route_allowed=true ;;
   /nba/box-score) route_allowed=true ;;
   /nba/box-score-advanced) route_allowed=true ;;
   /nba/box-score-defensive) route_allowed=true ;;
   /nba/box-score-four-factors) route_allowed=true ;;
+  /nba/box-score-matchups) route_allowed=true ;;
   /nba/box-score-misc) route_allowed=true ;;
   /nba/box-score-player-track) route_allowed=true ;;
   /nba/box-score-scoring) route_allowed=true ;;
   /nba/box-score-summary) route_allowed=true ;;
   /nba/box-score-usage) route_allowed=true ;;
   /nba/common-all-players) route_allowed=true ;;
+  /nba/cup-standings) route_allowed=true ;;
   /nba/draft-combine-anthro) route_allowed=true ;;
+  /nba/draft-combine-drills) route_allowed=true ;;
+  /nba/draft-combine-spot-shooting) route_allowed=true ;;
+  /nba/draft-history) route_allowed=true ;;
   /nba/enums) route_allowed=true ;;
   /nba/franchise-history) route_allowed=true ;;
   /nba/game-detail) route_allowed=true ;;
+  /nba/game-finder) route_allowed=true ;;
+  /nba/game-rotation) route_allowed=true ;;
   /nba/games) route_allowed=true ;;
   /nba/homepage-leaders) route_allowed=true ;;
   /nba/homepage-v2) route_allowed=true ;;
@@ -2556,6 +2564,7 @@ case "$path" in
   /nba/hustle-stats) route_allowed=true ;;
   /nba/hustle-team) route_allowed=true ;;
   /nba/league-game-log) route_allowed=true ;;
+  /nba/league-leaders) route_allowed=true ;;
   /nba/lineup-shot-chart) route_allowed=true ;;
   /nba/lineups) route_allowed=true ;;
   /nba/news) route_allowed=true ;;
@@ -7998,20 +8007,28 @@ route_method_regexes=(
   '^GET:/nationalpost/headlines$'
   '^GET:/nationalpost/news$'
   '^GET:/nationalpost/sections$'
+  '^GET:/nba/all-time-leaders$'
   '^GET:/nba/box-score$'
   '^GET:/nba/box-score-advanced$'
   '^GET:/nba/box-score-defensive$'
   '^GET:/nba/box-score-four-factors$'
+  '^GET:/nba/box-score-matchups$'
   '^GET:/nba/box-score-misc$'
   '^GET:/nba/box-score-player-track$'
   '^GET:/nba/box-score-scoring$'
   '^GET:/nba/box-score-summary$'
   '^GET:/nba/box-score-usage$'
   '^GET:/nba/common-all-players$'
+  '^GET:/nba/cup-standings$'
   '^GET:/nba/draft-combine-anthro$'
+  '^GET:/nba/draft-combine-drills$'
+  '^GET:/nba/draft-combine-spot-shooting$'
+  '^GET:/nba/draft-history$'
   '^GET:/nba/enums$'
   '^GET:/nba/franchise-history$'
   '^GET:/nba/game-detail$'
+  '^GET:/nba/game-finder$'
+  '^GET:/nba/game-rotation$'
   '^GET:/nba/games$'
   '^GET:/nba/homepage-leaders$'
   '^GET:/nba/homepage-v2$'
@@ -8019,6 +8036,7 @@ route_method_regexes=(
   '^GET:/nba/hustle-stats$'
   '^GET:/nba/hustle-team$'
   '^GET:/nba/league-game-log$'
+  '^GET:/nba/league-leaders$'
   '^GET:/nba/lineup-shot-chart$'
   '^GET:/nba/lineups$'
   '^GET:/nba/news$'
