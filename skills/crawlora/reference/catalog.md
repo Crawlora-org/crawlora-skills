@@ -6,7 +6,7 @@ The complete Crawlora public-web-data API surface, grouped by platform. Use this
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**5173 endpoints across 570 platform group(s).**
+**5182 endpoints across 570 platform group(s).**
 
 ## 1stDibs (4)
 
@@ -17192,7 +17192,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get National Post sections. Lists the 45 National Post section slugs accepted by `nationalpost-headlines`, such as `canada`, `opinion`, `hockey` and `gift-guide`, each with its display `name` and category page `url`. Links that leave nationalpost.com (Financial Post, Driving.ca, puzzles, classifieds, e-paper) and the paid Sponsored categories are not included.
 - **Params:** _none_
 
-## NBA (70)
+## NBA (79)
+
+### `nba_all_time_leaders`
+
+- **HTTP:** `GET /nba/all-time-leaders`
+- **What:** NBA all-time leader grids. Returns the all-time leaders for nineteen statistics at once: one table per statistic (GPLeaders, PTSLeaders, ASTLeaders, STLLeaders, OREBLeaders, DREBLeaders, REBLeaders, BLKLeaders, FGMLeaders, FGALeaders, FG_PCTLeaders, TOVLeaders, FG3MLeaders, FG3ALeaders, FG3_PCTLeaders, PFLeaders, FTMLeaders, FTALeaders and FT_PCTLeaders), each row carrying PLAYER_ID, PLAYER_NAME, the statistic, its rank and IS_ACTIVE_FLAG. top_x sets how many players each table lists.
+- **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `per_mode` (string, optional) — Aggregation; defaults to PerGame; `season_type` (string, optional) — Season type; `top_x` (integer, optional) — Players per statistic, 1 to 5000; defaults to 10
 
 ### `nba_box_score`
 
@@ -17217,6 +17223,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /nba/box-score-four-factors`
 - **What:** NBA four-factors box score for one game. Returns the four-factors box score for one game. Verified statistic keys are effectiveFieldGoalPercentage, freeThrowAttemptRate, teamTurnoverPercentage, offensiveReboundPercentage, oppEffectiveFieldGoalPercentage and oppFreeThrowAttemptRate.
 - **Params:** `end_period` (integer, optional) — Last period to include, 0 to 14; 0 means through the end; `game_id` (string, **required**) — Ten-digit game id from nba-scoreboard; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `start_period` (integer, optional) — First period to include, 0 to 14; 0 means from the start
+
+### `nba_box_score_matchups`
+
+- **HTTP:** `GET /nba/box-score-matchups`
+- **What:** NBA player-versus-player defensive matchups for one game. Returns the tracked defensive matchups for one game. For each team, every offensive player lists the defenders who guarded him, and each pairing carries the source's own statistics keys: matchupMinutes, matchupMinutesSort, partialPossessions, percentageDefenderTotalTime, percentageOffensiveTotalTime, percentageTotalTimeBothOn, switchesOn, playerPoints, teamPoints, matchupAssists, matchupPotentialAssists, matchupTurnovers, matchupBlocks, the matchup field-goal, three-point and free-throw counts and percentages, helpBlocks, the help field-goal counts and shootingFouls. The upstream ignores period filters on this class, so the whole game is always returned.
+- **Params:** `game_id` (string, **required**) — Ten-digit game id from nba-scoreboard or nba-game-finder
 
 ### `nba_box_score_misc`
 
@@ -17254,11 +17266,35 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** NBA league-wide player listing for a season. Returns the league's complete player listing for a season (the CommonAllPlayers table). Verified columns are PERSON_ID, DISPLAY_FIRST_LAST, ROSTERSTATUS, TEAM_ID, TEAM_NAME, TEAM_ABBREVIATION and PLAYERCODE. This is the widest player listing in the family; use nba-players when you want the index with roster attributes, and this route when you need the historical-to-current player set.
 - **Params:** `is_only_current_season` (boolean, optional) — When true, only players on a current roster are returned; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `season` (string, optional) — Season in YYYY-YY form; defaults to the current NBA season
 
+### `nba_cup_standings`
+
+- **HTTP:** `GET /nba/cup-standings`
+- **What:** NBA Cup (in-season tournament) standings. Returns the NBA Cup standings for one season: every team with its conference, Cup group, clinch indicator and flags (clinchedIstKnockout, clinchedIstGroup, clinchedIstWildcard), group, wildcard and knockout ranks, wins, losses, pct, games behind, point differential, points for and against, and its Cup games with opponent, location, status and outcome. Team rows keep the source's own keys. The first Cup season was 2023-24.
+- **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `season` (string, optional) — Season in YYYY-YY form from 2023-24 on; defaults to the current season
+
 ### `nba_draft_combine_anthro`
 
 - **HTTP:** `GET /nba/draft-combine-anthro`
 - **What:** NBA draft combine anthropometric measurements. Returns one draft class's combine anthropometric measurements (the DraftCombinePlayerAnthro table). Verified columns are PLAYER_ID, FIRST_NAME, LAST_NAME, POSITION, HEIGHT_WO_SHOES, WEIGHT, WINGSPAN, STANDING_REACH, HAND_LENGTH and HAND_WIDTH. The draft year is required: the endpoint has no all-years mode that was verified.
 - **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `season_year` (string, **required**) — Four-digit draft year
+
+### `nba_draft_combine_drills`
+
+- **HTTP:** `GET /nba/draft-combine-drills`
+- **What:** NBA draft combine strength and agility drills. Returns the draft combine drill results for one draft class: one row per prospect with TEMP_PLAYER_ID, PLAYER_ID, FIRST_NAME, LAST_NAME, PLAYER_NAME, POSITION, STANDING_VERTICAL_LEAP, MAX_VERTICAL_LEAP, LANE_AGILITY_TIME, MODIFIED_LANE_AGILITY_TIME, THREE_QUARTER_SPRINT and BENCH_PRESS. A prospect who skipped a drill has a null value.
+- **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `season_year` (string, **required**) — Four-digit draft year
+
+### `nba_draft_combine_spot_shooting`
+
+- **HTTP:** `GET /nba/draft-combine-spot-shooting`
+- **What:** NBA draft combine spot shooting. Returns the draft combine shooting results for one draft class: one row per prospect with TEMP_PLAYER_ID, PLAYER_ID, FIRST_NAME, LAST_NAME, PLAYER_NAME and POSITION, then made, attempted and percentage columns for each court spot (corner left, break left, top of the key, break right, corner right) at fifteen-foot, college and NBA range, for example FIFTEEN_CORNER_LEFT_MADE, COLLEGE_TOP_KEY_MADE and NBA_BREAK_RIGHT_MADE, followed by the off-dribble and on-the-move drill columns. Columns keep the source's own names.
+- **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `season_year` (string, **required**) — Four-digit draft year
+
+### `nba_draft_history`
+
+- **HTTP:** `GET /nba/draft-history`
+- **What:** NBA draft history. Returns draft picks, one row per pick, with PERSON_ID, PLAYER_NAME, SEASON, ROUND_NUMBER, ROUND_PICK, OVERALL_PICK, DRAFT_TYPE, the drafting team (TEAM_ID, TEAM_CITY, TEAM_NAME, TEAM_ABBREVIATION), the player's ORGANIZATION and ORGANIZATION_TYPE, and PLAYER_PROFILE_FLAG. Omit season to list every draft since 1947; each optional filter narrows the list.
+- **Params:** `college` (string, optional) — Organization name exactly as the source spells it; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `overall_pick` (integer, optional) — Overall pick number, 1 to 300; `round_num` (integer, optional) — Draft round, 1 to 10; `round_pick` (integer, optional) — Pick number within the round, 1 to 300; `season` (string, optional) — Four-digit draft year; omit for every draft; `team_id` (integer, optional) — Keeps the picks one team made; from nba-standings; `top_x` (integer, optional) — Keeps the first N overall picks of each draft, 1 to 1000
 
 ### `nba_enums`
 
@@ -17277,6 +17313,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /nba/game-detail`
 - **What:** NBA game summary detail from nba.com. Returns one game's summary detail from nba.com's game page, read from the page's embedded JSON state: status and clock, game duration, attendance and sellout flag, venue id, name, city, state, country and timezone, the officiating crew with names and jersey numbers, series text, and each team's per-period scoring with a derived game total. Use nba-box-score for per-player statistics; this route is the game-level summary the box score does not carry.
 - **Params:** `game_id` (string, **required**) — Ten-digit game id from nba-scoreboard
+
+### `nba_game_finder`
+
+- **HTTP:** `GET /nba/game-finder`
+- **What:** NBA league game finder. Searches NBA games and returns one row per team-game (player_or_team=T, the default) or per player-game (P) with SEASON_ID, TEAM_ID, TEAM_ABBREVIATION, TEAM_NAME, GAME_ID, GAME_DATE, MATCHUP, WL, MIN and the full box-score line (PTS, FGM, FGA, FG_PCT, FG3M, FG3A, FG3_PCT, FTM, FTA, FT_PCT, OREB, DREB, REB, AST, STL, BLK, TOV, PF, PLUS_MINUS); player rows add PLAYER_ID and PLAYER_NAME. Every filter is optional and each one changed the result in a differential replay. The gt_ (inclusive at-least), lt_ (strict below) and eq_ thresholds compare individual player box-score lines, also in team mode, where a team-game row is kept when one of its players meets the threshold.
+- **Params:** `conference` (string, optional) — Team conference; `date_from` (string, optional) — First game date, MM/DD/YYYY; `date_to` (string, optional) — Last game date, MM/DD/YYYY; `division` (string, optional) — Team division; `draft_number` (integer, optional) — Overall draft pick of the player, 1 to 300; use with player_or_team=P; `draft_round` (integer, optional) — Draft round of the player, 1 to 10; use with player_or_team=P; `draft_year` (string, optional) — Four-digit draft year of the player; use with player_or_team=P; `eq_ast` (number, optional) — Player assists equal to this value; `eq_blk` (number, optional) — Player blocks equal to this value; `eq_dd` (number, optional) — Player double-double flag (0 or 1) equal to this value; `eq_dreb` (number, optional) — Player defensive rebounds equal to this value; `eq_fg3_pct` (number, optional) — Player three-point percentage, a fraction equal to this value; `eq_fg3a` (number, optional) — Player three-pointers attempted equal to this value; `eq_fg3m` (number, optional) — Player three-pointers made equal to this value; `eq_fg_pct` (number, optional) — Player field-goal percentage, a fraction equal to this value; `eq_fga` (number, optional) — Player field goals attempted equal to this value; `eq_fgm` (number, optional) — Player field goals made equal to this value; `eq_ft_pct` (number, optional) — Player free-throw percentage, a fraction equal to this value; `eq_fta` (number, optional) — Player free throws attempted equal to this value; `eq_ftm` (number, optional) — Player free throws made equal to this value; `eq_minutes` (number, optional) — Player minutes equal to this value; `eq_oreb` (number, optional) — Player offensive rebounds equal to this value; `eq_pf` (number, optional) — Player personal fouls equal to this value; `eq_pts` (number, optional) — Player points equal to this value; `eq_reb` (number, optional) — Player rebounds equal to this value; `eq_stl` (number, optional) — Player steals equal to this value; `eq_td` (number, optional) — Player triple-double flag (0 or 1) equal to this value; `eq_tov` (number, optional) — Player turnovers equal to this value; `gt_ast` (number, optional) — Player assists at least this value (inclusive); `gt_blk` (number, optional) — Player blocks at least this value (inclusive); `gt_dd` (number, optional) — Player double-double flag (0 or 1) at least this value (inclusive); `gt_dreb` (number, optional) — Player defensive rebounds at least this value (inclusive); `gt_fg3_pct` (number, optional) — Player three-point percentage, a fraction at least this value (inclusive); `gt_fg3a` (number, optional) — Player three-pointers attempted at least this value (inclusive); `gt_fg3m` (number, optional) — Player three-pointers made at least this value (inclusive); `gt_fg_pct` (number, optional) — Player field-goal percentage, a fraction at least this value (inclusive); `gt_fga` (number, optional) — Player field goals attempted at least this value (inclusive); `gt_fgm` (number, optional) — Player field goals made at least this value (inclusive); `gt_ft_pct` (number, optional) — Player free-throw percentage, a fraction at least this value (inclusive); `gt_fta` (number, optional) — Player free throws attempted at least this value (inclusive); `gt_ftm` (number, optional) — Player free throws made at least this value (inclusive); `gt_minutes` (number, optional) — Player minutes at least this value (inclusive); `gt_oreb` (number, optional) — Player offensive rebounds at least this value (inclusive); `gt_pf` (number, optional) — Player personal fouls at least this value (inclusive); `gt_pts` (number, optional) — Player points at least this value (inclusive); `gt_reb` (number, optional) — Player rebounds at least this value (inclusive); `gt_stl` (number, optional) — Player steals at least this value (inclusive); `gt_td` (number, optional) — Player triple-double flag (0 or 1) at least this value (inclusive); `gt_tov` (number, optional) — Player turnovers at least this value (inclusive); `league_id` (string, optional) — League id; only 00 (NBA) is verified; `lt_ast` (number, optional) — Player assists below this value (strict); `lt_blk` (number, optional) — Player blocks below this value (strict); `lt_dd` (number, optional) — Player double-double flag (0 or 1) below this value (strict); `lt_dreb` (number, optional) — Player defensive rebounds below this value (strict); `lt_fg3_pct` (number, optional) — Player three-point percentage, a fraction below this value (strict); `lt_fg3a` (number, optional) — Player three-pointers attempted below this value (strict); `lt_fg3m` (number, optional) — Player three-pointers made below this value (strict); `lt_fg_pct` (number, optional) — Player field-goal percentage, a fraction below this value (strict); `lt_fga` (number, optional) — Player field goals attempted below this value (strict); `lt_fgm` (number, optional) — Player field goals made below this value (strict); `lt_ft_pct` (number, optional) — Player free-throw percentage, a fraction below this value (strict); `lt_fta` (number, optional) — Player free throws attempted below this value (strict); `lt_ftm` (number, optional) — Player free throws made below this value (strict); `lt_minutes` (number, optional) — Player minutes below this value (strict); `lt_oreb` (number, optional) — Player offensive rebounds below this value (strict); `lt_pf` (number, optional) — Player personal fouls below this value (strict); `lt_pts` (number, optional) — Player points below this value (strict); `lt_reb` (number, optional) — Player rebounds below this value (strict); `lt_stl` (number, optional) — Player steals below this value (strict); `lt_td` (number, optional) — Player triple-double flag (0 or 1) below this value (strict); `lt_tov` (number, optional) — Player turnovers below this value (strict); `outcome` (string, optional) — W for wins, L for losses; `player_id` (integer, optional) — Player id; keeps games that player played; `player_or_team` (string, optional) — T for team-game rows, P for player-game rows; defaults to T; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season unless a date range is set; `season_type` (string, optional) — Season type; omit for every type; `team_id` (integer, optional) — Team id; keeps that team's games; `vs_conference` (string, optional) — Opponent conference; `vs_division` (string, optional) — Opponent division; `vs_team_id` (integer, optional) — Opponent team id
+
+### `nba_game_rotation`
+
+- **HTTP:** `GET /nba/game-rotation`
+- **What:** NBA game substitution rotation. Returns each team's player stints for one game: one row per stint with the player's check-in and check-out times (IN_TIME_REAL and OUT_TIME_REAL, in tenths of a second from tip-off), the points he scored during the stint (PLAYER_PTS), the team's point differential over it (PT_DIFF) and his usage rate (USG_PCT). The response holds two tables, AwayTeam and HomeTeam, keyed by the source's own column names. A game id the source does not know answers 200 with empty tables.
+- **Params:** `game_id` (string, **required**) — Ten-digit game id from nba-scoreboard or nba-game-finder; `league_id` (string, optional) — League id; only 00 (NBA) is verified
 
 ### `nba_games`
 
@@ -17319,6 +17367,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /nba/league-game-log`
 - **What:** NBA game log for a season, by team or by player. Returns every game in a season as the league's game log. With player_or_team=T each row is one team-game and carries GAME_ID, TEAM_ID, GAME_DATE, MATCHUP, WL, MIN, PTS, PLUS_MINUS and VIDEO_AVAILABLE; with player_or_team=P each row is one player-game (the same identity columns plus PLAYER_ID and PLAYER_NAME) and the payload grows to several hundred KB. direction orders the log newest-first (DESC) or chronologically (ASC).
 - **Params:** `direction` (string, optional) — Ordering; ASC or DESC; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `player_or_team` (string, optional) — T for one row per team, P for one row per player; `season` (string, optional) — Season in YYYY-YY form; defaults to the current NBA season; `season_type` (string, optional) — Season type; `sorter` (string, optional) — Sort key; only DATE is verified
+
+### `nba_league_leaders`
+
+- **HTTP:** `GET /nba/league-leaders`
+- **What:** NBA league leaders over every category, aggregation, pool and season type. Returns the league-leaders table for one ranked statistic: one row per player with PLAYER_ID, RANK, PLAYER, TEAM_ID, TEAM, GP, MIN, the shooting, rebounding and playmaking columns, EFF, AST_TOV and STL_TOV. Unlike nba-team-stats-leaders this route covers the full verified value space: 22 ranked categories, the Totals, PerGame and Per48 aggregations, the S, Rookies and RS player pools, the PlayIn season type, career leaders through season=All Time, and the active-player filter that applies to career leaders.
+- **Params:** `active_flag` (string, optional) — Yes keeps only active players; only changes the result when season is All Time; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `per_mode` (string, optional) — Aggregation; defaults to Totals; `scope` (string, optional) — Player pool: S (all players), Rookies or RS (regular-season qualifiers); defaults to S; `season` (string, optional) — Season in YYYY-YY form, or All Time for career leaders; defaults to the current season; `season_type` (string, optional) — Season type; `stat_category` (string, optional) — Ranked statistic; defaults to PTS
 
 ### `nba_lineup_shot_chart`
 
