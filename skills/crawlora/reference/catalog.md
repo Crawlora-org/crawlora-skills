@@ -14533,8 +14533,8 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `levelsfyi_community_feed`
 
 - **HTTP:** `GET /levelsfyi/community-feed`
-- **What:** Read the Levels.fyi community discussion feed. Returns the first page of the Levels.fyi community forum feed: each thread's id, hash and alias, title, HTML body, author identity (display name, username, job family, employer and employer icon, university and major when published), view, comment and reaction counts, reactions by kind, hashtags, link preview, status, post type, creation time, community, attached offers, poll, files and news story, and the source's ranking scores. type selects trending or new (newest first); community_id from levelsfyi-communities narrows to one community; search filters by text; limit returns 1 to 10 threads. The source has no working paging parameter, so only its first page is served: page is always 1, and total and page_count are the source's own counts of matching threads. A search or community with no threads is an honest empty page.
-- **Params:** `community_id` (integer, optional) — Community id from levelsfyi-communities; `limit` (integer, optional) — Threads to return, 1 to 10; defaults to 10; `search` (string, optional) — Text search, 1 to 100 characters; `type` (string, **required**) — Feed ordering
+- **What:** Read the Levels.fyi community discussion feed. Returns one page of the Levels.fyi community forum feed: each thread's id, hash and alias, title, HTML body, author identity (display name, username, job family, employer and employer icon, university, major and verified flag when published), view, comment and reaction counts, reactions by kind, hashtags, link preview, status, post type, creation time, community, attached offers, poll, files and news story, and the source's ranking scores. type selects trending (the scored trending set), new (newest first), relevance (search relevance; requires search) or topOfLastMonth; community_id from levelsfyi-communities narrows to one community; search filters by text; limit returns 1 to 10 threads. The source has no page-number parameter: it pages by exclusion, so pass the thread ids already read as skip_thread_ids (comma-separated, up to 300) and the following threads come back. page is always the source's own 1, and total and page_count are its counts of matching threads left after the exclusions. A search or community with no threads, or a skip list past the end of the set, is an honest empty page.
+- **Params:** `community_id` (integer, optional) — Community id from levelsfyi-communities; `limit` (integer, optional) — Threads to return, 1 to 10; defaults to 10; `search` (string, optional) — Text search, 1 to 100 characters; required when type is relevance; `skip_thread_ids` (array, optional) — Thread ids already read, comma-separated, at most 300; the source removes them from its result set and total; `type` (string, **required**) — Feed ordering
 
 ### `levelsfyi_community_thread`
 
@@ -31460,7 +31460,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `wta_rankings`
 
 - **HTTP:** `GET /wta/rankings/{view}`
-- **What:** Get WTA player or team rankings. Returns native ranks, points, tournament counts, movement and player identity. Player views preserve the actual published rankedAt value. Team rows retain both players and do not fabricate a ranking date.
+- **What:** Get WTA player or team rankings. Returns native ranks, points, tournament counts, movement and player identity, with every other published player field (dateOfBirth, metadata) returned unchanged. Player views preserve the actual published rankedAt value. Team rows retain both players and do not fabricate a ranking date.
 - **Params:** `at` (string, optional) — Requested date YYYY-MM-DD; player views only; omission uses latest publication; `country` (string, optional) — WTA code from country discovery; player views only; ALL omits nationality; `page` (integer, optional) — Zero-based native page; page * page_size must stay below 5000; `page_size` (integer, optional) — API page size, 1 to 50; `sort` (string, optional) — Sort direction; defaults to asc for players or desc for teams; `type` (string, optional) — Native sort key; supported values depend on view; `view` (string, **required**) — Native ranking view
 
 ### `wta_season_stats`
@@ -31478,31 +31478,31 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `wta_tournament`
 
 - **HTTP:** `GET /wta/tournaments/{group_id}/{year}`
-- **What:** Read a WTA tournament season. Returns the tournament's native season metadata, live scoring identifier and published singles/doubles champions. Group and season-specific levels remain separate. Use the tournament calendar and season discovery for IDs and years.
+- **What:** Read a WTA tournament season. Returns the tournament's native season metadata, live scoring identifier, announcements, group metadata and published singles/doubles champions with every published player field (dateOfBirth, metadata). Group and season-specific levels remain separate. Use the tournament calendar and season discovery for IDs and years.
 - **Params:** `group_id` (integer, **required**) — Native tournament group ID from the calendar; `year` (integer, **required**) — Native season from tournament season discovery
 
 ### `wta_tournament_draws`
 
 - **HTTP:** `GET /wta/tournaments/{group_id}/{year}/draws`
-- **What:** Read a WTA tournament draw resource. Returns all event draws published in the native tournament resource, including available singles, doubles and qualifying draws. Decodes the native nested JSON into objects while preserving field case, cardinality, scores, seeds, byes, groups and source round data. Native null draw data remains null. UI tab/round choices do not add server filters or computed bracket advancement.
+- **What:** Read a WTA tournament draw resource. Returns all event draws published in the native tournament resource, including available singles, doubles and qualifying draws. Decodes the native nested JSON into objects while preserving field case, cardinality, scores, seeds, byes, groups and source round data. Native null draw data remains null. Every published field is returned, including each event's supervisor details and the tournament announcements; the payload can be several hundred KB. UI tab/round choices do not add server filters or computed bracket advancement.
 - **Params:** `group_id` (integer, **required**) — Native tournament group ID from the calendar; `year` (integer, **required**) — Native season from tournament season discovery
 
 ### `wta_tournament_matches`
 
 - **HTTP:** `GET /wta/tournaments/{group_id}/{year}/matches`
-- **What:** Read a WTA tournament match-feed snapshot. Returns all rows in the published native response with professional match, score, timing and participant fields. Optional states is a unique CSV of U,L,C from match-state discovery. No local date/type filtering, sorting, bracket updates or incremental cursor is added. Raw MatchState codes and padded EventID/MatchID strings are preserved.
+- **What:** Read a WTA tournament match-feed snapshot. Returns all rows in the published native response with professional match, score, timing and participant fields. Optional states is a unique CSV of U,L,C from match-state discovery. No local date/type filtering, sorting, bracket updates or incremental cursor is added. Raw MatchState codes and padded EventID/MatchID strings are preserved, and every published field is returned, including BinPacketBase64 (null for a finished match, a base64 packet for a live one) and the tournament announcements and group metadata.
 - **Params:** `group_id` (integer, **required**) — Native tournament group ID from the calendar; `states` (string, optional) — Unique comma-separated native query states U,L,C; omit for the source default; `year` (integer, **required**) — Native season from tournament season discovery
 
 ### `wta_tournament_order_of_play`
 
 - **HTTP:** `GET /wta/tournaments/{group_id}/{year}/order-of-play`
-- **What:** Read a WTA tournament order of play. Decodes the whole native order-of-play resource into structured objects, preserving source days, courts, match order, participant structures, display/ISO dates and court UTC offsets. Native null schedules remain null. Personnel and unreviewed fields are excluded. No generated calendar, latest-day calculation or timezone conversion is performed.
+- **What:** Read a WTA tournament order of play. Decodes the whole native order-of-play resource into structured objects, preserving source days, courts, match order, participant structures, display/ISO dates and court UTC offsets. Native null schedules remain null. Every published field is returned, including the tournament officials, referees, supervisors and per-match official IDs. No generated calendar, latest-day calculation or timezone conversion is performed.
 - **Params:** `group_id` (integer, **required**) — Native tournament group ID from the calendar; `year` (integer, **required**) — Native season from tournament season discovery
 
 ### `wta_tournament_players`
 
 - **HTTP:** `GET /wta/tournaments/{group_id}/{year}/players`
-- **What:** Read a WTA tournament's published entry list. Returns every published event and entry in source order, preserving singles, doubles teams, qualifying entries, string seeds and native status flags. Only professional participant IDs/names/country codes are retained. The native tournament context is validated before accepting this context-less roster resource. No draw reconciliation, active-player filtering or inferred winner status is added.
+- **What:** Read a WTA tournament's published entry list. Returns every published event and entry in source order, preserving singles, doubles teams, qualifying entries, string seeds and native status flags. Every published participant field (ID, names, country code, dateOfBirth, metadata) is returned. The native tournament context is validated before accepting this context-less roster resource. No draw reconciliation, active-player filtering or inferred winner status is added.
 - **Params:** `group_id` (integer, **required**) — Native tournament group ID from the calendar; `year` (integer, **required**) — Native season from tournament season discovery
 
 ### `wta_tournament_seasons`
@@ -31526,7 +31526,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `wta_tournaments`
 
 - **HTTP:** `GET /wta/tournaments`
-- **What:** Get WTA tournament calendar events. Returns one native page of up to100 events for a discovered calendar season, including lower tiers when no level is supplied. Level and surface filter the upstream resource. Event levels can differ from tournament-group defaults. Raw pageInfo is preserved even when numPages is zero with additional entries. Winners, player biographies and match details are outside this metadata response.
+- **What:** Get WTA tournament calendar events. Returns one native page of up to100 events for a discovered calendar season, including lower tiers when no level is supplied. Level and surface filter the upstream resource. Event levels can differ from tournament-group defaults. Raw pageInfo is preserved even when numPages is zero with additional entries. Every other field the source publishes on an event (liveScoringId, announcements, group metadata, winners with each player's dateOfBirth and metadata) is returned unchanged next to the typed fields.
 - **Params:** `from` (string, optional) — Inclusive YYYY-MM-DD start, required with to when season omitted; `level` (array, optional) — Native season-specific levels, comma-separated OR; `page` (integer, optional) — Zero-based native page; `page_size` (integer, optional) — Positive native page size, default100; source caps at100; `season` (integer, optional) — Season from discovery; mutually exclusive with from/to; `surface` (array, optional) — Native court surfaces, comma-separated OR; `to` (string, optional) — Inclusive YYYY-MM-DD end, required with from when season omitted
 
 ## X (8)
