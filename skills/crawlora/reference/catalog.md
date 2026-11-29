@@ -6,7 +6,7 @@ The complete Crawlora public-web-data API surface, grouped by platform. Use this
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**5214 endpoints across 571 platform group(s).**
+**5233 endpoints across 571 platform group(s).**
 
 ## 1stDibs (4)
 
@@ -1339,7 +1339,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Retrieve App Store version history. Returns an App Store app's version history, as shown under "What's New", by numeric track id, for an optional storefront country and language. Each entry has the version number, release date and timestamp, and release notes. A non-numeric id returns `400`.
 - **Params:** `country` (string, optional) — Two-letter storefront country code; `id` (string, **required**) — App Store numeric track ID (digits only); `lang` (string, optional) — Result language tag
 
-## Aptoide (9)
+## Aptoide (11)
 
 ### `aptoide_app`
 
@@ -1388,6 +1388,19 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /aptoide/store`
 - **What:** Get an Aptoide store. Returns one public Aptoide store's profile (description, badge, app, subscriber and review counts) and one page of its apps. Use `apps` for Aptoide's official store, or a user store name from app records or store search. Private stores are not supported. App sorts match aptoide-list.
 - **Params:** `limit` (integer, optional) — Apps per page; `offset` (integer, optional) — App offset (use next_offset); `order` (string, optional) — Sort direction; `sort` (string, optional) — App sort; `store` (string, **required**) — Store name
+
+### `aptoide_stores`
+
+- **HTTP:** `GET /aptoide/stores`
+- **What:** List Aptoide stores. Returns one page of Aptoide's public store directory: every user-created store with its name, avatar, description, theme, creation and modification dates, and app and subscriber counts. `order=desc` (default) lists the newest stores first; `order=asc` starts from the oldest (Aptoide's own `apps` store, 2010). `featured=true` keeps only the small set of stores Aptoide features. Pass a store name to aptoide-store for its profile and apps. Private stores are not listed.
+- **Params:** `featured` (boolean, optional) — Only featured stores; `limit` (integer, optional) — Stores per page; `offset` (integer, optional) — Store offset (use next_offset); `order` (string, optional) — Creation-date order
+
+### `aptoide_updates`
+
+- **HTTP:** `POST /aptoide/updates`
+- **What:** Check Aptoide app updates. Checks up to 100 installed apps against Aptoide and returns the newer build of each one, as Aptoide's own updater does. Send each app's package, installed `version_code` and signing-certificate SHA-1 (`signature`, 40 hex characters with or without colons; `file.signature.sha1` from aptoide-app). Only builds with a higher version code and the same signer are returned, so an app that is current, signed by another certificate or unknown to Aptoide has no row. `store` limits the check to one uploader store. Each update carries its uploader store, version, md5, size, signer and malware rank; APK download links are never returned.
+- **Params:** `body` (object, **required**) — Installed apps to check
+- **REST body:** Send the value of the MCP argument `body` directly as the JSON body; do not wrap it in a `body` property.
 
 ### `aptoide_versions`
 
@@ -11869,7 +11882,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** List Hearthstone news articles. Returns one page of official Hearthstone news and patch notes from the site's article list, with every source article field (title, slug, author, publish time, summary, tags, header and thumbnail images, and the full HTML body). The category matches the news page's tabs.
 - **Params:** `category` (string, optional) — News tab; defaults to all; `locale` (string, optional) — Site locale; each locale has its own articles. Defaults to en_US; `page` (integer, optional) — 1-based page; `pageSize` (integer, optional) — Articles per page
 
-## Hemmings (17)
+## Hemmings (25)
 
 ### `hemmings_auction`
 
@@ -11882,6 +11895,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /hemmings/catalog`
 - **What:** Discover Hemmings makes, models, and years. List the makes in the public vehicle sitemap. Supply a make to return its published model and year URLs in source order. Supply a model with its make to return only that model's entries. The sitemap catalogs URLs and can include combinations with zero active listings.
 - **Params:** `make` (string, optional) — Canonical Hemmings make slug, such as ford or abbott-detroit; `model` (string, optional) — Canonical Hemmings model slug, such as mustang. Requires make
+
+### `hemmings_club`
+
+- **HTTP:** `GET /hemmings/clubs/lookup`
+- **What:** Get a Hemmings car club. Get one club's public Hemmings directory entry: name, address, city, state, zip, country, phone, fax, contact person, club type, member count, make and model, plus every label/value row the page shows. Unknown ids return 404.
+- **Params:** `club_id` (string, **required**) — Club id from hemmings-clubs
+
+### `hemmings_clubs`
+
+- **HTTP:** `GET /hemmings/clubs`
+- **What:** Search the Hemmings car club directory. List one page (20 rows) of the public Hemmings car club directory with club id, name, national/international flag and city/state, plus the total match count. Filter by make and model slug (from hemmings-catalog), state or club name text and sort by club name or city.
+- **Params:** `club_name` (string, optional) — Club name text; `make` (string, optional) — Make slug from hemmings-catalog; `model` (string, optional) — Model slug; requires make; `order_by` (string, optional) — Sort column; `page` (integer, optional) — Page number starting at 1; `state` (string, optional) — Two-letter state or province code
 
 ### `hemmings_dealer_showroom`
 
@@ -11901,6 +11926,24 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Find Hemmings dealers by location. Search the native dealer location panel by its published location text selector. Returns the source total and all dealer records in the response. Use a returned Hemmings dealer slug to browse inventory.
 - **Params:** `location` (string, **required**) — Place text, such as Detroit, MI
 
+### `hemmings_event`
+
+- **HTTP:** `GET /hemmings/events/lookup`
+- **What:** Get a Hemmings calendar event. Get one public Hemmings calendar listing: title, date badge, schedule, full description, when, location lines, cost, registration text and links (including any organizer contact text) and the linked auction showroom id. Unknown or expired listings return 404.
+- **Params:** `listing_id` (string, **required**) — Calendar listing id from hemmings-events
+
+### `hemmings_events`
+
+- **HTTP:** `GET /hemmings/events`
+- **What:** List Hemmings calendar events. List one page of the public Hemmings events calendar: car shows, swap meets, auctions, conventions and other collector-car events with listing id, title, start date, date range, location, event type and description. Filter by date range, event type, state or region and sort by date or state; discover live facet counts with hemmings-events-filters.
+- **Params:** `category` (string, optional) — Event type; `end_date` (string, optional) — Last event date, YYYY-MM-DD; `page` (integer, optional) — Page number starting at 1; `region` (string, optional) — Region; `sort` (string, optional) — Sort order; `start_date` (string, optional) — First event date, YYYY-MM-DD; `state` (string, optional) — Two-letter state or province code
+
+### `hemmings_events_filters`
+
+- **HTTP:** `GET /hemmings/events/filters`
+- **What:** List Hemmings calendar filters. List the events calendar's live event-type, state and region facets with counts for an optional date range or filter scope, plus every accepted category, region and sort value for hemmings-events.
+- **Params:** `category` (string, optional) — Event type; `end_date` (string, optional) — Last event date, YYYY-MM-DD; `region` (string, optional) — Region; `start_date` (string, optional) — First event date, YYYY-MM-DD; `state` (string, optional) — Two-letter state or province code
+
 ### `hemmings_filters`
 
 - **HTTP:** `GET /hemmings/listings/filters`
@@ -11918,6 +11961,24 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /hemmings/metros`
 - **What:** List Hemmings metro groups and city selectors. Discover the cities published in Hemmings' Shop by City directory, preserving the native region names, grouped link columns, and city URLs. Use a city URL's final segment as the metro selector for classifieds search.
 - **Params:** _none_
+
+### `hemmings_museum`
+
+- **HTTP:** `GET /hemmings/museums/lookup`
+- **What:** Get a Hemmings car museum. Get one museum's public Hemmings directory entry: name, address, city, state, zip, country, phone, fax, e-mail, website, open hours, admission and description, plus every label/value row the page shows. Unknown ids return 404.
+- **Params:** `museum_id` (string, **required**) — Museum id from hemmings-museums
+
+### `hemmings_museums`
+
+- **HTTP:** `GET /hemmings/museums`
+- **What:** Search the Hemmings car museum directory. List one page (15 rows) of the public Hemmings car museum directory with museum id, name, location and description excerpt. Filter by keyword, museum name, featured make, state, country or region using the facet values from hemmings-museums-filters.
+- **Params:** `country` (string, optional) — Country facet value; `keyword` (string, optional) — Keyword; `make` (string, optional) — Featured-make facet value; `name` (string, optional) — Museum name text; `page` (integer, optional) — Page number starting at 1; `region` (string, optional) — Region facet value; `state` (string, optional) — State facet value
+
+### `hemmings_museums_filters`
+
+- **HTTP:** `GET /hemmings/museums/filters`
+- **What:** List Hemmings museum directory filters. List the museum directory's country, state, region and featured-make facets with counts, optionally scoped by the same filters hemmings-museums takes. Use a facet value as that filter.
+- **Params:** `country` (string, optional) — Country facet value; `keyword` (string, optional) — Keyword; `make` (string, optional) — Featured-make facet value; `name` (string, optional) — Museum name text; `region` (string, optional) — Region facet value; `state` (string, optional) — State facet value
 
 ### `hemmings_part`
 
@@ -17942,7 +18003,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get videos from an NDTV category. Returns one page of metadata cards from a supported NDTV-hosted video category. Use ndtv-video-categories to discover the complete supported category set; request pages sequentially. This returns no media bytes or player URLs.
 - **Params:** `category` (string, **required**) — NDTV video category slug from ndtv-video-categories; `page` (integer, optional) — 1-based category result page
 
-## NetShort (8)
+## NetShort (10)
 
 ### `netshort_browse`
 
@@ -17962,6 +18023,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get NetShort's home shelves. Returns the NetShort (netshort.com) home page's five curated shelves (Trending Now, New Releases, Highly Recommended, Exclusive Originals and one editorial shelf), each with its display name, its "see all" link and 11-12 titles. Every title carries its shortPlayId, library id, name, episode path, cover, synopsis, episode count, finished flag and labels. Pass language to read a different locale's catalogue: the site offers 17 locales and each is a separate library, so shelves and ids differ per locale. Take a title id from any card and pass it to netshort-title; take a label id and name from netshort-genres for netshort-label.
 - **Params:** `language` (string, optional) — Locale, defaults to en (the un-prefixed default)
 
+### `netshort_hot`
+
+- **HTTP:** `GET /netshort/hot`
+- **What:** List one page of NetShort's hot-series index. Returns one page of NetShort's (netshort.com) hot-series index, the site's own marketing list at /hotseries: 20 titles per page with the site's own totalCount (12,191 entries for English on 2026-11-28, so 610 pages), page number and page size. Each row is a catalogue card (shortPlayId, library id, name, episode path, cover, synopsis, episode count) plus the marketing entry id, the title's /hotseries/ landing path and the language the row reports. It is a different list from the four toplist boards: page 1 shared no title with trending-short-dramas on 2026-11-28. Take a title id to netshort-title. Pages are 1-based path segments and page 0 is rejected locally; a page past the end answers HTTP 404 upstream, so walk until a 404. Pass language for one of the site's 17 locale catalogues; each locale has its own list and total.
+- **Params:** `language` (string, optional) — Locale, defaults to en (the un-prefixed default); `page` (integer, optional) — 1-based page of 20 titles, defaults to 1; a page past the end is a 404
+
 ### `netshort_label`
 
 - **HTTP:** `GET /netshort/label`
@@ -17973,6 +18040,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /netshort/plots`
 - **What:** List one page of NetShort's whole catalogue. Returns one page of NetShort's (netshort.com) complete catalogue in the site's plot-index order: 24 titles per page with the site's own totalCount (11,575 titles in the 2026-11-07 capture), page number and page size. Use it to walk the whole library; consecutive pages do not overlap. Pages are 1-based path segments: page 1 is the canonical un-suffixed URL and page 0 is rejected locally. A page past the end answers HTTP 404 upstream, so has-next is only ever a full-page signal — walk until a 404. Pass language for one of the site's 17 locale catalogues.
 - **Params:** `language` (string, optional) — Locale, defaults to en; `page` (integer, optional) — 1-based page of 24 titles, defaults to 1; a page past the end is a 404
+
+### `netshort_popular_labels`
+
+- **HTTP:** `GET /netshort/popular-labels`
+- **What:** List NetShort's popular labels. Returns NetShort's (netshort.com) popular-label strip, read through the site's own encrypted XHR (queryPopularLabelList/cascade_label) with the key material taken from the site's public bundle at runtime and never pinned. Each label has its labelId, labelName, the site path the payload prints and its play count. The strip held five labels on 2026-11-28 (Warlord, Son-in-Law, Tycoon, Soldier King, Immortal), every play count was 0, and the route has no paging. These are the type-1 label space, the labels attached to cards (path /drama/name-id); netshort-label serves the type-2 navigation labels from netshort-genres instead, so these ids are not accepted there. language selects the locale: ja_JP returns the same five concepts with Japanese names, distinct ids and /ja/drama/ paths.
+- **Params:** `language` (string, optional) — Locale sent as content-language
 
 ### `netshort_search`
 
@@ -19960,7 +20033,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get PCMag sections. Lists the PCMag product and topic category slugs accepted by `pcmag-headlines`, such as `3d-printers`, `ai`, `antivirus`, `crm-software` and `drones`. Each entry has a `slug`, a display `name` and the category hub `url`.
 - **Params:** _none_
 
-## Peacock (6)
+## Peacock (11)
 
 ### `peacock_channels`
 
@@ -19992,11 +20065,41 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get one Peacock season with its episode list. Returns one season of a Peacock (peacocktv.com) series: the season number and title, every season of the series so a caller can walk it without a second request, and the requested season's complete episode list with each episode's number, title, synopsis, runtime, content id, availability, age rating, caption and audio-description flags and thumbnail. Take the slug from peacock-title or peacock-collection. A season number the series does not have is a 404; the source silently falls back to season one, which this endpoint does not reproduce.
 - **Params:** `season` (integer, **required**) — 1-based season number; `slug` (string, **required**) — Series slug with its leading slash, as a title or collection card returns it
 
+### `peacock_sitemap_urls`
+
+- **HTTP:** `GET /peacock/sitemap-urls`
+- **What:** List the URLs of one Peacock sitemap. Returns one page of the URLs one Peacock (peacocktv.com) sitemap lists, in the sitemap's own order: each URL with its path, a page kind derived from the path (series, season, episode, movie, event, channel or page), the catalogue slug and series slug to pass to peacock-title and peacock-season, the season number, lastmod, changefreq, priority and localized alternates, plus the sitemap's exact URL total and its count per kind. Take the sitemap name from peacock-sitemaps (content_page_entertainment_us-0, content_page_movies_us-0, event_page_live-and-upcoming_us-0, channels_us-0, whats_on-0, published-0, help, ...); an unknown name is a 404. A shard holds up to 10,000 URLs and is read whole, so the page window (1-1000 URLs, default 1000) is applied locally and the total is exact. One upstream read.
+- **Params:** `page` (integer, optional) — 1-based page of the sitemap's URL list; `per_page` (integer, optional) — URLs per page, 1-1000 (default 1000); `sitemap` (string, **required**) — Sitemap name exactly as peacock-sitemaps returns it
+
+### `peacock_sitemaps`
+
+- **HTTP:** `GET /peacock/sitemaps`
+- **What:** List Peacock's sitemaps. Returns every child sitemap of Peacock's (peacocktv.com) sitemap index, in the index's own order, with its name, type, territory, shard number, scope (catalogue, help or blog) and URL, plus the number of shards per type. The types are content_page_entertainment, content_page_movies, content_page_news and content_page_sports (series, season, episode and movie pages), event_page_live-and-upcoming and event_page_sports-replays (single sports event pages), channels, whats_on (genre storefronts), published (CMS pages), custom_widget, the help centre's help sitemap and the separate blog application's sitemaps. This is the discovery endpoint for the sitemap parameter of peacock-sitemap-urls: pass a listed name. The blog sitemaps are listed for completeness but carry no name, because they belong to a separate application and one is itself a nested index. One upstream read.
+- **Params:** _none_
+
+### `peacock_sports`
+
+- **HTTP:** `GET /peacock/sports`
+- **What:** List a Peacock sports hub's live and upcoming events. Returns one page of the live and upcoming sports events a Peacock (peacocktv.com) sports hub schedules: every event of the hub's live-events carousel, in the site's own order, with its title, event page path, stage (UPCOMING, LIVE or REPLAY), broadcaster, genres, synopses, artwork, the broadcast, playable, visibility and offer windows in epoch milliseconds, the duration and the per-format availability. The default hub is sports, the all-sports schedule; take any other hub path (sports/nfl, sports/premier-league, es-us/sports/bundesliga, ...) from peacock-sports-leagues. A hub that does not resolve is a 404, and a hub that publishes no live-events carousel (golf, mlb, wwe, ...) returns an empty event list. The page size is one of 24, 30 or 100; the source publishes no total, so has_next_page reports only that the page was full. Two upstream reads (the hub, then its carousel).
+- **Params:** `league` (string, optional) — Sports hub path without a leading slash, as peacock-sports-leagues returns it; default sports; `page` (integer, optional) — 1-based page number; the offset is derived from this number; `per_page` (integer, optional) — Page size: 24 (default), 30 or 100
+
+### `peacock_sports_leagues`
+
+- **HTTP:** `GET /peacock/sports/leagues`
+- **What:** List every Peacock sports hub. Returns every sports hub page Peacock (peacocktv.com) publishes: the all-sports hub, the English-language league and sport hubs (sports/nfl, sports/nba, sports/premier-league, sports/golf, ...) and the Spanish-language hubs (es-us/sports/bundesliga, es-us/sports/serie-a, ...), each with its hub path, key, storefront language and URL. This is the discovery endpoint for the league parameter of peacock-sports. The list is read from the site's own published-pages sitemap, so it follows the site as hubs are added or retired; matchup and article pages under a hub are not hubs and are left out. Two upstream reads (the sitemap index, then the published-pages sitemap).
+- **Params:** _none_
+
 ### `peacock_title`
 
 - **HTTP:** `GET /peacock/title`
 - **What:** Get one Peacock title with its seasons and episodes. Returns one Peacock (peacocktv.com) title: its type (series, movie, episode or live event), title, synopsis, cast, directors, producers, genres, age rating, media type, availability, advertised season and episode counts, offer window, cover artwork, the complete nested season and episode list for a series, and the site's recommendation rail. Take the slug from any peacock-collection card. A series nests every season and every episode in this one document, measured up to 13 seasons and 256 episodes, so the whole series arrives in a single call. A slug that does not resolve is a 404; playout URLs, DRM and entitlement state are never returned.
 - **Params:** `slug` (string, **required**) — Title slug with its leading slash, as a collection card returns it
+
+### `peacock_vod_channels`
+
+- **HTTP:** `GET /peacock/vod-channels`
+- **What:** List Peacock's VOD channels and brand hubs. Returns Peacock's (peacocktv.com) complete on-demand channel list: every studio, network and label the catalogue groups titles under (Bravo, NBC, SYFY, DreamWorks, A24, ...), with its id, access-channel key, provider id, display order, classification, navigation sections, logo templates by light, dark and default variant, logo style and, where published, its URL name, analytics key and brand colour. These on-demand groupings are distinct from the linear channels peacock-channels returns. Each logo template carries {key}, {width} and {height} placeholders. A fixed catalogue (357 entries on 2026-11-28) read in one request from Peacock's Atom catalogue host.
+- **Params:** _none_
 
 ## PEOPLE (5)
 
@@ -32388,7 +32491,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get ZDNet sections. Lists the ZDNet topic and content-type sections accepted by `zdnet-headlines`, such as `artificial-intelligence`, `security`, `smartphones`, `vpn`, `how-to` and `deals`. Each has a `slug`, a display `name` and a feed `url`. Takes no parameters.
 - **Params:** _none_
 
-## Zedge (6)
+## Zedge (8)
 
 ### `zedge_browse`
 
@@ -32401,6 +32504,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /zedge/categories`
 - **What:** List Zedge categories. Lists the category ids zedge-browse accepts, per catalog (wallpapers have 24, ringtones and notification sounds 28), straight from Zedge's own category query.
 - **Params:** `item_type` (string, optional) — Catalog; omit for all three
+
+### `zedge_creator`
+
+- **HTTP:** `GET /zedge/creator`
+- **What:** Get a Zedge creator profile. Returns the public profile of one Zedge uploader: name, avatar, profile type, description, total downloads and uploads, the zedge.me share link and the creator's upload tabs (`content_types`, the values zedge-creator-items accepts).
+- **Params:** `id` (string, **required**) — Creator profile UUID (zedge-creators, an item's creator.id or a zedge.net/profiles/<uuid> URL)
+
+### `zedge_creator_items`
+
+- **HTTP:** `GET /zedge/creator/items`
+- **What:** List a Zedge creator's uploads. Returns one page of a Zedge creator's public uploads in the profile page's order, optionally limited to one upload type. Metadata and image links only; asset bytes and download URLs are never returned. Follow `next` while `has_more` is true.
+- **Params:** `content_type` (string, optional) — Upload type; omit for every upload; `id` (string, **required**) — Creator profile UUID; `next` (string, optional) — Opaque next cursor from the previous page; `size` (integer, optional) — Items per page (1-100)
 
 ### `zedge_creators`
 

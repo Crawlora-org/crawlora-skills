@@ -236,6 +236,8 @@ case "$path" in
   /aptoide/search) route_allowed=true ;;
   /aptoide/similar) route_allowed=true ;;
   /aptoide/store) route_allowed=true ;;
+  /aptoide/stores) route_allowed=true ;;
+  /aptoide/updates) route_allowed=true ;;
   /aptoide/versions) route_allowed=true ;;
   /arbys/categories) route_allowed=true ;;
   /arbys/directory) route_allowed=true ;;
@@ -1745,14 +1747,22 @@ case "$path" in
   /hemmings/auctions/partners) route_allowed=true ;;
   /hemmings/auctions/sold) route_allowed=true ;;
   /hemmings/catalog) route_allowed=true ;;
+  /hemmings/clubs) route_allowed=true ;;
+  /hemmings/clubs/lookup) route_allowed=true ;;
   /hemmings/dealers) route_allowed=true ;;
   /hemmings/dealers/by-location) route_allowed=true ;;
   /hemmings/dealers/showroom) route_allowed=true ;;
+  /hemmings/events) route_allowed=true ;;
+  /hemmings/events/filters) route_allowed=true ;;
+  /hemmings/events/lookup) route_allowed=true ;;
   /hemmings/listings/filters) route_allowed=true ;;
   /hemmings/listings/lookup) route_allowed=true ;;
   /hemmings/listings/search) route_allowed=true ;;
   /hemmings/listings/sold) route_allowed=true ;;
   /hemmings/metros) route_allowed=true ;;
+  /hemmings/museums) route_allowed=true ;;
+  /hemmings/museums/filters) route_allowed=true ;;
+  /hemmings/museums/lookup) route_allowed=true ;;
   /hemmings/parts/filters) route_allowed=true ;;
   /hemmings/parts/lookup) route_allowed=true ;;
   /hemmings/parts/search) route_allowed=true ;;
@@ -2659,8 +2669,10 @@ case "$path" in
   /netshort/browse) route_allowed=true ;;
   /netshort/genres) route_allowed=true ;;
   /netshort/home) route_allowed=true ;;
+  /netshort/hot) route_allowed=true ;;
   /netshort/label) route_allowed=true ;;
   /netshort/plots) route_allowed=true ;;
+  /netshort/popular-labels) route_allowed=true ;;
   /netshort/search) route_allowed=true ;;
   /netshort/title) route_allowed=true ;;
   /netshort/toplist) route_allowed=true ;;
@@ -2962,7 +2974,12 @@ case "$path" in
   /peacock/genres) route_allowed=true ;;
   /peacock/page) route_allowed=true ;;
   /peacock/season) route_allowed=true ;;
+  /peacock/sitemap-urls) route_allowed=true ;;
+  /peacock/sitemaps) route_allowed=true ;;
+  /peacock/sports) route_allowed=true ;;
+  /peacock/sports/leagues) route_allowed=true ;;
   /peacock/title) route_allowed=true ;;
+  /peacock/vod-channels) route_allowed=true ;;
   /people/article) route_allowed=true ;;
   /people/author) route_allowed=true ;;
   /people/headlines) route_allowed=true ;;
@@ -4622,6 +4639,8 @@ case "$path" in
   /zdnet/sections) route_allowed=true ;;
   /zedge/browse) route_allowed=true ;;
   /zedge/categories) route_allowed=true ;;
+  /zedge/creator) route_allowed=true ;;
+  /zedge/creator/items) route_allowed=true ;;
   /zedge/creators) route_allowed=true ;;
   /zedge/item) route_allowed=true ;;
   /zedge/tags) route_allowed=true ;;
@@ -5501,6 +5520,7 @@ route_method_regexes=(
   '^GET:/aptoide/search$'
   '^GET:/aptoide/similar$'
   '^GET:/aptoide/store$'
+  '^GET:/aptoide/stores$'
   '^GET:/aptoide/versions$'
   '^GET:/arbys/categories$'
   '^GET:/arbys/directory$'
@@ -7171,14 +7191,22 @@ route_method_regexes=(
   '^GET:/hemmings/auctions/partners$'
   '^GET:/hemmings/auctions/sold$'
   '^GET:/hemmings/catalog$'
+  '^GET:/hemmings/clubs$'
+  '^GET:/hemmings/clubs/lookup$'
   '^GET:/hemmings/dealers$'
   '^GET:/hemmings/dealers/by-location$'
   '^GET:/hemmings/dealers/showroom$'
+  '^GET:/hemmings/events$'
+  '^GET:/hemmings/events/filters$'
+  '^GET:/hemmings/events/lookup$'
   '^GET:/hemmings/listings/filters$'
   '^GET:/hemmings/listings/lookup$'
   '^GET:/hemmings/listings/search$'
   '^GET:/hemmings/listings/sold$'
   '^GET:/hemmings/metros$'
+  '^GET:/hemmings/museums$'
+  '^GET:/hemmings/museums/filters$'
+  '^GET:/hemmings/museums/lookup$'
   '^GET:/hemmings/parts/filters$'
   '^GET:/hemmings/parts/lookup$'
   '^GET:/hemmings/parts/search$'
@@ -8166,8 +8194,10 @@ route_method_regexes=(
   '^GET:/netshort/browse$'
   '^GET:/netshort/genres$'
   '^GET:/netshort/home$'
+  '^GET:/netshort/hot$'
   '^GET:/netshort/label$'
   '^GET:/netshort/plots$'
+  '^GET:/netshort/popular-labels$'
   '^GET:/netshort/search$'
   '^GET:/netshort/title$'
   '^GET:/netshort/toplist$'
@@ -8508,7 +8538,12 @@ route_method_regexes=(
   '^GET:/peacock/genres$'
   '^GET:/peacock/page$'
   '^GET:/peacock/season$'
+  '^GET:/peacock/sitemap-urls$'
+  '^GET:/peacock/sitemaps$'
+  '^GET:/peacock/sports$'
+  '^GET:/peacock/sports/leagues$'
   '^GET:/peacock/title$'
+  '^GET:/peacock/vod-channels$'
   '^GET:/people/article$'
   '^GET:/people/author$'
   '^GET:/people/headlines$'
@@ -10442,6 +10477,8 @@ route_method_regexes=(
   '^GET:/zdnet/sections$'
   '^GET:/zedge/browse$'
   '^GET:/zedge/categories$'
+  '^GET:/zedge/creator$'
+  '^GET:/zedge/creator/items$'
   '^GET:/zedge/creators$'
   '^GET:/zedge/item$'
   '^GET:/zedge/tags$'
@@ -10456,6 +10493,7 @@ route_method_regexes=(
   '^GET:/zomato/restaurant/menu$'
   '^GET:/zomato/search$'
   '^POST:/agoda/flights/itinerary-amenities$'
+  '^POST:/aptoide/updates$'
   '^POST:/courtyard/marketplace/facet-values$'
   '^POST:/courtyard/marketplace/search$'
   '^POST:/developer/search$'
