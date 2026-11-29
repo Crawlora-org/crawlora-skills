@@ -696,8 +696,10 @@ case "$path" in
   /craigslist/categories) route_allowed=true ;;
   /craigslist/category-counts) route_allowed=true ;;
   /craigslist/category-filters) route_allowed=true ;;
+  /craigslist/hubs) route_allowed=true ;;
   /craigslist/likely-categories) route_allowed=true ;;
   /craigslist/locations) route_allowed=true ;;
+  /craigslist/nearby-postal) route_allowed=true ;;
   /craigslist/new-postings) route_allowed=true ;;
   /craigslist/new-postings/index) route_allowed=true ;;
   /craigslist/posting) route_allowed=true ;;
@@ -2177,18 +2179,27 @@ case "$path" in
   /levelsfyi/sitemap) route_allowed=true ;;
   /levelsfyi/top-companies) route_allowed=true ;;
   /lichess/broadcast) route_allowed=true ;;
+  /lichess/broadcast/pgn) route_allowed=true ;;
+  /lichess/broadcast/player) route_allowed=true ;;
+  /lichess/broadcast/players) route_allowed=true ;;
   /lichess/broadcast/round) route_allowed=true ;;
   /lichess/broadcast/round/pgn) route_allowed=true ;;
+  /lichess/broadcast/teams) route_allowed=true ;;
+  /lichess/broadcasts) route_allowed=true ;;
+  /lichess/broadcasts/by-user) route_allowed=true ;;
   /lichess/broadcasts/search) route_allowed=true ;;
   /lichess/broadcasts/top) route_allowed=true ;;
   /lichess/cloud-eval) route_allowed=true ;;
   /lichess/crosstable) route_allowed=true ;;
   /lichess/enums) route_allowed=true ;;
   /lichess/fide/player) route_allowed=true ;;
+  /lichess/fide/ratings) route_allowed=true ;;
   /lichess/fide/search) route_allowed=true ;;
+  /lichess/game) route_allowed=true ;;
   /lichess/leaderboard) route_allowed=true ;;
   /lichess/leaderboards) route_allowed=true ;;
   /lichess/opening-explorer/masters) route_allowed=true ;;
+  /lichess/player/autocomplete) route_allowed=true ;;
   /lichess/puzzle) route_allowed=true ;;
   /lichess/puzzle/batch) route_allowed=true ;;
   /lichess/puzzle/daily) route_allowed=true ;;
@@ -2196,18 +2207,36 @@ case "$path" in
   /lichess/puzzle/next) route_allowed=true ;;
   /lichess/puzzle/themes) route_allowed=true ;;
   /lichess/simuls) route_allowed=true ;;
+  /lichess/streamers) route_allowed=true ;;
+  /lichess/studies) route_allowed=true ;;
+  /lichess/study/chapter/pgn) route_allowed=true ;;
+  /lichess/study/pgn) route_allowed=true ;;
   /lichess/swiss) route_allowed=true ;;
+  /lichess/swiss/games) route_allowed=true ;;
+  /lichess/swiss/results) route_allowed=true ;;
+  /lichess/swiss/trf) route_allowed=true ;;
   /lichess/tablebase) route_allowed=true ;;
+  /lichess/team) route_allowed=true ;;
+  /lichess/team/arena) route_allowed=true ;;
   /lichess/team/swiss) route_allowed=true ;;
   /lichess/teams) route_allowed=true ;;
   /lichess/teams/search) route_allowed=true ;;
   /lichess/tournament) route_allowed=true ;;
+  /lichess/tournament/games) route_allowed=true ;;
   /lichess/tournament/results) route_allowed=true ;;
+  /lichess/tournament/teams) route_allowed=true ;;
   /lichess/tournaments) route_allowed=true ;;
   /lichess/tv/channels) route_allowed=true ;;
+  /lichess/tv/games) route_allowed=true ;;
   /lichess/user) route_allowed=true ;;
+  /lichess/user/activity) route_allowed=true ;;
+  /lichess/user/current-game) route_allowed=true ;;
+  /lichess/user/games) route_allowed=true ;;
   /lichess/user/perf) route_allowed=true ;;
   /lichess/user/rating-history) route_allowed=true ;;
+  /lichess/user/tournaments/created) route_allowed=true ;;
+  /lichess/user/tournaments/played) route_allowed=true ;;
+  /lichess/users/status) route_allowed=true ;;
   /lichess/version) route_allowed=true ;;
   /limitless/card) route_allowed=true ;;
   /limitless/cards) route_allowed=true ;;
@@ -2550,6 +2579,7 @@ case "$path" in
   /mtggoldfish/price-history) route_allowed=true ;;
   /mtggoldfish/price-index) route_allowed=true ;;
   /mtggoldfish/price-list) route_allowed=true ;;
+  /mtggoldfish/search) route_allowed=true ;;
   /mtggoldfish/set) route_allowed=true ;;
   /mtggoldfish/sets) route_allowed=true ;;
   /mtggoldfish/staples) route_allowed=true ;;
@@ -4303,6 +4333,7 @@ case "$path" in
   /twitch/vod-comments) route_allowed=true ;;
   /ubereats/feed) route_allowed=true ;;
   /ubereats/search) route_allowed=true ;;
+  /ufc/athletes) route_allowed=true ;;
   /ufc/events) route_allowed=true ;;
   /ufc/rankings) route_allowed=true ;;
   /ulta/categories) route_allowed=true ;;
@@ -4742,7 +4773,6 @@ if [ "$route_allowed" = false ]; then
   '^/chesscom/player/[^/]+/games/archive/[^/]+/[^/]+$'
   '^/chesscom/player/[^/]+/games/archive/[^/]+/[^/]+/pgn$'
   '^/chesscom/player/[^/]+/games/archives$'
-  '^/chesscom/player/[^/]+/games/live/[^/]+$'
   '^/chesscom/player/[^/]+/games/live/[^/]+/[^/]+$'
   '^/chesscom/player/[^/]+/games/to-move$'
   '^/chesscom/player/[^/]+/is-online$'
@@ -5207,6 +5237,7 @@ if [ "$route_allowed" = false ]; then
   '^/ubereats/store/[^/]+$'
   '^/ubereats/store/[^/]+/menu$'
   '^/ubereats/store/[^/]+/reviews$'
+  '^/ufc/athletes/[^/]+$'
   '^/ufc/events/[^/]+$'
   '^/ufc/fights/[^/]+$'
   '^/ufcstats/stat-leaders/[^/]+$'
@@ -5864,7 +5895,6 @@ route_method_regexes=(
   '^GET:/chesscom/player/[^/]+/games/archive/[^/]+/[^/]+$'
   '^GET:/chesscom/player/[^/]+/games/archive/[^/]+/[^/]+/pgn$'
   '^GET:/chesscom/player/[^/]+/games/archives$'
-  '^GET:/chesscom/player/[^/]+/games/live/[^/]+$'
   '^GET:/chesscom/player/[^/]+/games/live/[^/]+/[^/]+$'
   '^GET:/chesscom/player/[^/]+/games/to-move$'
   '^GET:/chesscom/player/[^/]+/is-online$'
@@ -6052,8 +6082,10 @@ route_method_regexes=(
   '^GET:/craigslist/categories$'
   '^GET:/craigslist/category-counts$'
   '^GET:/craigslist/category-filters$'
+  '^GET:/craigslist/hubs$'
   '^GET:/craigslist/likely-categories$'
   '^GET:/craigslist/locations$'
+  '^GET:/craigslist/nearby-postal$'
   '^GET:/craigslist/new-postings$'
   '^GET:/craigslist/new-postings/index$'
   '^GET:/craigslist/posting$'
@@ -7654,18 +7686,27 @@ route_method_regexes=(
   '^GET:/levelsfyi/sitemap$'
   '^GET:/levelsfyi/top-companies$'
   '^GET:/lichess/broadcast$'
+  '^GET:/lichess/broadcast/pgn$'
+  '^GET:/lichess/broadcast/player$'
+  '^GET:/lichess/broadcast/players$'
   '^GET:/lichess/broadcast/round$'
   '^GET:/lichess/broadcast/round/pgn$'
+  '^GET:/lichess/broadcast/teams$'
+  '^GET:/lichess/broadcasts$'
+  '^GET:/lichess/broadcasts/by-user$'
   '^GET:/lichess/broadcasts/search$'
   '^GET:/lichess/broadcasts/top$'
   '^GET:/lichess/cloud-eval$'
   '^GET:/lichess/crosstable$'
   '^GET:/lichess/enums$'
   '^GET:/lichess/fide/player$'
+  '^GET:/lichess/fide/ratings$'
   '^GET:/lichess/fide/search$'
+  '^GET:/lichess/game$'
   '^GET:/lichess/leaderboard$'
   '^GET:/lichess/leaderboards$'
   '^GET:/lichess/opening-explorer/masters$'
+  '^GET:/lichess/player/autocomplete$'
   '^GET:/lichess/puzzle$'
   '^GET:/lichess/puzzle/batch$'
   '^GET:/lichess/puzzle/daily$'
@@ -7673,18 +7714,36 @@ route_method_regexes=(
   '^GET:/lichess/puzzle/next$'
   '^GET:/lichess/puzzle/themes$'
   '^GET:/lichess/simuls$'
+  '^GET:/lichess/streamers$'
+  '^GET:/lichess/studies$'
+  '^GET:/lichess/study/chapter/pgn$'
+  '^GET:/lichess/study/pgn$'
   '^GET:/lichess/swiss$'
+  '^GET:/lichess/swiss/games$'
+  '^GET:/lichess/swiss/results$'
+  '^GET:/lichess/swiss/trf$'
   '^GET:/lichess/tablebase$'
+  '^GET:/lichess/team$'
+  '^GET:/lichess/team/arena$'
   '^GET:/lichess/team/swiss$'
   '^GET:/lichess/teams$'
   '^GET:/lichess/teams/search$'
   '^GET:/lichess/tournament$'
+  '^GET:/lichess/tournament/games$'
   '^GET:/lichess/tournament/results$'
+  '^GET:/lichess/tournament/teams$'
   '^GET:/lichess/tournaments$'
   '^GET:/lichess/tv/channels$'
+  '^GET:/lichess/tv/games$'
   '^GET:/lichess/user$'
+  '^GET:/lichess/user/activity$'
+  '^GET:/lichess/user/current-game$'
+  '^GET:/lichess/user/games$'
   '^GET:/lichess/user/perf$'
   '^GET:/lichess/user/rating-history$'
+  '^GET:/lichess/user/tournaments/created$'
+  '^GET:/lichess/user/tournaments/played$'
+  '^GET:/lichess/users/status$'
   '^GET:/lichess/version$'
   '^GET:/limitless/card$'
   '^GET:/limitless/cards$'
@@ -8069,6 +8128,7 @@ route_method_regexes=(
   '^GET:/mtggoldfish/price-history$'
   '^GET:/mtggoldfish/price-index$'
   '^GET:/mtggoldfish/price-list$'
+  '^GET:/mtggoldfish/search$'
   '^GET:/mtggoldfish/set$'
   '^GET:/mtggoldfish/sets$'
   '^GET:/mtggoldfish/staples$'
@@ -10056,6 +10116,8 @@ route_method_regexes=(
   '^GET:/ubereats/store/[^/]+$'
   '^GET:/ubereats/store/[^/]+/menu$'
   '^GET:/ubereats/store/[^/]+/reviews$'
+  '^GET:/ufc/athletes$'
+  '^GET:/ufc/athletes/[^/]+$'
   '^GET:/ufc/events$'
   '^GET:/ufc/events/[^/]+$'
   '^GET:/ufc/fights/[^/]+$'

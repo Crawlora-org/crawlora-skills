@@ -6,7 +6,7 @@ The complete Crawlora public-web-data API surface, grouped by platform. Use this
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**5239 endpoints across 571 platform group(s).**
+**5270 endpoints across 571 platform group(s).**
 
 ## 1stDibs (4)
 
@@ -1345,7 +1345,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /aptoide/app`
 - **What:** Get an Aptoide app. Returns one Aptoide app record: name, developer (with published support email), age rating, uploader store, current file (version, md5, size, signer certificate SHA-1 and owner, malware rank and reason, community flag votes, permissions, features, minimum SDK), download and rating stats, description, what's new, keywords, screenshots and videos. Look up by `package` (optionally pinned to an uploader `store`), by `app_id`, or by an APK `md5` from aptoide-versions to read one exact file's signer. APK download links are never returned. Aptoide's app lookup has no mature filter, so a direct lookup can return a mature listing.
-- **Params:** `app_id` (integer, optional) — Aptoide app id; `language` (string, optional) — Description language; `md5` (string, optional) — APK file md5 (32 hex characters); `package` (string, optional) — Android package name (one of package, app_id, md5); `store` (string, optional) — Uploader store name (with package or app_id)
+- **Params:** `app_id` (integer, optional) — Aptoide app id; `language` (string, optional) — Description language; `md5` (string, optional) — APK file md5 (32 hex characters); `package` (string, optional) — Android package name (one of package, app_id, md5); `store` (string, optional) — Uploader store name (with package or app_id); `vercode` (integer, optional) — Read one exact build by versionCode (file.version_code from aptoide-versions); with package or app_id, not md5
 
 ### `aptoide_categories`
 
@@ -1363,19 +1363,19 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /aptoide/list`
 - **What:** Browse an Aptoide category or collection. Returns one page of apps from an official-store category (names from aptoide-categories) or editorial collection (names from aptoide-collections). Pass exactly one of `category` or `collection`. Sorts: `latest` (default, recently updated), `added` (newest listings), `downloads`, `rating`, and the trending windows `trending7d`, `trending30d` and `trending90d` (smaller sets of apps trending in that window). `order` reverses or keeps the sort's direction. Mature content is excluded.
-- **Params:** `category` (string, optional) — Category name from aptoide-categories; `collection` (string, optional) — Collection name from aptoide-collections; `limit` (integer, optional) — Apps per page; `offset` (integer, optional) — Result offset (use next_offset); `order` (string, optional) — Sort direction; `sort` (string, optional) — Sort
+- **Params:** `added_max` (string, optional) — Only apps first added on or before this date, YYYY-MM-DD; requires sort=added; `added_min` (string, optional) — Only apps first added on or after this date, YYYY-MM-DD; requires sort=added; `category` (string, optional) — Category name from aptoide-categories; `collection` (string, optional) — Collection name from aptoide-collections; `limit` (integer, optional) — Apps per page; `offset` (integer, optional) — Result offset (use next_offset); `order` (string, optional) — Sort direction; `sort` (string, optional) — Sort
 
 ### `aptoide_reviews`
 
 - **HTTP:** `GET /aptoide/reviews`
 - **What:** List Aptoide app reviews or comments. Returns one page of an app's star reviews (`source=reviews`, default) or its comment thread (`source=comments`): text, star rating, helpfulness points, reply count, dates and the reviewer's public display name. Reviewer ids and avatars are not returned. Review sorts: `relevance` (default, like the website), `latest`, `points` and `rating`; comments sort by `latest`.
-- **Params:** `limit` (integer, optional) — Items per page; `offset` (integer, optional) — Result offset (use next_offset); `package` (string, **required**) — Android package name; `sort` (string, optional) — Sort (reviews: relevance, latest, points, rating; comments: latest); `source` (string, optional) — Feed
+- **Params:** `limit` (integer, optional) — Items per page; `offset` (integer, optional) — Result offset (use next_offset); `order` (string, optional) — Direction; asc with sort=latest reads the oldest items first; `package` (string, **required**) — Android package name; `sort` (string, optional) — Sort (reviews: relevance, latest, points, rating; comments: latest); `source` (string, optional) — Feed
 
 ### `aptoide_search`
 
 - **HTTP:** `GET /aptoide/search`
 - **What:** Search Aptoide apps or stores. Searches the Aptoide Android catalog. `type=apps` (default) returns app records with the uploader store, file md5, signer certificate and malware rank; `trusted=true` keeps only files Aptoide rates `TRUSTED`. `type=stores` searches user-created Aptoide stores. Mature content is always excluded. Aptoide stops app search at about 1000 results; pages past that return `total: 0`. Page with `offset`, using `next_offset` from the previous response (it skips items Aptoide hides).
-- **Params:** `limit` (integer, optional) — Results per page; `offset` (integer, optional) — Result offset (use next_offset); `query` (string, **required**) — Search text (2-100 characters, any script); `trusted` (boolean, optional) — Apps only: only files rated TRUSTED; `type` (string, optional) — What to search
+- **Params:** `limit` (integer, optional) — Results per page; `offset` (integer, optional) — Result offset (use next_offset); `query` (string, **required**) — Search text (2-100 characters, any script); `store` (string, optional) — Apps only: search inside this one store, such as apps or appupdater; `trusted` (boolean, optional) — Apps only: only files rated TRUSTED; `type` (string, optional) — What to search
 
 ### `aptoide_similar`
 
@@ -1387,7 +1387,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /aptoide/store`
 - **What:** Get an Aptoide store. Returns one public Aptoide store's profile (description, badge, app, subscriber and review counts) and one page of its apps. Use `apps` for Aptoide's official store, or a user store name from app records or store search. Private stores are not supported. App sorts match aptoide-list.
-- **Params:** `limit` (integer, optional) — Apps per page; `offset` (integer, optional) — App offset (use next_offset); `order` (string, optional) — Sort direction; `sort` (string, optional) — App sort; `store` (string, **required**) — Store name
+- **Params:** `added_max` (string, optional) — Only apps first added on or before this date, YYYY-MM-DD; requires sort=added; `added_min` (string, optional) — Only apps first added on or after this date, YYYY-MM-DD; requires sort=added; `limit` (integer, optional) — Apps per page; `offset` (integer, optional) — App offset (use next_offset); `order` (string, optional) — Sort direction; `sort` (string, optional) — App sort; `store` (string, **required**) — Store name
 
 ### `aptoide_stores`
 
@@ -3412,7 +3412,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get CBS Sports sections. Lists the 21 CBS Sports per-sport sections accepted by `cbssports-headlines`, from `nfl`, `nba` and `soccer` to `betting`, `prediction` and `general`. Each has a `slug`, a display `name` and the feed `url`. A feed can include a story from a neighbouring sport, and off-season ones such as `olympics` can be weeks or months old.
 - **Params:** _none_
 
-## Chess.com (32)
+## Chess.com (31)
 
 ### `chesscom_club_matches`
 
@@ -3533,12 +3533,6 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /chesscom/player/{username}/games/live/{base_time}/{increment}`
 - **What:** Get live games by time control. Returns one source-native finished live-game archive for the caller-selected player and base-time/increment pair. This standalone service is not affiliated with Chess.com. Do not use these results for AI model training or dataset creation.
 - **Params:** `base_time` (integer, **required**) — Base time in seconds; `increment` (integer, **required**) — Increment in seconds; `username` (string, **required**) — Chess.com username
-
-### `chesscom_player_live_games_base_time`
-
-- **HTTP:** `GET /chesscom/player/{username}/games/live/{base_time}`
-- **What:** Get live games by base time. Returns one source-native finished live-game archive using the documented path variant where increment is omitted. This standalone service is not affiliated with Chess.com. Do not use these results for AI model training or dataset creation.
-- **Params:** `base_time` (integer, **required**) — Base time in seconds; `username` (string, **required**) — Chess.com username
 
 ### `chesscom_player_matches`
 
@@ -4682,7 +4676,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get a public Courtyard collector profile and vaulted holdings. Get a Courtyard collector by username, account UUID or 0x wallet address: the public profile Courtyard publishes (user ID, username, wallets and linked social networks) and one page of the graded collectibles vaulted in that account, with each asset's attributes, pictures, owner and FMV estimate. Filter the holdings by internal or external wallet and page them with offset and limit.
 - **Params:** `limit` (integer, optional) — Holdings row limit. Zero uses source behavior.; `offset` (integer, optional) — Zero-based holdings row offset; `user` (string, **required**) — Courtyard username (case-insensitive), account UUID, or 0x wallet address; `wallet_type` (string, optional) — Holdings wallet scope
 
-## Craigslist (11)
+## Craigslist (13)
 
 ### `craigslist_areas`
 
@@ -4708,6 +4702,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** List a Craigslist category's filters. Returns the complete filter schema of one Craigslist category or hub exactly as its search page declares it: every filter with its request parameter name, label, type (select, multi, boolean, range, text or group), every option value, the two parameter names of range filters (such as min_bedrooms and max_bedrooms), nested group members, the sort options and the category's hub names (sub-category pages such as e-bikes, which are also valid category values). Use the names and values it returns as extra query parameters of craigslist_search. Subarea options differ by area.
 - **Params:** `area` (string, optional) — Area slug from craigslist_areas; `category` (string, **required**) — Category id from craigslist_categories or a hub name
 
+### `craigslist_hubs`
+
+- **HTTP:** `GET /craigslist/hubs`
+- **What:** List every category and hub of one Craigslist area. Returns the complete category abbreviations and hub names one Craigslist area offers, read from the area's categories-and-hubs sitemap (sitemap-categories-and-hubs-area-{abbr}.xml, which the site advertises in robots.txt). categories holds about 130 abbreviations such as sss or bia; hubs holds the area's named sub-category search pages such as e-bikes or mountain-bikes (about 90 in sfbay, fewer in small areas). Every value is a valid category for craigslist_search and craigslist_category_filters. area is required, so each call covers one area.
+- **Params:** `area` (string, **required**) — Area slug from craigslist_areas
+
 ### `craigslist_likely_categories`
 
 - **HTTP:** `GET /craigslist/likely-categories`
@@ -4719,6 +4719,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /craigslist/locations`
 - **What:** Resolve a point to a Craigslist area. Resolves a latitude and longitude to the Craigslist area and subarea that serve it, with the nearest city, state or country code, postal code and search radius. The area_slug is the area value of craigslist_search and the other Craigslist tools.
 - **Params:** `lat` (number, **required**) — Latitude; `lon` (number, **required**) — Longitude
+
+### `craigslist_nearby_postal`
+
+- **HTTP:** `GET /craigslist/nearby-postal`
+- **What:** List the postal codes nearest a point on Craigslist. Returns the postal codes closest to a latitude and longitude, nearest first, each with its city, region, country, distance and radius in miles and the Craigslist area and subarea that serve it (read from the site's codegeo lookup). A point Craigslist has no coverage for returns an empty list. Use a returned postal as the postal parameter of craigslist_search and craigslist_category_counts, and the area slug to scope other calls.
+- **Params:** `lat` (number, **required**) — Latitude, -90 to 90; `lon` (number, **required**) — Longitude, -180 to 180
 
 ### `craigslist_new_postings`
 
@@ -14596,12 +14602,30 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Read the Levels.fyi top-paying companies for a job family. Returns the source's own ranking of companies by median total compensation for one job family and country: rank order in source order, with each company's name, slug, median total compensation and icon. Pass a job_family_slug from levelsfyi-job-families and a country_id from levelsfyi-locations, which the source requires (it answers 400 without one, so there is no default market). An unknown job family is an honest empty ranking rather than an error.
 - **Params:** `country_id` (integer, **required**) — Country id from levelsfyi-locations, for example 254 for United States; `job_family_slug` (string, **required**) — Job family slug from levelsfyi-job-families
 
-## Lichess (33)
+## Lichess (60)
 
 ### `lichess_broadcast`
 
 - **HTTP:** `GET /lichess/broadcast`
 - **What:** Get a Lichess broadcast tournament. Returns one official broadcast tournament by its eight-character ID: tour metadata and description, every round with its ID, slug, start time and state, the default round ID, and player photos keyed by FIDE ID. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `id` (string, **required**) — Eight-character broadcast tournament ID
+
+### `lichess_broadcast_pgn`
+
+- **HTTP:** `GET /lichess/broadcast/pgn`
+- **What:** Export all rounds of a Lichess broadcast as PGN. Returns every game of every round of a broadcast tournament as PGN, bounded by the shared response size cap, plus the game count. clocks and comments choose whether [%clk] and [%eval] comments are kept. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `clocks` (boolean, optional) — Include [%clk] clock comments; source default true; `comments` (boolean, optional) — Include analysis comments such as [%eval]; source default true; `id` (string, **required**) — Eight-character broadcast tournament ID
+
+### `lichess_broadcast_player`
+
+- **HTTP:** `GET /lichess/broadcast/player`
+- **What:** Get one player of a Lichess broadcast. Returns one broadcast player with the FIDE record summary and every game they played in the event (round, game ID, opponent, color, time control, points and rating change). playerId is the FIDE ID, or the name when the player has none; take it from the broadcast player list. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `id` (string, **required**) — Eight-character broadcast tournament ID; `playerId` (string, **required**) — Player ID within the broadcast: the FIDE ID, or the name when the player has none
+
+### `lichess_broadcast_players`
+
+- **HTTP:** `GET /lichess/broadcast/players`
+- **What:** List the players of a Lichess broadcast. Returns the players of a broadcast tournament by ID as source JSON records: name, title, rating, FIDE ID, federation, games played, score, rating changes, performances and rank. An event without a published player list returns the source error. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
 - **Params:** `id` (string, **required**) — Eight-character broadcast tournament ID
 
 ### `lichess_broadcast_round`
@@ -14615,6 +14639,24 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /lichess/broadcast/round/pgn`
 - **What:** Export a Lichess broadcast round as PGN. Returns the PGN of every game in one broadcast round, with the number of games. clocks and comments (both default true) control the [%clk] and analysis comments. The export is bounded by the service's 8 MB response cap. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
 - **Params:** `clocks` (boolean, optional) — Include clock comments; source default true; `comments` (boolean, optional) — Include analysis comments; source default true; `id` (string, **required**) — Eight-character broadcast round ID
+
+### `lichess_broadcast_teams`
+
+- **HTTP:** `GET /lichess/broadcast/teams`
+- **What:** Get the team standings of a Lichess broadcast. Returns the team leaderboard of a team-event broadcast by ID as source JSON records, or an empty list for an individual event. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `id` (string, **required**) — Eight-character broadcast tournament ID
+
+### `lichess_broadcasts`
+
+- **HTTP:** `GET /lichess/broadcasts`
+- **What:** List official Lichess broadcasts. Returns official broadcasts as source JSON records (tour, rounds, group, default round), active ones first sorted by tier, then finished ones by most recent sync, bounded by nb (1 through 100, default 20). live restricts the list to broadcasts with a round in progress and html converts each description from markdown to HTML. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `html` (boolean, optional) — Convert each description from markdown to HTML; `live` (boolean, optional) — Only broadcasts with a round in progress; `nb` (integer, optional) — Number of broadcasts, 1 through 100; default 20
+
+### `lichess_broadcasts_by_user`
+
+- **HTTP:** `GET /lichess/broadcasts/by-user`
+- **What:** List the Lichess broadcasts created by a user. Returns the public broadcasts a user created, newest first, 24 per page, with the source pagination (current page, next and previous page, result and page counts). Lichess rejects pages beyond 20 as too old. The source html option is not exposed: it changed nothing in the by-user listing on 2026-11-29. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `page` (integer, optional) — Source page 1 through 20; default 1; `username` (string, **required**) — Lichess username who created the broadcasts
 
 ### `lichess_broadcasts_search`
 
@@ -14652,11 +14694,23 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get a FIDE player record. Returns Lichess's copy of one public FIDE player record by FIDE ID: name, federation, birth year, title, gender, standard/rapid/blitz ratings and photo. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
 - **Params:** `id` (integer, **required**) — Numeric FIDE player ID
 
+### `lichess_fide_ratings`
+
+- **HTTP:** `GET /lichess/fide/ratings`
+- **What:** Get the rating history of a FIDE player. Returns the historical standard, rapid and blitz ratings of a FIDE player by numeric FIDE ID as source series, each point encoded by the source as an integer (year, month and rating). Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `id` (integer, **required**) — Numeric FIDE player ID
+
 ### `lichess_fide_search`
 
 - **HTTP:** `GET /lichess/fide/search`
 - **What:** Search FIDE players. Searches Lichess's copy of the FIDE player directory by name and returns matching records with FIDE ID, name, federation, birth year, title and ratings. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
 - **Params:** `q` (string, **required**) — FIDE player name search term
+
+### `lichess_game`
+
+- **HTTP:** `GET /lichess/game`
+- **What:** Export one Lichess game. Returns one game by ID as a source JSON record with players, ratings, status, winner, clock, moves, opening and analysis summary. Accepts the 8-character game ID or the 12-character full ID. Ongoing games are delayed by three moves. Flags choose the moves, full PGN, tags, clocks, evaluations, accuracy, opening, division and annotations. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `accuracy` (boolean, optional) — Include accuracy percent when available; source default false; `clocks` (boolean, optional) — Include clock times; source default true; `division` (boolean, optional) — Include the middlegame and endgame plies; source default true; `evals` (boolean, optional) — Include analysis evaluations when available; source default true; `id` (string, **required**) — Lichess game ID: 8 characters, or the 12-character full ID; `literate` (boolean, optional) — Insert textual annotations into the pgn field; source default false; `moves` (boolean, optional) — Include the moves; source default true; `opening` (boolean, optional) — Include the opening name; source default true; `pgnInJson` (boolean, optional) — Include the full PGN in a pgn field; source default false; `tags` (boolean, optional) — Include the PGN tags in the pgn field; source default true
 
 ### `lichess_leaderboard`
 
@@ -14675,6 +14729,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /lichess/opening-explorer/masters`
 - **What:** Query the Lichess masters opening explorer. Returns masters-database opening statistics for a position: white/draw/black totals, the most common next moves with average rating, the opening name and top games with player names and ratings. fen (default start position) plus optional UCI play moves select the position; since/until bound the month range; moves (0 through 256, default 12) and topGames (0 through 15, default 15) bound the lists. Anonymous in-cluster access was verified on 2026-11-28. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
 - **Params:** `fen` (string, optional) — X-FEN root position; default start position; `moves` (integer, optional) — Most common moves 0 through 256; default 12; `play` (string, optional) — Comma-separated UCI moves from fen; `since` (string, optional) — Earliest YYYY or YYYY-MM; default 1952-01; `topGames` (integer, optional) — Top games 0 through 15; default 15; `until` (string, optional) — Latest YYYY or YYYY-MM; default 3000-12
+
+### `lichess_player_autocomplete`
+
+- **HTTP:** `GET /lichess/player/autocomplete`
+- **What:** Autocomplete Lichess usernames. Returns usernames that start with the term, up to the source limit. object returns user records instead of plain usernames, names returns usernames with their preferred casing, and team, tour and swiss restrict the search to the members of a team, an Arena tournament or a Swiss tournament; teacher keeps only players with a teacher role. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `names` (boolean, optional) — Return usernames with their preferred casing; source default false; `object` (boolean, optional) — Return an object with matching user records instead of usernames; source default false; `swiss` (string, optional) — Search within this Swiss tournament (eight-character ID); `teacher` (boolean, optional) — Only players who also have a teacher role; source default false; `team` (string, optional) — Search within this team (team ID or slug); `term` (string, **required**) — Beginning of a username, 1 through 30 characters; `tour` (string, optional) — Search within this Arena tournament (eight-character ID)
 
 ### `lichess_puzzle`
 
@@ -14724,10 +14784,52 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** List public Lichess simultaneous exhibitions. Returns public created, started, and finished Simuls with source variants, lifecycle fields, applicant/pairing counts, host ID/name/rating/online state, and user-authored name/text fields. Only pending listings are OAuth-specific and are omitted. Requests use the shared serial gate and honor Lichess's 60-second minimum cooldown after 429.
 - **Params:** _none_
 
+### `lichess_streamers`
+
+- **HTTP:** `GET /lichess/streamers`
+- **What:** List the Lichess users who are streaming live. Returns the users currently streaming on Twitch or YouTube as source JSON records: username, title, flair, stream service, status line and language, and the streamer profile (name, headline, description, links, image). Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** _none_
+
+### `lichess_studies`
+
+- **HTTP:** `GET /lichess/studies`
+- **What:** List the public studies of a Lichess user. Returns the public (non-unlisted) studies of a user as source JSON records (ID, name, creation and update times), most recently updated first as the source streams them. topics adds each study's topics. The source has no native limit, so max (1 through 1000, default 100) caps the rows returned by this service. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `max` (integer, optional) — Service-side cap on returned studies, 1 through 1000; default 100; `topics` (boolean, optional) — Include each study's topics; source default false; `username` (string, **required**) — Lichess username whose public studies are listed
+
+### `lichess_study_chapter_pgn`
+
+- **HTTP:** `GET /lichess/study/chapter/pgn`
+- **What:** Export one chapter of a public Lichess study as PGN. Returns one chapter of a public study as PGN by study and chapter ID, with the study and chapter names and annotator tags. clocks, comments, variations and orientation choose what the PGN includes. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `chapterId` (string, **required**) — Eight-character chapter ID; `clocks` (boolean, optional) — Include [%clk] clock comments; source default true; `comments` (boolean, optional) — Include analysis and annotator comments; source default true; `orientation` (boolean, optional) — Add an Orientation tag with the chapter orientation; source default false; `studyId` (string, **required**) — Eight-character study ID; `variations` (boolean, optional) — Include non-mainline moves; source default true
+
+### `lichess_study_pgn`
+
+- **HTTP:** `GET /lichess/study/pgn`
+- **What:** Export all chapters of a public Lichess study as PGN. Returns every chapter of a public study as PGN with the study and chapter names, annotator and opening tags, bounded by the shared response size cap, plus the chapter count. clocks, comments, variations and orientation choose what the PGN includes. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `clocks` (boolean, optional) — Include [%clk] clock comments; source default true; `comments` (boolean, optional) — Include analysis and annotator comments; source default true; `orientation` (boolean, optional) — Add an Orientation tag with each chapter's orientation; source default false; `studyId` (string, **required**) — Eight-character study ID; `variations` (boolean, optional) — Include non-mainline moves; source default true
+
 ### `lichess_swiss`
 
 - **HTTP:** `GET /lichess/swiss`
 - **What:** Get a Lichess Swiss tournament. Returns one Swiss tournament by its eight-character ID: creator, start time, name, clock, variant, round progress, player counts, status, next round and entry conditions. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `id` (string, **required**) — Eight-character Swiss tournament ID
+
+### `lichess_swiss_games`
+
+- **HTTP:** `GET /lichess/swiss/games`
+- **What:** Export one player's games of a Lichess Swiss tournament. Returns one player's games of a Swiss tournament as source JSON records in chronological order, capped at 500 games. player is required because the whole-tournament stream is unbounded. A player who did not take part returns an empty list. Flags choose the moves, full PGN, tags, clocks, evaluations, accuracy, opening and division. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `accuracy` (boolean, optional) — Include accuracy percent when available; source default false; `clocks` (boolean, optional) — Include clock times; source default false; `division` (boolean, optional) — Include the middlegame and endgame plies; source default false; `evals` (boolean, optional) — Include analysis evaluations when available; source default false; `id` (string, **required**) — Eight-character Swiss tournament ID; `moves` (boolean, optional) — Include the moves; source default true; `opening` (boolean, optional) — Include the opening name; source default false; `pgnInJson` (boolean, optional) — Include the full PGN in a pgn field; source default false; `player` (string, **required**) — Lichess username whose games are returned; `tags` (boolean, optional) — Include the PGN tags in the pgn field; source default true
+
+### `lichess_swiss_results`
+
+- **HTTP:** `GET /lichess/swiss/results`
+- **What:** Get the results of a Lichess Swiss tournament. Returns the ranked players of a Swiss tournament by ID as source JSON records (rank, points, tie break, rating, username, performance), best rank first, bounded by nb (1 through 200, default 100). Results of an ongoing tournament can change between rows. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `id` (string, **required**) — Eight-character Swiss tournament ID; `nb` (integer, optional) — Number of ranked players, 1 through 200; default 100
+
+### `lichess_swiss_trf`
+
+- **HTTP:** `GET /lichess/swiss/trf`
+- **What:** Export a Lichess Swiss tournament as a TRF file. Returns the Tournament Report File (FIDE TRF) of a Swiss tournament by ID: the tournament header lines and one line per player with rating, points and per-round results. The response carries the TRF text and its line count. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
 - **Params:** `id` (string, **required**) — Eight-character Swiss tournament ID
 
 ### `lichess_tablebase`
@@ -14735,6 +14837,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /lichess/tablebase`
 - **What:** Query the Lichess tablebase. Returns tablebase information and legal moves for one FEN using the selected public ruleset. Supported variants are standard, atomic, and antichess. No game or player account is involved.
 - **Params:** `dtc` (string, optional) — Standard tablebase distance-to-conversion mode; `fen` (string, **required**) — Position in Forsyth-Edwards Notation; `variant` (string, **required**) — Tablebase ruleset
+
+### `lichess_team`
+
+- **HTTP:** `GET /lichess/team`
+- **What:** Get one Lichess team. Returns the public info of one team by ID: name, description, open state, leaders, member count and flair. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `teamId` (string, **required**) — Lichess team ID (slug)
+
+### `lichess_team_arena`
+
+- **HTTP:** `GET /lichess/team/arena`
+- **What:** List the Arena tournaments of a Lichess team. Returns the Arena tournaments relevant to a team as source JSON records, newest start first, bounded by max (1 through 100, default 100). status, createdBy and exact name filter the list. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `createdBy` (string, optional) — Only tournaments created by this Lichess username; `max` (integer, optional) — Number of tournaments, 1 through 100; default 100; `name` (string, optional) — Only tournaments with exactly this name; `status` (string, optional) — State filter; `teamId` (string, **required**) — Lichess team ID (slug)
 
 ### `lichess_team_swiss`
 
@@ -14760,11 +14874,23 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get a Lichess Arena tournament. Returns one Arena tournament by its eight-character ID: settings, podium, current duels, statistics and one page of the standings (page 1 through 200, 10 players per page). Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
 - **Params:** `id` (string, **required**) — Eight-character Arena tournament ID; `page` (integer, optional) — Standings page 1 through 200; default 1
 
+### `lichess_tournament_games`
+
+- **HTTP:** `GET /lichess/tournament/games`
+- **What:** Export one player's games of a Lichess Arena tournament. Returns one player's games of an Arena tournament as source JSON records, in the source order, capped at 500 games. player is required because the whole-tournament stream is unbounded and an unknown player would silently widen to every game. Flags choose the moves, full PGN, tags, clocks, evaluations, accuracy, opening and division. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `accuracy` (boolean, optional) — Include accuracy percent when available; source default false; `clocks` (boolean, optional) — Include clock times; source default false; `division` (boolean, optional) — Include the middlegame and endgame plies; source default false; `evals` (boolean, optional) — Include analysis evaluations when available; source default false; `id` (string, **required**) — Eight-character Arena tournament ID; `moves` (boolean, optional) — Include the moves; source default true; `opening` (boolean, optional) — Include the opening name; source default false; `pgnInJson` (boolean, optional) — Include the full PGN in a pgn field; source default false; `player` (string, **required**) — Lichess username whose games are returned; `tags` (boolean, optional) — Include the PGN tags in the pgn field; source default true
+
 ### `lichess_tournament_results`
 
 - **HTTP:** `GET /lichess/tournament/results`
 - **What:** Get Lichess Arena tournament results. Returns an Arena tournament's ranked players (rank, score, rating, username, title, flair, performance) from the source NDJSON stream, bounded by nb (1 through 200, default 100). sheet adds each player's score sheet. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
 - **Params:** `id` (string, **required**) — Eight-character Arena tournament ID; `nb` (integer, optional) — Number of ranked players 1 through 200; default 100; `sheet` (boolean, optional) — Add each player's score sheet; source default false
+
+### `lichess_tournament_teams`
+
+- **HTTP:** `GET /lichess/tournament/teams`
+- **What:** Get the team standing of a Lichess team battle. Returns the teams of an Arena team-battle tournament by ID, best rank first, each with its score and top players. A tournament that is not a team battle returns the source error. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `id` (string, **required**) — Eight-character Arena team-battle tournament ID
 
 ### `lichess_tournaments`
 
@@ -14778,11 +14904,35 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** List Lichess TV channels. Returns every Lichess TV channel (best, the speeds, the variants, bot and computer) with the featured game's ID, color, rating and player. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
 - **Params:** _none_
 
+### `lichess_tv_games`
+
+- **HTTP:** `GET /lichess/tv/games`
+- **What:** List the best ongoing games of a Lichess TV channel. Returns the best ongoing games of one TV channel as source JSON records with players, ratings, clocks and moves, bounded by nb (1 through 30, default 10). The channel is a key from /lichess/enums tv_channels: best (Top Rated), the speeds, the variants, bot and computer. Flags choose the moves, full PGN, tags, clocks and opening. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `channel` (string, **required**) — TV channel key (best is Top Rated); `clocks` (boolean, optional) — Include clock times; source default false; `moves` (boolean, optional) — Include the moves; source default true; `nb` (integer, optional) — Number of games, 1 through 30; default 10; `opening` (boolean, optional) — Include the opening name; source default false; `pgnInJson` (boolean, optional) — Include the full PGN in a pgn field; source default false; `tags` (boolean, optional) — Include the PGN tags in the pgn field; source default true
+
 ### `lichess_user`
 
 - **HTTP:** `GET /lichess/user`
 - **What:** Get a Lichess user profile. Returns one public Lichess user: ID, username, perfs, flair, title, created/seen times, play time, counts, profile, streamer and patron state. trophies adds trophies, rank adds global ranks per perf and profile=false omits the profile block. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
 - **Params:** `profile` (boolean, optional) — Include profile data; source default true; `rank` (boolean, optional) — Include the global rank for each perf; source default false; `trophies` (boolean, optional) — Include trophies; source default false; `username` (string, **required**) — Lichess username
+
+### `lichess_user_activity`
+
+- **HTTP:** `GET /lichess/user/activity`
+- **What:** Get the activity feed of a Lichess user. Returns the data behind a user's activity feed: one entry per day interval with games per speed (wins, losses, draws and rating progress), puzzles, tournaments, follows, posts, teams and streaming flags, newest first. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `username` (string, **required**) — Lichess username
+
+### `lichess_user_current_game`
+
+- **HTTP:** `GET /lichess/user/current-game`
+- **What:** Get the ongoing or last game of a Lichess user. Returns the ongoing game of a user, or the last game played when none is in progress, as one source JSON record. Ongoing games are delayed by three moves. Flags choose the moves, full PGN, tags, clocks, evaluations, accuracy, opening, division and annotations. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `accuracy` (boolean, optional) — Include accuracy percent when available; source default false; `clocks` (boolean, optional) — Include clock times; source default true; `division` (boolean, optional) — Include the middlegame and endgame plies; source default false; `evals` (boolean, optional) — Include analysis evaluations when available; source default true; `literate` (boolean, optional) — Insert textual annotations into the pgn field; source default false; `moves` (boolean, optional) — Include the moves; source default true; `opening` (boolean, optional) — Include the opening name; source default true; `pgnInJson` (boolean, optional) — Include the full PGN in a pgn field; source default false; `tags` (boolean, optional) — Include the PGN tags in the pgn field; source default true; `username` (string, **required**) — Lichess username
+
+### `lichess_user_games`
+
+- **HTTP:** `GET /lichess/user/games`
+- **What:** Export games of a Lichess user. Exports a user's games as source JSON records, newest first, bounded by max (1 through 100, default 20). Filters narrow by time (since and until epoch milliseconds), opponent (vs), rated or casual, speed or variant (perfType, one or more comma-separated values), color, computer analysis and ongoing or finished state; flags add the full PGN, clocks, evaluations, accuracy, opening, division, annotations and the last FEN. The anonymous source stream is throttled to 20 games per second. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `accuracy` (boolean, optional) — Include each player's accuracy percent when available; source default false; `analysed` (boolean, optional) — true for games with a computer analysis only, false for games without; `clocks` (boolean, optional) — Include clock times in a clocks field; source default false; `color` (string, optional) — Only games the user played as this color; `division` (boolean, optional) — Include the plies that mark the start of the middlegame and endgame; source default false; `evals` (boolean, optional) — Include analysis evaluations in an analysis field when available; source default false; `finished` (boolean, optional) — Include finished games; false returns ongoing games only; source default true; `lastFen` (boolean, optional) — Include the X-FEN of the last position; source default false; `literate` (boolean, optional) — Insert textual annotations into the pgn field; source default false; `max` (integer, optional) — Number of games, 1 through 100; default 20; `moves` (boolean, optional) — Include the moves; source default true; `ongoing` (boolean, optional) — Include ongoing games, delayed by 3 to 60 seconds; source default false; `opening` (boolean, optional) — Include the opening name; source default false; `perfType` (string, optional) — One or more comma-separated speeds or variants: ultraBullet, bullet, blitz, rapid, classical, correspondence, chess960, crazyhouse, antichess, atomic, horde, kingOfTheHill, racingKings, threeCheck; `pgnInJson` (boolean, optional) — Include the full PGN in a pgn field of each game; source default false; `rated` (boolean, optional) — true for rated games only, false for casual games only; `since` (integer, optional) — Earliest game time as epoch milliseconds, at least 1356998400070; `sort` (string, optional) — Sort order; the source default is dateDesc; `tags` (boolean, optional) — Include the PGN tags in the pgn field; source default true; `until` (integer, optional) — Latest game time as epoch milliseconds, at least 1356998400070; `username` (string, **required**) — Lichess username whose games are exported; `vs` (string, optional) — Only games played against this opponent username
 
 ### `lichess_user_perf`
 
@@ -14795,6 +14945,24 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /lichess/user/rating-history`
 - **What:** Get a Lichess user's rating history. Returns one user's rating history per perf as the source's [year, month (0-based), day, rating] points. Users without rated history return an empty list. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
 - **Params:** `username` (string, **required**) — Lichess username
+
+### `lichess_user_tournaments_created`
+
+- **HTTP:** `GET /lichess/user/tournaments/created`
+- **What:** List Arena tournaments created by a Lichess user. Returns the Arena tournaments a user created as source JSON records (ID, name, clock, variant, schedule, player count, status, winner), newest start first, bounded by nb (1 through 100, default 20). status filters by one or more comma-separated states: created, started or finished. The anonymous source stream is throttled to 20 tournaments per second. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `nb` (integer, optional) — Number of tournaments, 1 through 100; default 20; `status` (string, optional) — One or more comma-separated states: created, started, finished; `username` (string, **required**) — Lichess username who created the tournaments
+
+### `lichess_user_tournaments_played`
+
+- **HTTP:** `GET /lichess/user/tournaments/played`
+- **What:** List Arena tournaments played by a Lichess user. Returns the Arena tournaments a user played as source JSON records, each with the tournament and the player's games, score and rank, newest start first, bounded by nb (1 through 100, default 20). performance adds the player's performance rating. The anonymous source stream is throttled to 20 tournaments per second. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `nb` (integer, optional) — Number of tournaments, 1 through 100; default 20; `performance` (boolean, optional) — Include the player's performance rating; source default false; `username` (string, **required**) — Lichess username who played the tournaments
+
+### `lichess_users_status`
+
+- **HTTP:** `GET /lichess/users/status`
+- **What:** Get the real-time status of Lichess users. Returns the online, playing and streaming flags of up to 100 users by username, in the order the source lists them, with name, title, flair and patron fields. withSignal adds the network signal 1 (poor) to 4 (great), withGameIds adds the ID of the game being played and withGameMetas adds its id, time control and variant. Users that do not exist are omitted by the source. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
+- **Params:** `ids` (string, **required**) — Comma-separated Lichess usernames, 1 through 100; `withGameIds` (boolean, optional) — Also return the playing game ID as playingId; source default false; `withGameMetas` (boolean, optional) — Also return the playing game's id, time control and variant in a playing field; disables withGameIds; source default false; `withSignal` (boolean, optional) — Also return the network signal 1 to 4; source default false
 
 ## Limitless TCG (25)
 
@@ -17179,7 +17347,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Read MotoGP team or constructor world standings. Mirrors the native v2 world-standings resource for one result-season/category UUID pair and team or constructor type. Use existing seasons and categories discovery, not calendar years, content-event UUIDs or category labels. Validates current native membership and every returned row's season/category/year before returning source positions, ordering, fractional points, event/session context, report links and official flag unchanged. A native null classification remains null; no table, rank or points are computed. Report links are metadata and are not downloaded.
 - **Params:** `category_uuid` (string, **required**) — Result-category UUID from categories for the same season; `season_uuid` (string, **required**) — Result-season UUID from seasons discovery; `type` (string, **required**) — Native standings entity
 
-## MTGGoldfish (17)
+## MTGGoldfish (18)
 
 ### `mtggoldfish_archetype`
 
@@ -17214,8 +17382,8 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `mtggoldfish_deck_search`
 
 - **HTTP:** `GET /mtggoldfish/deck-search`
-- **What:** Search MTGGoldfish decks. Searches MTGGoldfish's tournament and user-submitted decks by deck name, format, player, date range and up to two contained cards, and returns each deck's id, name, date, source event, format and author. Follow has_more with page.
-- **Params:** `card` (string, optional) — A card the deck must contain; `card2` (string, optional) — A second card the deck must contain; `card2_board` (string, optional) — Where card2 must be; `card2_quantity` (integer, optional) — Minimum copies of card2, 1-99; defaults to 1; `card_board` (string, optional) — Where card must be; `card_quantity` (integer, optional) — Minimum copies of card, 1-99; defaults to 1; `date_from` (string, optional) — Start date YYYY-MM-DD; defaults to 14 days before date_to; `date_to` (string, optional) — End date YYYY-MM-DD; defaults to today; `format` (string, optional) — Deck format; `name` (string, optional) — Deck name contains, up to 120 characters; `page` (integer, optional) — Page, 1-500; defaults to 1; `player` (string, optional) — Player or author name, up to 120 characters; `types` (string, optional) — Comma-separated deck sources (tournament, user); defaults to both
+- **What:** Search MTGGoldfish decks. Searches MTGGoldfish's tournament and user-submitted decks by deck name, format, player, date range and up to two contained cards, and returns each deck's id, name, date, source event, format and author. Alternatively pass query, the site's Advanced Query syntax (format:modern c=r usd<=200 date>=30d), instead of the simple filters. Follow has_more with page.
+- **Params:** `card` (string, optional) — A card the deck must contain; `card2` (string, optional) — A second card the deck must contain; `card2_board` (string, optional) — Where card2 must be; `card2_quantity` (integer, optional) — Minimum copies of card2, 1-99; defaults to 1; `card_board` (string, optional) — Where card must be; `card_quantity` (integer, optional) — Minimum copies of card, 1-99; defaults to 1; `date_from` (string, optional) — Start date YYYY-MM-DD; defaults to 14 days before date_to; `date_to` (string, optional) — End date YYYY-MM-DD; defaults to today; `format` (string, optional) — Deck format; `name` (string, optional) — Deck name contains, up to 120 characters; `page` (integer, optional) — Page, 1-500; defaults to 1; `player` (string, optional) — Player or author name, up to 120 characters; `query` (string, optional) — Advanced Query (up to 240 characters), the site's own syntax; replaces every simple filter below except page; `types` (string, optional) — Comma-separated deck sources (tournament, user); defaults to both
 
 ### `mtggoldfish_filters`
 
@@ -17252,6 +17420,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /mtggoldfish/price-list`
 - **What:** Get an MTGGoldfish price list. Returns one MTGGoldfish price list: for each set of the list's format group, the priced cards by rarity with their current paper or MTGO price and a rising or falling marker.
 - **Params:** `list` (string, **required**) — Price list; `type` (string, optional) — Price type; defaults to paper
+
+### `mtggoldfish_search`
+
+- **HTTP:** `GET /mtggoldfish/search`
+- **What:** Search MTGGoldfish cards, decks and tournaments. Runs MTGGoldfish's site search. mode=cards returns one row per matching card name, mode=printings (the default) every matching printing with set, rarity, collector number and paper price, mode=decks the matching deck archetypes with format and colors, and mode=tournaments the matching events with date and format. Each page has 20 rows and reports the total; follow has_more with page. sort_by (name, set, rarity) and sort_direction apply to the two card modes only. An empty result is a valid 200. Use /mtggoldfish/card, /mtggoldfish/archetype or /mtggoldfish/tournament for a row.
+- **Params:** `mode` (string, optional) — What to search; defaults to printings; `page` (integer, optional) — Page, 1-500; defaults to 1; `query` (string, **required**) — Search text, up to 120 characters; `sort_by` (string, optional) — Order of the card modes; defaults to name; `sort_direction` (string, optional) — Direction of the card modes; defaults to asc
 
 ### `mtggoldfish_set`
 
@@ -18050,7 +18224,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `netshort_home`
 
 - **HTTP:** `GET /netshort/home`
-- **What:** Get NetShort's home shelves. Returns the NetShort (netshort.com) home page's five curated shelves (Trending Now, New Releases, Highly Recommended, Exclusive Originals and one editorial shelf), each with its display name, its "see all" link and 11-12 titles. Every title carries its shortPlayId, library id, name, episode path, cover, synopsis, episode count, finished flag and labels. Pass language to read a different locale's catalogue: the site offers 17 locales and each is a separate library, so shelves and ids differ per locale. Take a title id from any card and pass it to netshort-title; take a label id and name from netshort-genres for netshort-label.
+- **What:** Get NetShort's home shelves. Returns the NetShort (netshort.com) home page's five curated shelves (Trending Now, New Releases, Highly Recommended, Exclusive Originals and one editorial shelf), each with its display name, its "see all" link and 11-12 titles. Every title carries its shortPlayId, library id, name, episode path, cover, synopsis, episode count, finished flag, locale and labels. The page's separate hero carousel (initialSwiperData, 10 titles in English and 5 to 6 in the other locales) is returned as hero. Pass language to read a different locale's catalogue: the site offers 17 locales and each is a separate library, so shelves and ids differ per locale. Take a title id from any card and pass it to netshort-title; take a label id and name from netshort-genres for netshort-label.
 - **Params:** `language` (string, optional) — Locale, defaults to en (the un-prefixed default)
 
 ### `netshort_hot`
@@ -18068,7 +18242,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `netshort_plots`
 
 - **HTTP:** `GET /netshort/plots`
-- **What:** List one page of NetShort's whole catalogue. Returns one page of NetShort's (netshort.com) complete catalogue in the site's plot-index order: 24 titles per page with the site's own totalCount (11,575 titles in the 2026-11-07 capture), page number and page size. Use it to walk the whole library; consecutive pages do not overlap. Pages are 1-based path segments: page 1 is the canonical un-suffixed URL and page 0 is rejected locally. A page past the end answers HTTP 404 upstream, so has-next is only ever a full-page signal — walk until a 404. Pass language for one of the site's 17 locale catalogues.
+- **What:** List one page of NetShort's whole catalogue. Returns one page of NetShort's (netshort.com) complete catalogue in the site's plot-index order: 24 titles per page with the site's own totalCount (11,575 titles in the 2026-11-07 capture), page number and page size. Each card carries its locale and /full-episodes path. The plot index also returns its own 10-label strip as featured_labels (type-1 label ids). Use it to walk the whole library; consecutive pages do not overlap. Pages are 1-based path segments: page 1 is the canonical un-suffixed URL and page 0 is rejected locally. A page past the end answers HTTP 404 upstream, so has-next is only ever a full-page signal — walk until a 404. Pass language for one of the site's 17 locale catalogues.
 - **Params:** `language` (string, optional) — Locale, defaults to en; `page` (integer, optional) — 1-based page of 24 titles, defaults to 1; a page past the end is a 404
 
 ### `netshort_popular_labels`
@@ -18086,7 +18260,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `netshort_title`
 
 - **HTTP:** `GET /netshort/title`
-- **What:** Get one NetShort title with its episode window. Returns one NetShort (netshort.com) title: shortPlayId, library id, name, canonical episode path, cover, synopsis, label list, the site's own like and chase counters (display strings such as 282.6K, not exact integers), publish time, delisted flag, and the episode window the page carries (40 videoEpisodeInfos with episode id, number, lock flag and cover). has_more_episodes reports a full 40-episode window, so a longer series continues past it. An unknown title id is a 404. Play URLs and the site's shortPlayAddress fields are never returned.
+- **What:** Get one NetShort title with its episode window. Returns one NetShort (netshort.com) title: shortPlayId, library id, name, canonical episode path, cover, synopsis, label list, the site's own like and chase counters (display strings such as 282.6K, not exact integers), publish time, delisted flag, the title's own locale and its /hotseries landing path, and every episode the page carries (episode id, number, lock flag, cover and the episode's own page path; 40, 46 and 90 episodes were measured, so the list is not capped). It also returns the 17 locale editions of the title (locale, iso code, the locale's own name, the edition's own title id, path and episode count), the page's recommendation rail as catalogue cards, and the episode the page opens on (id, number, in-app coin price, duration in seconds and its creation, upload, update and publish times). has_more_episodes is true only when the page's declared episode total exceeds the episodes listed. An unknown title id is a 404. Signed play URLs, subtitle files and the site's shortPlayAddress fields are never returned.
 - **Params:** `slug` (string, optional) — Optional slug from the card URL (the text between /episode/ and the trailing -id); the id resolves the route; `title_id` (string, **required**) — shortPlayId from any catalogue card or search result
 
 ### `netshort_toplist`
@@ -20122,7 +20296,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `peacock_title`
 
 - **HTTP:** `GET /peacock/title`
-- **What:** Get one Peacock title with its seasons and episodes. Returns one Peacock (peacocktv.com) title: its type (series, movie, episode or live event), title, synopsis, cast, directors, producers, genres, age rating, media type, availability, advertised season and episode counts, offer window, cover artwork, the complete nested season and episode list for a series, and the site's recommendation rail. Take the slug from any peacock-collection card. A series nests every season and every episode in this one document, measured up to 13 seasons and 256 episodes, so the whole series arrives in a single call. A slug that does not resolve is a 404; playout URLs, DRM and entitlement state are never returned.
+- **What:** Get one Peacock title with its seasons and episodes. Returns one Peacock (peacocktv.com) title: its type (series, movie, episode or live event), title, synopsis, cast, directors, producers, genres, age rating, media type, availability, advertised season and episode counts, offer window, cover artwork, the complete nested season and episode list for a series, and the site's recommendation rail. Take the slug from any peacock-collection card. It also returns Peacock's asset id and the merlin, provider and Gracenote series ids for joining to other catalogues, the channel, classification and audience rating, genre and sub-genre pairs, the movie runtime, year and content id, the title's clips and, per episode, its id, long title, credits and offer window. A series nests every season and every episode in this one document, measured up to 13 seasons and 256 episodes, so the whole series arrives in a single call. A slug that does not resolve is a 404; playout URLs, DRM and entitlement state are never returned.
 - **Params:** `slug` (string, **required**) — Title slug with its leading slash, as a collection card returns it
 
 ### `peacock_vod_channels`
@@ -24756,7 +24930,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `snkrdunk_market`
 
 - **HTTP:** `GET /snkrdunk/market`
-- **What:** List a SNKRDUNK sneaker or streetwear market feed. Returns one page of 12 rows from a SNKRDUNK English-storefront market feed: trending (hottest), selling under retail (underRetail), new drops (newDrop), price drops (priceDown), the release calendar (releaseCalendar) or all products (all). Sneakers carry all six feeds; streetwear carries hottest, newDrop, releaseCalendar and all. Each row has the product code for /snkrdunk/product, name, lowest ask with its formatted price, listing and offer counts, thumbnail, release time and the new-release and below-retail flags. Department, feed and currency values come from /snkrdunk/filters (market_departments, market_currencies).
+- **What:** List a SNKRDUNK sneaker or streetwear market feed. Returns one page of 12 rows from a SNKRDUNK English-storefront market feed: trending (hottest), selling under retail (underRetail), new drops (newDrop), price drops (priceDown), the release calendar (releaseCalendar) or all products (all). Sneakers carry all six feeds; streetwear carries hottest, newDrop, releaseCalendar and all; trading-cards carries only hottest (one fixed list of 24 rows, no currency, country or paging). Each row has the product code for /snkrdunk/product, name, lowest ask with its formatted price, listing and offer counts, thumbnail, release time and the new-release and below-retail flags. Department, feed and currency values come from /snkrdunk/filters (market_departments, market_currencies).
 - **Params:** `country` (string, optional) — Two-letter destination country; adds that country's shipping to every price; `currency` (string, optional) — Price currency (default: the storefront region currency); `department` (string, optional) — Department (default sneakers); `page` (integer, optional) — Page number, 1-10000 (default 1); the feed is fixed at 12 rows per page; `type` (string, optional) — Feed (default hottest); streetwear has no underRetail or priceDown
 
 ### `snkrdunk_price_chart`
@@ -29822,7 +29996,19 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get UberEats store reviews. Returns the reviews snapshot embedded in an UberEats store page: aggregate rating, review count, and a sample of recent reviews (reviewer name, text, and relative/absolute date). This is a single on-page snapshot, not a full paginated feed. A store with no written reviews returns an empty reviews list.
 - **Params:** `store_id` (string, **required**) — UberEats store UUID, as returned by the search endpoint's storeUuid field
 
-## UFC (4)
+## UFC (6)
+
+### `ufc_athlete`
+
+- **HTTP:** `GET /ufc/athletes/{slug}`
+- **What:** Get one UFC athlete page. Returns one www.ufc.com/athlete/{slug} page: the profile header (name, nickname, division and status tags, displayed record, wins by knockout and by submission, headshot), the last fight card, every statistic block the page renders (striking and takedown accuracy with landed and attempted counts, significant strikes landed and absorbed per minute, takedown and submission averages per 15 minutes, striking and takedown defense, knockdown average, average fight time, significant strikes by position and by target, wins by method), the fight record (three fights per page, newest first, each with the result, round, time, method, date, linked opponents, event slug and event id of its Fight Card link), the bio fields (status, place of birth, trains at, age, height, weight, octagon debut, reach, leg reach and any other field the page shows), the fighter facts, the UFC history paragraphs and the Q and A. Personal fields such as place of birth and age are returned as published under the maintainer's 2026-11-23 approval. page is the fight record's own zero-based Load More page (0 to 200); an empty fights list marks the end of the record. An unknown slug is 404.
+- **Params:** `page` (integer, optional) — Zero-based fight-record page, 0 to 200 (default 0); three fights per page; `slug` (string, **required**) — Athlete page slug from /ufc/athletes or /ufc/rankings (for example jon-jones)
+
+### `ufc_athletes`
+
+- **HTTP:** `GET /ufc/athletes`
+- **What:** List UFC athletes from the www.ufc.com athletes directory. Returns one page of the www.ufc.com/athletes/all directory (11 athletes per page, alphabetical by last name; about 3,200 athletes on 2026-11-29). Each card carries the athlete slug (the value /ufc/athletes/{slug} accepts), profile URL, name, nickname, weight class, the displayed record ("2-2-0 (W-L-D)"), the front headshot and card-back image URLs and the social links the card lists. search is the directory's own name search box (for example silva, 33 results on 2026-11-29); total is the directory's displayed athlete count for that search. page is the directory's zero-based Load More page (0 to 1000); the source renders a Load More link whenever more cards exist, and an empty list marks the end. The source silently serves page 0 for an invalid page, so this service rejects non-integer, negative, empty or repeated values itself. The directory has no weight-class, status or gender filter: those exist only on other ufc.com views, so the weight class is returned per card.
+- **Params:** `page` (integer, optional) — Zero-based directory page, 0 to 1000 (default 0); `search` (string, optional) — Athlete name search term, up to 128 characters
 
 ### `ufc_event`
 
@@ -32562,7 +32748,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `zedge_item`
 
 - **HTTP:** `GET /zedge/item`
-- **What:** Get a Zedge item. Returns public metadata for one Zedge wallpaper, ringtone, notification sound or live wallpaper: title, description, category, tags, upload date, download count, price and creator. No asset bytes or download URLs.
+- **What:** Get a Zedge item. Returns public metadata for one Zedge wallpaper, ringtone, notification sound or live wallpaper: title, description, category, tags, upload date, download count, price and creator, plus the artwork extras: the micro thumbnail placeholder, ringtone gradient colours, the landscape variant, and the per-time-of-day and per-battery-level images of dynamic wallpapers. No asset bytes or download URLs.
 - **Params:** `id` (string, **required**) — Item UUID
 
 ### `zedge_tags`
