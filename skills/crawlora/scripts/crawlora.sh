@@ -2399,6 +2399,7 @@ case "$path" in
   /maxpreps/school-seasons) route_allowed=true ;;
   /maxpreps/school-zip-search) route_allowed=true ;;
   /maxpreps/scoreboard) route_allowed=true ;;
+  /maxpreps/season-brackets) route_allowed=true ;;
   /maxpreps/season-navigation) route_allowed=true ;;
   /maxpreps/sports) route_allowed=true ;;
   /maxpreps/states) route_allowed=true ;;
@@ -2408,6 +2409,8 @@ case "$path" in
   /maxpreps/team-rankings) route_allowed=true ;;
   /maxpreps/team-roster-summary) route_allowed=true ;;
   /maxpreps/team-schedule) route_allowed=true ;;
+  /maxpreps/team-season-game-stats) route_allowed=true ;;
+  /maxpreps/team-season-stats) route_allowed=true ;;
   /maxpreps/team-stat-leaders) route_allowed=true ;;
   /maxpreps/tournament-sports) route_allowed=true ;;
   /mcdonalds/categories) route_allowed=true ;;
@@ -7977,6 +7980,7 @@ route_method_regexes=(
   '^GET:/maxpreps/school-seasons$'
   '^GET:/maxpreps/school-zip-search$'
   '^GET:/maxpreps/scoreboard$'
+  '^GET:/maxpreps/season-brackets$'
   '^GET:/maxpreps/season-navigation$'
   '^GET:/maxpreps/sports$'
   '^GET:/maxpreps/states$'
@@ -7986,6 +7990,8 @@ route_method_regexes=(
   '^GET:/maxpreps/team-rankings$'
   '^GET:/maxpreps/team-roster-summary$'
   '^GET:/maxpreps/team-schedule$'
+  '^GET:/maxpreps/team-season-game-stats$'
+  '^GET:/maxpreps/team-season-stats$'
   '^GET:/maxpreps/team-stat-leaders$'
   '^GET:/maxpreps/tournament-sports$'
   '^GET:/mcdonalds/categories$'

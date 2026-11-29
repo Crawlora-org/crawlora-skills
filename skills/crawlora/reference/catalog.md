@@ -6,7 +6,7 @@ The complete Crawlora public-web-data API surface, grouped by platform. Use this
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**5330 endpoints across 571 platform group(s).**
+**5333 endpoints across 571 platform group(s).**
 
 ## 1stDibs (4)
 
@@ -8675,7 +8675,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `flickreels_movie`
 
 - **HTTP:** `GET /flickreels/movie`
-- **What:** Get a FlickReels title with its full episode list. Returns one FlickReels (flickreels.net) title: the site's own title, cover, synopsis, episode count, release date and tag labels, the complete episode list (number, chapter id, title, duration in seconds and locked flag), and the detail page's own related shelf. The route is slug+id keyed, so pass both values from the same card; an id-only request or a wrong slug is a 404. Episode cover images are signed with an expiring token and are deliberately not returned, and no playable media is ever exposed.
+- **What:** Get a FlickReels title with its full episode list. Returns one FlickReels (flickreels.net) title: the site's own title, cover, synopsis, episode count, release date and tag labels, the complete episode list (number, chapter id, title, duration in seconds and locked flag), and the detail page's own related shelf. The route is slug+id keyed, so pass both values from the same card; an id-only request or a wrong slug is a 404. Episode cover images are signed with an expiring token and are returned as the site sent them in each episode's extras; every other upstream member a typed field does not model is returned in extras too.
 - **Params:** `language` (string, optional) — Locale code, defaults to en; `slug` (string, **required**) — Title slug from the same card; `title_id` (integer, **required**) — Playlet id from any listing card
 
 ### `flickreels_shelf`
@@ -16002,7 +16002,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get Mashable sections. Returns the public Mashable category taxonomy accepted by the headlines endpoint. Only categories that publish a working public RSS feed are listed.
 - **Params:** _none_
 
-## MaxPreps (20)
+## MaxPreps (23)
 
 ### `maxpreps_rankings_groupings`
 
@@ -16058,6 +16058,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** MaxPreps scoreboard contest ids by date. Returns the scoreboard for one context (National, State, Section, StateDivision, Association, League or DMA) and one genderSport and level: the yesterday/today/tomorrow scoreboard canonical URLs and the contest ids grouped by date. Use the ids to discover which games exist on a date; this route returns the id index, not the contest detail.
 - **Params:** `context` (string, **required**) — Scoreboard context: National, State, Section, StateDivision, Association, League or DMA; see maxpreps-request-enums for the id kind each context needs; `excludeTbaDate` (boolean, optional) — Exclude contests whose date is still TBA; `genderSport` (string, **required**) — Gender+sport value from maxpreps-sports in lowercase, for example boys,football. Case-insensitive; see maxpreps-sports for all 64 values example(boys,football); `id` (string, optional) — Context identifier: state code for National (use NN) and State, otherwise a section/state-division/association/league/DMA id example(FL); `level` (string, **required**) — Team level: Varsity, JV or Freshman; `nationalTeamCount` (integer, optional) — Number of nationally ranked teams to include for a National context scoreboard example(10)
 
+### `maxpreps_season_brackets`
+
+- **HTTP:** `GET /maxpreps/season-brackets`
+- **What:** MaxPreps playoff brackets for a state sport season. Returns the tournament brackets and tournaments one state publishes for one sport season (for example Florida football Varsity 26-27): per bracket the id, name, type, team count, bracket and quadrant labels, publish and PDF dates, flags and canonical bracket URL, and per tournament the id, name, dates, city, state and flags. A state with no brackets for that season returns empty lists. The sportSeasonId comes from maxpreps-school-seasons or maxpreps-team and the stateCode from maxpreps-states; every upstream field is returned, and any field the typed data does not model is in the response extras object.
+- **Params:** `sportSeasonId` (string, **required**) — Sport-season id for the gender, sport, level and year example(2286cd80-c46d-4739-8dd1-92a67ca8daa7); `stateCode` (string, **required**) — State code from maxpreps-states
+
 ### `maxpreps_season_navigation`
 
 - **HTTP:** `GET /maxpreps/season-navigation`
@@ -16110,6 +16116,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /maxpreps/team-schedule`
 - **What:** MaxPreps team schedule and results. Returns one team season's full schedule with results: each contest's date, site, state, per-team scores (b1..b30), result, home/away type, forfeit/TBA flags, contest state (Pregame, ContestInProgress, Boxscore, ScoreNotReported) and the derived fields the site renders (title, contest alias, canonical URL, overtime, tournament and bracket identity).
+- **Params:** `sportSeasonId` (string, **required**) — Sport-season id for that exact team and level example(2286cd80-c46d-4739-8dd1-92a67ca8daa7); `teamId` (string, **required**) — Team id from maxpreps-school-search or maxpreps-team example(7bdc339f-7cbf-4728-b0c8-ed898929cf68)
+
+### `maxpreps_team_season_game_stats`
+
+- **HTTP:** `GET /maxpreps/team-season-game-stats`
+- **What:** MaxPreps team season per-game stats rollup. Returns one team season's per-game stat rollup grouped as group (for example Offense) then subgroup (for example Passing), each with a table: column descriptors (name, header, display name, season overall value, sort flag and direction, column type) and one row per contest whose cells align by index with the columns; cells carry the value, an optional contest or opponent link and an optional school acronym. Stat groups differ by sport. A team season without published stats returns not found. The teamId and sportSeasonId come from maxpreps-school-seasons, maxpreps-team or maxpreps-school-search; every upstream field is returned, and any field the typed data does not model is in the response extras object.
+- **Params:** `sportSeasonId` (string, **required**) — Sport-season id for that exact team and level example(2286cd80-c46d-4739-8dd1-92a67ca8daa7); `teamId` (string, **required**) — Team id from maxpreps-school-search or maxpreps-team example(7bdc339f-7cbf-4728-b0c8-ed898929cf68)
+
+### `maxpreps_team_season_stats`
+
+- **HTTP:** `GET /maxpreps/team-season-stats`
+- **What:** MaxPreps team season stats rollup. Returns one team season's team-level stat rollup grouped as group (for example Offense, Defense, Special Teams, Scoring) then subgroup (for example Passing, Rushing) then stat. Each stat carries its name, header, display name, the team's overall value, the league value (null when the source has none) and the national comparison value, plus the sort flag and direction, and the rollup's last-updated stamp. Stat groups differ by sport. A team season without published stats returns not found. The teamId and sportSeasonId come from maxpreps-school-seasons, maxpreps-team or maxpreps-school-search; every upstream field is returned, and any field the typed data does not model is in the response extras object.
 - **Params:** `sportSeasonId` (string, **required**) — Sport-season id for that exact team and level example(2286cd80-c46d-4739-8dd1-92a67ca8daa7); `teamId` (string, **required**) — Team id from maxpreps-school-search or maxpreps-team example(7bdc339f-7cbf-4728-b0c8-ed898929cf68)
 
 ### `maxpreps_team_stat_leaders`
@@ -18802,7 +18820,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nfhs_event`
 
 - **HTTP:** `GET /nfhs/events/{key}`
-- **What:** Get one NFHS Network event. Returns one game or event by key with its full schedule, sport, game type, gender, level, scores, status, postseason flag, participant teams and publisher identities. Broadcast ingest data, VOD keys, tickets and contact fields are not part of this contract. The site reads event detail from the echo service first and falls back to unity; this route mirrors that order. Use nfhs-events to discover the event key first.
+- **What:** Get one NFHS Network event. Returns one game or event by key with its full schedule, sport, game type, gender, level, scores, status, postseason flag, participant teams and publisher identities. Broadcast, VOD, ticket, ingest, payment-code and contact fields that the typed record does not model are returned unchanged in the extras object. The site reads event detail from the echo service first and falls back to unity; this route mirrors that order. Use nfhs-events to discover the event key first.
 - **Params:** `key` (string, **required**) — Event key from nfhs-events, for example gam00aa5c4cde
 
 ### `nfhs_events`
@@ -18838,7 +18856,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nfhs_school`
 
 - **HTTP:** `GET /nfhs/schools/{key}`
-- **What:** Get one NFHS Network school. Returns one school by its key or slug with identity, mascot, acronym, address, city, state, coordinates, colours, logo, network/subscription flags, publisher and producer keys and share image. Contact fields, subscriber emails and Pixellot device mappings are not part of this contract. Use nfhs-schools or nfhs-suggest to discover the key or slug first.
+- **What:** Get one NFHS Network school. Returns one school by its key or slug with identity, mascot, acronym, address, city, state, coordinates, colours, logo, network/subscription flags, publisher and producer keys and share image. Contact fields, subscriber emails, Pixellot device mappings and the school-profile answers are returned unchanged in the extras object. Use nfhs-schools or nfhs-suggest to discover the key or slug first.
 - **Params:** `key` (string, **required**) — School key or slug, for example 0004954463 or covington-high-school-covington-tx
 
 ### `nfhs_schools`
@@ -20384,25 +20402,25 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `partiful_city_facets`
 
 - **HTTP:** `GET /partiful/city-facets`
-- **What:** Get one facet of one Partiful region. Returns one facet of one Partiful (partiful.com) region: the requested slug, the facet value Partiful reports for it, its label, the month and date-range labels, the facet's featured events, the date and category facets Partiful offers alongside it, and the other regions it links. Each event carries its id, title, start and end time, timezone, status, cover image, canonical URL and venue name plus approximate city and neighborhood. The slug is validated locally against the complete fifteen-value set (events, today, tomorrow, this-week, this-weekend, thanksgiving, fall, popups, food, free-events, live-music, parties, run-clubs, trivia, lgbtq) because Partiful answers an unknown slug with a 200 that silently degrades to its unfiltered ANYTIME view; the response's facet value must match the slug, or the call fails as an upstream error rather than returning the wrong list. A slug Partiful does not serve for that region is reported as a 400 naming both values. Facet availability is per-region and seasonal, which is why the response carries the arrays rather than a fixed per-region promise. Private-party data is never returned.
+- **What:** Get one facet of one Partiful region. Returns one facet of one Partiful (partiful.com) region: the requested slug, the facet value Partiful reports for it, its label, the month and date-range labels, the facet's featured events, the date and category facets Partiful offers alongside it, and the other regions it links. Each event carries its id, title, start and end time, timezone, status, cover image, canonical URL and venue name plus approximate city and neighborhood. The slug is validated locally against the complete fifteen-value set (events, today, tomorrow, this-week, this-weekend, thanksgiving, fall, popups, food, free-events, live-music, parties, run-clubs, trivia, lgbtq) because Partiful answers an unknown slug with a 200 that silently degrades to its unfiltered ANYTIME view; the response's facet value must match the slug, or the call fails as an upstream error rather than returning the wrong list. A slug Partiful does not serve for that region is reported as a 400 naming both values. Facet availability is per-region and seasonal, which is why the response carries the arrays rather than a fixed per-region promise. Every upstream field the typed shape does not model is returned in each record's extras object.
 - **Params:** `facet` (string, **required**) — Facet slug; validated locally against the complete fifteen-value set; `region` (string, **required**) — Region code from partiful-explore-cities
 
 ### `partiful_city_feed`
 
 - **HTTP:** `GET /partiful/city-feed`
-- **What:** Get one region's Partiful discover feed. Returns one Partiful (partiful.com) region's public discover feed: the region code and label, its trending carousel, every themed carousel, a flat feed of up to twenty featured events, and the category facets Partiful currently offers for that region. Each event carries its id, title, start and end time, timezone, status, cover image, canonical URL and venue name plus approximate city and neighborhood; pass an id to partiful-event for the full public event. This is a curated discovery feed, never a complete city catalogue: Partiful publishes a fixed slab and there is no page, cursor or offset parameter, so a page parameter is not accepted and coverage is only what Partiful chose to feature. Private-party data is never returned: guest lists, attendees, invite/RSVP state, ownerIds, host contacts, exact street addresses and RSVP counters are dropped, and non-public events are filtered out. Regions come from partiful-explore-cities.
+- **What:** Get one region's Partiful discover feed. Returns one Partiful (partiful.com) region's public discover feed: the region code and label, its trending carousel, every themed carousel, a flat feed of up to twenty featured events, and the category facets Partiful currently offers for that region. Each event carries its id, title, start and end time, timezone, status, cover image, canonical URL and venue name plus approximate city and neighborhood; pass an id to partiful-event for the full public event. This is a curated discovery feed, never a complete city catalogue: Partiful publishes a fixed slab and there is no page, cursor or offset parameter, so a page parameter is not accepted and coverage is only what Partiful chose to feature. Every upstream field the typed shape does not model is returned in each record's extras object; non-public events are still filtered out. Regions come from partiful-explore-cities.
 - **Params:** `region` (string, **required**) — Region code from partiful-explore-cities
 
 ### `partiful_event`
 
 - **HTTP:** `GET /partiful/event`
-- **What:** Get one public Partiful event. Returns one publicly listed Partiful (partiful.com) event: title, host-authored description, start and end time, timezone, status, cover image, canonical URL, venue name plus approximate city and neighborhood, host display names, the page's own advertised offers with a free signal, and the public events Partiful suggests. Take event_id from partiful-city-feed, partiful-city-facets or partiful-explore-cities; ids are twenty alphanumeric characters and are validated locally. An unknown id is a 404, and an event that is not public or requires a password is answered as a 404 because it belongs to the invite-link surface. Privacy is a hard scope limit: guest lists, attendee names and phone numbers, invite/RSVP state, ownerIds, host ids and contacts, exact street addresses and aggregate RSVP counters are never returned.
+- **What:** Get one public Partiful event. Returns one publicly listed Partiful (partiful.com) event: title, host-authored description, start and end time, timezone, status, cover image, canonical URL, venue name plus approximate city and neighborhood, host display names, the page's own advertised offers with a free signal, and the public events Partiful suggests. Take event_id from partiful-city-feed, partiful-city-facets or partiful-explore-cities; ids are twenty alphanumeric characters and are validated locally. An unknown id is a 404, and an event that is not public or requires a password is answered as a 404 because it belongs to the invite-link surface. Nothing is stripped: host objects, ownerIds, RSVP counters, ticketing, the street address and the rest of the page props are returned in extras, mirroring the upstream object.
 - **Params:** `event_id` (string, **required**) — Partiful event id, twenty alphanumeric characters
 
 ### `partiful_explore_cities`
 
 - **HTTP:** `GET /partiful/explore-cities`
-- **What:** List the three regions Partiful's Explore hub features. Returns the top of Partiful's (partiful.com) public Explore surface: the three regions its hub features (New York City, Los Angeles, San Francisco), each with the carousel's own title, subtitle, icon and featured events. Every event carries its id, title, start and end time, timezone, status, cover image, canonical partiful.com URL, and venue name plus approximate city and neighborhood. Private-party fields are never returned: guest lists, attendee names and phone numbers, invite/RSVP state, ownerIds, host contacts, exact street addresses and aggregate RSVP counters are dropped, and events flagged isPublic false or requiring a password are filtered out. This is also the discovery endpoint for the region parameter: its region codes are the complete nine-value set (NYC, LA, SF, CHI, ATX, BOS, DC, MIA, LON). Explore is a curated discovery feed, not a city catalogue: there is no pagination anywhere on this surface.
+- **What:** List the three regions Partiful's Explore hub features. Returns the top of Partiful's (partiful.com) public Explore surface: the three regions its hub features (New York City, Los Angeles, San Francisco), each with the carousel's own title, subtitle, icon and featured events. Every event carries its id, title, start and end time, timezone, status, cover image, canonical partiful.com URL, and venue name plus approximate city and neighborhood. Every upstream field the typed shape does not model is returned in each record's extras object; events flagged isPublic false or requiring a password are still filtered out. This is also the discovery endpoint for the region parameter: its region codes are the complete nine-value set (NYC, LA, SF, CHI, ATX, BOS, DC, MIA, LON). Explore is a curated discovery feed, not a city catalogue: there is no pagination anywhere on this surface.
 - **Params:** _none_
 
 ## Patreon (4)
@@ -22338,13 +22356,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `ratemyprofessors_professor_profile`
 
 - **HTTP:** `GET /ratemyprofessors/professors/profile`
-- **What:** Get a RateMyProfessors professor profile. Get a professor profile with its school, department, rating totals, rating distribution, difficulty, course references and teacher tag counts. Use professor search to find a Relay ID and the ratings route for individual reviews.
+- **What:** Get a RateMyProfessors professor profile. Get a professor profile with its school, department, rating totals, rating distribution, difficulty, course references, teacher tag counts, the mandatory-attendance and taken-for-credit tallies, the removed-review note count and the most useful review. Use professor search to find a Relay ID and the ratings route for individual reviews.
 - **Params:** `professor_id` (string, **required**) — Positive numeric professor ID or canonical Teacher Relay ID
 
 ### `ratemyprofessors_professor_ratings`
 
 - **HTTP:** `GET /ratemyprofessors/professors/ratings`
-- **What:** List RateMyProfessors professor ratings. Read one forward page of professor ratings with the source review text, scores, class, tags and paging metadata. Use the optional exact course name from the professor courses route to scope reviews.
+- **What:** List RateMyProfessors professor ratings. Read one forward page of professor ratings with the source review text, scores, class, tags, course type, the professor's note on the review and paging metadata. Use the optional exact course name from the professor courses route to scope reviews.
 - **Params:** `after` (string, optional) — Opaque cursor of the last record to skip; `course` (string, optional) — Exact course name returned for the professor; `first` (integer, optional) — Size of the forward page. Zero returns metadata only; `professor_id` (string, **required**) — Positive numeric professor ID or canonical Teacher Relay ID
 
 ### `ratemyprofessors_professor_search`
@@ -27801,7 +27819,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `suno_explore`
 
 - **HTTP:** `GET /suno/explore`
-- **What:** Browse Suno's discovery shelves. Returns one page of a Suno discovery collection: staff-picked and editorial playlist shelves, the "Best of" genre shortcuts, curated collections, new albums, contests and new songs. Each shelf carries a `feed_id` for suno-feed. Song entries are public metadata only (no lyrics, prompts or audio). Follow `next_cursor` while `has_more` is true.
+- **What:** Browse Suno's discovery shelves. Returns one page of a Suno discovery collection: staff-picked and editorial playlist shelves, the "Best of" genre shortcuts, curated collections, new albums, contests and new songs. Each shelf carries a `feed_id` for suno-feed. Song entries carry the typed catalog fields plus an `extras` object with every other upstream field (lyrics in metadata.prompt, prompt text, audio/video URLs, viewer-state flags). Follow `next_cursor` while `has_more` is true.
 - **Params:** `collection` (string, optional) — Discovery collection; `cursor` (string, optional) — Opaque next_cursor from the previous page; `page_size` (integer, optional) — Shelves per page (1-20)
 
 ### `suno_feed`
@@ -27831,7 +27849,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `suno_song`
 
 - **HTTP:** `GET /suno/song`
-- **What:** Get a Suno song. Returns public catalog metadata for one Suno song: title, creator, style tags, duration, model, play/like/comment counts, cover art and albums. Lyrics, prompts and audio/video URLs are never returned.
+- **What:** Get a Suno song. Returns public catalog metadata for one Suno song: title, creator, style tags, duration, model, play/like/comment counts, cover art and albums. Every upstream field is returned: lyrics, prompt text and audio/video URLs sit in `extras` next to the typed catalog fields.
 - **Params:** `song_id` (string, **required**) — Song UUID from a suno.com/song/{id} URL
 
 ## Swiggy (4)
