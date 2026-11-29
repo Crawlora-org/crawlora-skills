@@ -1413,6 +1413,7 @@ case "$path" in
   /france24/sections) route_allowed=true ;;
   /freemalaysiatoday/news) route_allowed=true ;;
   /freemalaysiatoday/sections) route_allowed=true ;;
+  /fresha/landing-pages) route_allowed=true ;;
   /fresha/landing-venues) route_allowed=true ;;
   /fresha/search-count) route_allowed=true ;;
   /fresha/search-venues) route_allowed=true ;;
@@ -1794,6 +1795,7 @@ case "$path" in
   /hltv/coach) route_allowed=true ;;
   /hltv/event) route_allowed=true ;;
   /hltv/events) route_allowed=true ;;
+  /hltv/events-archive) route_allowed=true ;;
   /hltv/match) route_allowed=true ;;
   /hltv/matches) route_allowed=true ;;
   /hltv/news) route_allowed=true ;;
@@ -2163,6 +2165,7 @@ case "$path" in
   /letterboxd/search) route_allowed=true ;;
   /levelsfyi/cities) route_allowed=true ;;
   /levelsfyi/communities) route_allowed=true ;;
+  /levelsfyi/community-comments) route_allowed=true ;;
   /levelsfyi/community-feed) route_allowed=true ;;
   /levelsfyi/community-thread) route_allowed=true ;;
   /levelsfyi/companies-by-level) route_allowed=true ;;
@@ -2175,6 +2178,7 @@ case "$path" in
   /levelsfyi/job-families) route_allowed=true ;;
   /levelsfyi/job-titles) route_allowed=true ;;
   /levelsfyi/locations) route_allowed=true ;;
+  /levelsfyi/news-stories) route_allowed=true ;;
   /levelsfyi/salaries) route_allowed=true ;;
   /levelsfyi/sitemap) route_allowed=true ;;
   /levelsfyi/top-companies) route_allowed=true ;;
@@ -2338,6 +2342,8 @@ case "$path" in
   /luma/place-calendars) route_allowed=true ;;
   /luma/place-events) route_allowed=true ;;
   /luma/places) route_allowed=true ;;
+  /luma/user) route_allowed=true ;;
+  /luma/user-events) route_allowed=true ;;
   /macrumors/article) route_allowed=true ;;
   /macrumors/author) route_allowed=true ;;
   /macrumors/headlines) route_allowed=true ;;
@@ -2751,6 +2757,9 @@ case "$path" in
   /nfhs/sports) route_allowed=true ;;
   /nfhs/states) route_allowed=true ;;
   /nfhs/suggest) route_allowed=true ;;
+  /nhl/club-schedule) route_allowed=true ;;
+  /nhl/club-stats) route_allowed=true ;;
+  /nhl/club-stats/seasons) route_allowed=true ;;
   /nhl/countries) route_allowed=true ;;
   /nhl/draft/picks) route_allowed=true ;;
   /nhl/draft/rankings) route_allowed=true ;;
@@ -2762,17 +2771,21 @@ case "$path" in
   /nhl/gamecenter/play-by-play) route_allowed=true ;;
   /nhl/gamecenter/right-rail) route_allowed=true ;;
   /nhl/gamecenter/shifts) route_allowed=true ;;
+  /nhl/gamecenter/story) route_allowed=true ;;
   /nhl/leaders/goalies) route_allowed=true ;;
   /nhl/leaders/skaters) route_allowed=true ;;
   /nhl/player) route_allowed=true ;;
   /nhl/player/game-log) route_allowed=true ;;
+  /nhl/players/search) route_allowed=true ;;
   /nhl/playoff-bracket) route_allowed=true ;;
+  /nhl/prospects) route_allowed=true ;;
   /nhl/roster) route_allowed=true ;;
   /nhl/roster/seasons) route_allowed=true ;;
   /nhl/schedule) route_allowed=true ;;
   /nhl/scores) route_allowed=true ;;
   /nhl/seasons) route_allowed=true ;;
   /nhl/standings) route_allowed=true ;;
+  /nhl/standings/seasons) route_allowed=true ;;
   /nhl/stats) route_allowed=true ;;
   /nhl/stats/config) route_allowed=true ;;
   /nhl/teams) route_allowed=true ;;
@@ -3027,14 +3040,19 @@ case "$path" in
   /petsmart/search/filters) route_allowed=true ;;
   /petsmart/suggest) route_allowed=true ;;
   /pgatour/cups) route_allowed=true ;;
+  /pgatour/hole-by-hole) route_allowed=true ;;
   /pgatour/leaderboard) route_allowed=true ;;
   /pgatour/players) route_allowed=true ;;
+  /pgatour/priority-rankings) route_allowed=true ;;
+  /pgatour/records) route_allowed=true ;;
   /pgatour/schedule) route_allowed=true ;;
   /pgatour/schedule/seasons) route_allowed=true ;;
   /pgatour/scorecard) route_allowed=true ;;
   /pgatour/scorecard-stats) route_allowed=true ;;
   /pgatour/shot-details) route_allowed=true ;;
+  /pgatour/signature-standings) route_allowed=true ;;
   /pgatour/stats) route_allowed=true ;;
+  /pgatour/tournament-leaderboard) route_allowed=true ;;
   /pgatour/tournament-links) route_allowed=true ;;
   /phillyinquirer/article) route_allowed=true ;;
   /phillyinquirer/author) route_allowed=true ;;
@@ -4989,6 +5007,7 @@ if [ "$route_allowed" = false ]; then
   '^/motogp/riders/[^/]+$'
   '^/motogp/riders/[^/]+/statistics$'
   '^/motogp/riders/[^/]+/stats$'
+  '^/motogp/teams/[^/]+$'
   '^/nascar/race/[^/]+/[^/]+/[^/]+/lap-averages$'
   '^/nascar/race/[^/]+/[^/]+/[^/]+/lap-notes$'
   '^/nascar/race/[^/]+/[^/]+/[^/]+/lap-times$'
@@ -4998,6 +5017,7 @@ if [ "$route_allowed" = false ]; then
   '^/nascar/races/[^/]+$'
   '^/nascar/schedule/[^/]+/[^/]+$'
   '^/nascar/standings/drivers/[^/]+$'
+  '^/nascar/standings/final-drivers/[^/]+/[^/]+$'
   '^/nascar/standings/manufacturers/[^/]+/[^/]+$'
   '^/nascar/standings/owners/[^/]+/[^/]+$'
   '^/nascar/weekend/[^/]+/[^/]+/[^/]+$'
@@ -5046,6 +5066,7 @@ if [ "$route_allowed" = false ]; then
   '^/pgatour/players/[^/]+/career$'
   '^/pgatour/players/[^/]+/results$'
   '^/pgatour/players/[^/]+/stats$'
+  '^/pgatour/records/[^/]+$'
   '^/pgatour/stats/[^/]+$'
   '^/pgatour/stats/[^/]+/options$'
   '^/pgatour/tournaments/[^/]+/[^/]+/[^/]+/broadcast$'
@@ -5172,6 +5193,7 @@ if [ "$route_allowed" = false ]; then
   '^/speedrun/categories/[^/]+/variables$'
   '^/speedrun/games/[^/]+$'
   '^/speedrun/games/[^/]+/categories$'
+  '^/speedrun/games/[^/]+/derived-games$'
   '^/speedrun/games/[^/]+/levels$'
   '^/speedrun/games/[^/]+/records$'
   '^/speedrun/games/[^/]+/summary$'
@@ -5274,6 +5296,8 @@ if [ "$route_allowed" = false ]; then
   '^/wta/tournaments/[^/]+/[^/]+$'
   '^/wta/tournaments/[^/]+/[^/]+/draws$'
   '^/wta/tournaments/[^/]+/[^/]+/matches$'
+  '^/wta/tournaments/[^/]+/[^/]+/matches/[^/]+/point-by-point$'
+  '^/wta/tournaments/[^/]+/[^/]+/matches/[^/]+/stats$'
   '^/wta/tournaments/[^/]+/[^/]+/order-of-play$'
   '^/wta/tournaments/[^/]+/[^/]+/players$'
   '^/wta/tournaments/[^/]+/[^/]+/standings$'
@@ -6848,6 +6872,7 @@ route_method_regexes=(
   '^GET:/france24/sections$'
   '^GET:/freemalaysiatoday/news$'
   '^GET:/freemalaysiatoday/sections$'
+  '^GET:/fresha/landing-pages$'
   '^GET:/fresha/landing-venues$'
   '^GET:/fresha/search-count$'
   '^GET:/fresha/search-venues$'
@@ -7275,6 +7300,7 @@ route_method_regexes=(
   '^GET:/hltv/coach$'
   '^GET:/hltv/event$'
   '^GET:/hltv/events$'
+  '^GET:/hltv/events-archive$'
   '^GET:/hltv/match$'
   '^GET:/hltv/matches$'
   '^GET:/hltv/news$'
@@ -7670,6 +7696,7 @@ route_method_regexes=(
   '^GET:/letterboxd/search$'
   '^GET:/levelsfyi/cities$'
   '^GET:/levelsfyi/communities$'
+  '^GET:/levelsfyi/community-comments$'
   '^GET:/levelsfyi/community-feed$'
   '^GET:/levelsfyi/community-thread$'
   '^GET:/levelsfyi/companies-by-level$'
@@ -7682,6 +7709,7 @@ route_method_regexes=(
   '^GET:/levelsfyi/job-families$'
   '^GET:/levelsfyi/job-titles$'
   '^GET:/levelsfyi/locations$'
+  '^GET:/levelsfyi/news-stories$'
   '^GET:/levelsfyi/salaries$'
   '^GET:/levelsfyi/sitemap$'
   '^GET:/levelsfyi/top-companies$'
@@ -7849,6 +7877,8 @@ route_method_regexes=(
   '^GET:/luma/place-calendars$'
   '^GET:/luma/place-events$'
   '^GET:/luma/places$'
+  '^GET:/luma/user$'
+  '^GET:/luma/user-events$'
   '^GET:/macrumors/article$'
   '^GET:/macrumors/author$'
   '^GET:/macrumors/headlines$'
@@ -8115,6 +8145,7 @@ route_method_regexes=(
   '^GET:/motogp/standings-files$'
   '^GET:/motogp/starting-grid$'
   '^GET:/motogp/teams$'
+  '^GET:/motogp/teams/[^/]+$'
   '^GET:/motogp/world-standings$'
   '^GET:/mtggoldfish/archetype$'
   '^GET:/mtggoldfish/autocomplete$'
@@ -8147,6 +8178,7 @@ route_method_regexes=(
   '^GET:/nascar/schedule/[^/]+/[^/]+$'
   '^GET:/nascar/series$'
   '^GET:/nascar/standings/drivers/[^/]+$'
+  '^GET:/nascar/standings/final-drivers/[^/]+/[^/]+$'
   '^GET:/nascar/standings/manufacturers/[^/]+/[^/]+$'
   '^GET:/nascar/standings/owners/[^/]+/[^/]+$'
   '^GET:/nascar/tracks$'
@@ -8318,6 +8350,9 @@ route_method_regexes=(
   '^GET:/nfhs/sports$'
   '^GET:/nfhs/states$'
   '^GET:/nfhs/suggest$'
+  '^GET:/nhl/club-schedule$'
+  '^GET:/nhl/club-stats$'
+  '^GET:/nhl/club-stats/seasons$'
   '^GET:/nhl/countries$'
   '^GET:/nhl/draft/picks$'
   '^GET:/nhl/draft/rankings$'
@@ -8329,17 +8364,21 @@ route_method_regexes=(
   '^GET:/nhl/gamecenter/play-by-play$'
   '^GET:/nhl/gamecenter/right-rail$'
   '^GET:/nhl/gamecenter/shifts$'
+  '^GET:/nhl/gamecenter/story$'
   '^GET:/nhl/leaders/goalies$'
   '^GET:/nhl/leaders/skaters$'
   '^GET:/nhl/player$'
   '^GET:/nhl/player/game-log$'
+  '^GET:/nhl/players/search$'
   '^GET:/nhl/playoff-bracket$'
+  '^GET:/nhl/prospects$'
   '^GET:/nhl/roster$'
   '^GET:/nhl/roster/seasons$'
   '^GET:/nhl/schedule$'
   '^GET:/nhl/scores$'
   '^GET:/nhl/seasons$'
   '^GET:/nhl/standings$'
+  '^GET:/nhl/standings/seasons$'
   '^GET:/nhl/stats$'
   '^GET:/nhl/stats/config$'
   '^GET:/nhl/teams$'
@@ -8629,20 +8668,26 @@ route_method_regexes=(
   '^GET:/pgatour/cups$'
   '^GET:/pgatour/cups/[^/]+$'
   '^GET:/pgatour/cups/[^/]+/options$'
+  '^GET:/pgatour/hole-by-hole$'
   '^GET:/pgatour/leaderboard$'
   '^GET:/pgatour/players$'
   '^GET:/pgatour/players/[^/]+$'
   '^GET:/pgatour/players/[^/]+/career$'
   '^GET:/pgatour/players/[^/]+/results$'
   '^GET:/pgatour/players/[^/]+/stats$'
+  '^GET:/pgatour/priority-rankings$'
+  '^GET:/pgatour/records$'
+  '^GET:/pgatour/records/[^/]+$'
   '^GET:/pgatour/schedule$'
   '^GET:/pgatour/schedule/seasons$'
   '^GET:/pgatour/scorecard$'
   '^GET:/pgatour/scorecard-stats$'
   '^GET:/pgatour/shot-details$'
+  '^GET:/pgatour/signature-standings$'
   '^GET:/pgatour/stats$'
   '^GET:/pgatour/stats/[^/]+$'
   '^GET:/pgatour/stats/[^/]+/options$'
+  '^GET:/pgatour/tournament-leaderboard$'
   '^GET:/pgatour/tournament-links$'
   '^GET:/pgatour/tournaments/[^/]+/[^/]+/[^/]+/broadcast$'
   '^GET:/pgatour/tournaments/[^/]+/[^/]+/[^/]+/course-stats$'
@@ -9522,6 +9567,7 @@ route_method_regexes=(
   '^GET:/speedrun/games$'
   '^GET:/speedrun/games/[^/]+$'
   '^GET:/speedrun/games/[^/]+/categories$'
+  '^GET:/speedrun/games/[^/]+/derived-games$'
   '^GET:/speedrun/games/[^/]+/levels$'
   '^GET:/speedrun/games/[^/]+/records$'
   '^GET:/speedrun/games/[^/]+/summary$'
@@ -10334,6 +10380,8 @@ route_method_regexes=(
   '^GET:/wta/tournaments/[^/]+/[^/]+$'
   '^GET:/wta/tournaments/[^/]+/[^/]+/draws$'
   '^GET:/wta/tournaments/[^/]+/[^/]+/matches$'
+  '^GET:/wta/tournaments/[^/]+/[^/]+/matches/[^/]+/point-by-point$'
+  '^GET:/wta/tournaments/[^/]+/[^/]+/matches/[^/]+/stats$'
   '^GET:/wta/tournaments/[^/]+/[^/]+/order-of-play$'
   '^GET:/wta/tournaments/[^/]+/[^/]+/players$'
   '^GET:/wta/tournaments/[^/]+/[^/]+/standings$'

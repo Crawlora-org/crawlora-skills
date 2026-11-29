@@ -6,7 +6,7 @@ The complete Crawlora public-web-data API surface, grouped by platform. Use this
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**5270 endpoints across 571 platform group(s).**
+**5294 endpoints across 571 platform group(s).**
 
 ## 1stDibs (4)
 
@@ -2641,7 +2641,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `booksy_business`
 
 - **HTTP:** `GET /booksy/business`
-- **What:** Get one Booksy business's detail record. Returns one Booksy (booksy.com) business: name, slug, description, the website's own listing path token (`<businessId>_<slug>_<categorySlug>_<cityId>_<citySlug>`, served by the app and usable to join the two surfaces), every category with its web slug, the geographic chain from country down to zip with numeric ids, address and coordinates, cover and logo images, the complete partner-defined service menu with prices and durations, opening hours, amenities, booking policy text, public contact links and aggregate review scores. This is the Android app's JSON detail route (`/core/v2/customer_api/businesses/{id}/`), so one business costs a few tens of kilobytes instead of a rendered page. An unknown id is a 404. Review text, reviewer identities, staff identities, client records and any availability, booking or payment data are never returned.
+- **What:** Get one Booksy business's detail record. Returns one Booksy (booksy.com) business: name, slug, description, the website's own listing path token (`<businessId>_<slug>_<categorySlug>_<cityId>_<citySlug>`, served by the app and usable to join the two surfaces), every category with its web slug, the geographic chain from country down to zip with numeric ids, address and coordinates, cover and logo images, the complete partner-defined service menu with prices and durations, opening hours, amenities, booking policy text, public contact links and aggregate review scores. This is the Android app's JSON detail route (`/core/v2/customer_api/businesses/{id}/`), so one business costs a few tens of kilobytes instead of a rendered page. An unknown id is a 404. The record's staff array and contact name are returned as the app publishes them (staff is an empty array when the business lists none). Review text and reviewer identities are served by booksy-business-reviews; client records and any availability, booking or payment data are never returned.
 - **Params:** `country` (string, optional) — Market host; `id` (integer, **required**) — Numeric Booksy business id
 
 ### `booksy_business_review_photos`
@@ -2659,7 +2659,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `booksy_businesses`
 
 - **HTTP:** `GET /booksy/businesses`
-- **What:** List and filter Booksy businesses in one market. Returns one page of Booksy's (booksy.com) salon and barber marketplace for a country, filtered by a top-level category, a treatment id or a free-text query, and optionally scoped to a location. This reads the Android customer app's own JSON API (`https://{country}.booksy.com/core/v2/customer_api/businesses/`), which is offset-paginated: page_size is honoured up to 100 (larger values are silently clamped, so they are rejected here) and total is the marketplace's own match count. total saturates at 10000, and total_capped reports when the number is a ceiling rather than an exact count. category and treatment are INTEGER ids — a slug is rejected upstream — taken from booksy-categories and booksy-treatment-hints respectively; they may be combined. The listing filters the app's own client sends are supported as well: sort_order (distance, score, top_rated, by_ids — by_ids requires business_ids and returns the businesses in the order supplied; score is the default ranking and returns the same order as no sort_order), gender (M, F, R — it reorders the page for a stated client gender but does not filter it, so total is unchanged, and an unrecognised value is rejected here because Booksy silently ignores it), open_now and has_special_offers (booleans that restrict the page to businesses open now or running an offer; open_now is sent upstream as 1/0 because Booksy rejects true/false on it), and business_ids (a comma-separated bulk lookup of at most 100 ids, which also satisfies the requirement for one of category, treatment or query). location_id and location_name are alternatives, and an unknown location_name is not an error: the server silently falls back to the whole country, so read the response's location node instead of assuming the name was applied. A page past the end is an honest empty businesses array with total intact; page 0 is rejected. Records carry catalogue metadata, geo, promotion flags and aggregate review scores only — never reviews, reviewer identities, staff or availability.
+- **What:** List and filter Booksy businesses in one market. Returns one page of Booksy's (booksy.com) salon and barber marketplace for a country, filtered by a top-level category, a treatment id or a free-text query, and optionally scoped to a location. This reads the Android customer app's own JSON API (`https://{country}.booksy.com/core/v2/customer_api/businesses/`), which is offset-paginated: page_size is honoured up to 100 (larger values are silently clamped, so they are rejected here) and total is the marketplace's own match count. total saturates at 10000, and total_capped reports when the number is a ceiling rather than an exact count. category and treatment are INTEGER ids — a slug is rejected upstream — taken from booksy-categories and booksy-treatment-hints respectively; they may be combined. The listing filters the app's own client sends are supported as well: sort_order (distance, score, top_rated, by_ids — by_ids requires business_ids and returns the businesses in the order supplied; score is the default ranking and returns the same order as no sort_order), gender (M, F, R — it reorders the page for a stated client gender but does not filter it, so total is unchanged, and an unrecognised value is rejected here because Booksy silently ignores it), open_now and has_special_offers (booleans that restrict the page to businesses open now or running an offer; open_now is sent upstream as 1/0 because Booksy rejects true/false on it), and business_ids (a comma-separated bulk lookup of at most 100 ids, which also satisfies the requirement for one of category, treatment or query). location_id and location_name are alternatives, and an unknown location_name is not an error: the server silently falls back to the whole country, so read the response's location node instead of assuming the name was applied. A page past the end is an honest empty businesses array with total intact; page 0 is rejected. Records carry catalogue metadata, geo, promotion flags and aggregate review scores only — never reviews, reviewer identities, staff or availability. Each record also carries the business staff array exactly as the app publishes it (an empty array when none is listed).
 - **Params:** `business_ids` (string, optional) — Comma-separated business ids for a bulk lookup, at most 100; required with sort_order=by_ids; `category` (integer, optional) — Top-level category id from booksy-categories (integer, not a slug); `country` (string, optional) — Market host; `gender` (string, optional) — Ranking personalisation for a stated client gender; reorders but does not filter; `has_special_offers` (boolean, optional) — Only businesses running a special offer; `location_id` (integer, optional) — Booksy location id, e.g. 30067 for New York City; `location_name` (string, optional) — Location name for the server to resolve, e.g. New York City; `open_now` (boolean, optional) — Only businesses open now; `page` (integer, optional) — 1-based page number, default 1; `page_size` (integer, optional) — Records per page, default 20, maximum 100; `query` (string, optional) — Free-text search term; at least one of category, treatment or query is required; `sort_order` (string, optional) — Listing order; distance needs a location, score is the default ranking, by_ids requires business_ids; `treatment` (integer, optional) — Treatment id from booksy-treatment-hints (integer, not a slug)
 
 ### `booksy_categories`
@@ -8133,7 +8133,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `fever_plan`
 
 - **HTTP:** `GET /fever/plan`
-- **What:** Get one Fever plan's detail record. Returns one Fever (feverup.com) plan: name, description, canonical page, city, category labels, advertised from-price, every place it happens at with coordinates, gallery images, the first and last session dates, translation languages and the plan's own session flags. This reads Fever's JSON plan route rather than the Angular page that carries the same record, so one plan costs a few kilobytes instead of a few hundred. An unknown plan id is a 404. The price is the advertised starting price and is volatile; it is never a final or purchasable price, and no ticket, session-availability or checkout data is returned.
+- **What:** Get one Fever plan's detail record. Returns one Fever (feverup.com) plan: name, description, canonical page, city, category labels, advertised from-price, every place it happens at with coordinates, gallery images, the first and last session dates, translation languages and the plan's own session flags, plus its descriptive metadata, locales, media gallery, cancellation and exchange policy and immersive page content. This reads Fever's JSON plan route rather than the Angular page that carries the same record, so one plan costs a few kilobytes instead of a few hundred. An unknown plan id is a 404. The price is the advertised starting price and is volatile; it is never a final or purchasable price, and no ticket, session-availability or checkout data is returned.
 - **Params:** `plan_id` (integer, **required**) — Numeric Fever plan id from fever-plans
 
 ### `fever_plan_places`
@@ -9434,13 +9434,19 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** List Free Malaysia Today sections. Lists every live-verified primary editorial navigation section, with its slug, display name, and landing-page URL. This is the live-verified primary editorial navigation taxonomy; media, promotional, and duplicate commercial destinations are excluded.
 - **Params:** _none_
 
-## Fresha (6)
+## Fresha (7)
+
+### `fresha_landing_pages`
+
+- **HTTP:** `GET /fresha/landing-pages`
+- **What:** List the landing pages Fresha publishes. Lists the pre-rendered landing pages Fresha (fresha.com) publishes in its own sitemaps, split into the city, business_type, treatment_type and country values that fresha-landing-venues takes, in the sitemap's own order. kind selects the listing: city (city pages), business_type_city, treatment_type_city (both treatment-type namespaces), business_type_country, global_business_type or global_treatment_type. The per-country kinds need country, a two-letter code such as us or gb, or other for the small markets Fresha groups together; the global kinds take no country. city, business_type and treatment_type narrow the listing to pages with that value, and limit (1 to 1000, default 100) with offset windows the matches; total is the number of matches. A country with no sitemap for the kind is a 400 that names the countries that have one. District pages are not listed here (their sitemaps hold up to 50,000 URLs each); read a city facet page with fresha-landing-venues and take its district values from related_pages.
+- **Params:** `business_type` (string, optional) — Only pages for this business-type slug; `city` (string, optional) — Only pages for this city landing value; `country` (string, optional) — Two-letter country code or other; required for the per-country kinds, not accepted for the global kinds; `kind` (string, **required**) — Which landing pages to list; `limit` (integer, optional) — Pages to return, 1 to 1000; defaults to 100; `offset` (integer, optional) — Matching pages to skip; defaults to 0; `treatment_type` (string, optional) — Only pages for this treatment-type slug
 
 ### `fresha_landing_venues`
 
 - **HTTP:** `GET /fresha/landing-venues`
-- **What:** List the venues on one Fresha landing page. Returns the venue list Fresha (fresha.com) publishes on one of its own pre-rendered landing pages: each venue's name, canonical page, published business types, postal address with coordinates, average rating with its rating count, the venue's coarse price band and an image. Read a plain city page with city alone, a business-type page with business_type, or a treatment-type page with treatment_type; the two facets are mutually exclusive. city is the page's own value with its country prefix, e.g. us-new-york. There is no pagination on this route: Fresha pre-renders a fixed list (about 30 venues on a city page, 130 on a business-type or treatment-type page) and exposes no page parameter, so count is the number of venues on the page and never a total. A facet combination Fresha does not publish is a not-found. The price range is the venue's own coarse display string and is not this API's price surface: a venue's service menu, read through fresha-venue, is.
-- **Params:** `business_type` (string, optional) — Business-type slug, e.g. hair-salons; mutually exclusive with treatment_type; `city` (string, **required**) — City landing value with country prefix, e.g. us-new-york; `treatment_type` (string, optional) — Treatment-type slug, e.g. hair-colouring; mutually exclusive with business_type
+- **What:** List the venues on one Fresha landing page. Returns the venue list Fresha (fresha.com) publishes on one of its own pre-rendered landing pages: each venue's name, canonical page, published business types, postal address with coordinates, average rating with its rating count, the venue's coarse price band, an image, the venue's own links and the recent reviews the page prints for it (reviewer names as printed), the professional profiles the page lists (name, profile URL, image, job title), plus the page's headline, modification time, breadcrumbs and related_pages, the landing pages it links to split into these same parameters (this is where district values come from). Read a plain city page with city alone, a business-type page with business_type, or a treatment-type page with treatment_type; the two facets are mutually exclusive. Add district to read one district of a city facet page, use country with a facet for a whole-country page, or give a facet alone for its global page. city is the page's own value with its country prefix, e.g. us-new-york; find city, business_type and treatment_type values with fresha-landing-pages. Slugs may carry apostrophes, dots, brackets and non-ASCII letters. There is no pagination on this route: Fresha pre-renders a fixed list (about 30 venues on a city page, 130 on a business-type or treatment-type page) and exposes no page parameter, so count is the number of venues on the page and never a total. A facet combination Fresha does not publish is a not-found. The price range is the venue's own coarse display string and is not this API's price surface: a venue's service menu, read through fresha-venue, is.
+- **Params:** `business_type` (string, optional) — Business-type slug, e.g. hair-salons; mutually exclusive with treatment_type; `city` (string, optional) — City landing value with country prefix, e.g. us-new-york; required unless a facet global page or a country page is read; `country` (string, optional) — Country landing value, e.g. united-states; needs a facet, not combinable with city; `district` (string, optional) — District landing value, e.g. greenwich-village; needs city and a facet; `treatment_type` (string, optional) — Treatment-type slug, e.g. hair-colouring or women's-haircuts; mutually exclusive with business_type
 
 ### `fresha_search_count`
 
@@ -12146,7 +12152,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get Hindustan Times sections. Lists the 24 Hindustan Times sections accepted by `hindustantimes-headlines`, including `india-news`, `world-news`, `cricket`, `real-estate`, `nri` and `editors-pick`. Each entry has a `slug`, display `name` and section `url`. Takes no parameters.
 - **Params:** _none_
 
-## HLTV (15)
+## HLTV (16)
 
 ### `hltv_coach`
 
@@ -12165,6 +12171,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /hltv/events`
 - **What:** Get the Counter-Strike event calendar. Returns HLTV's public event calendar: ongoing events, featured events, and the month-grouped upcoming list. Each event has its numeric `id`, canonical `url`, `name`, `status` (`ongoing` or `upcoming`), `type` (for example `LAN`, `Intl. LAN`, `Online`), start/end dates in UTC when published, prize pool and location when the card shows them, and the top participating teams when listed. Use hltv-event with an id from this response for one event's overview.
 - **Params:** _none_
+
+### `hltv_events_archive`
+
+- **HTTP:** `GET /hltv/events-archive`
+- **What:** Get the archive of played Counter-Strike events. Returns one page of HLTV's played-event archive, 50 events per page, newest first. Each event has its numeric `id`, canonical `url`, `name`, `status` (`finished`), the month heading it sits under in `month`, `type` (for example `Major`, `Intl. LAN`, `Online`), start/end dates in UTC, `prize_pool`, `team_count`, the `location` country and the `place` text ("City, Country"). Filters, each verified against HLTV's own archive: `start_date` and `end_date` (YYYY-MM-DD, both required together); `event_type` (repeatable: MAJOR, INTLLAN, REGIONALLAN, LOCALLAN, ONLINE, OTHER); `valve_ranked` (RANKED or UNRANKED); `prize_min` and `prize_max` in USD (both required together); `team` and `player` (repeatable HLTV ids; an event must have the team or player attending, and `require_all_teams` / `require_all_players` make it need all of them); `game_type=CS16` for the Counter-Strike 1.6 archive (HLTV ignores the date window there). Pass `offset` to page: `next_offset` is the value for the following page and is absent on the last page, `total` is the full event count, and an offset past the end returns an empty `events` list. Use hltv-event with an id for one event's overview and hltv-events for the current calendar.
+- **Params:** `end_date` (string, optional) — Last day of the window (YYYY-MM-DD); send with start_date; `event_type` (array, optional) — Event type; repeat for several (matches any); `game_type` (string, optional) — Game: only CS16 (Counter-Strike 1.6 archive, ignores the date window) changes the list; `offset` (integer, optional) — Event offset; 0 is the newest page, 50 the next; `player` (array, optional) — HLTV player id the event must have attending; repeat for several (matches any); `prize_max` (integer, optional) — Maximum prize pool in USD; send with prize_min; `prize_min` (integer, optional) — Minimum prize pool in USD; send with prize_max; `require_all_players` (boolean, optional) — With two or more player ids, require every player to attend; `require_all_teams` (boolean, optional) — With two or more team ids, require every team to attend; `start_date` (string, optional) — First day of the window (YYYY-MM-DD); send with end_date; `team` (array, optional) — HLTV team id the event must have attending; repeat for several (matches any); `valve_ranked` (string, optional) — Only events with or without Valve ranking
 
 ### `hltv_match`
 
@@ -12205,8 +12217,8 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `hltv_results`
 
 - **HTTP:** `GET /hltv/results`
-- **What:** Get finished Counter-Strike 2 match results. Returns one page of HLTV's finished-match archive, 100 results per page in reverse chronological order. Each result has the match `id`, canonical `url`, group `date` (YYYY-MM-DD), both teams with logos, `score` as [team1, team2], `winner` (1 or 2), event name, `format`, and star rating. Pass `offset` to page: `next_offset` in the response is the value for the following page and is absent on the last page; `total` is the archive's full result count. Offsets past the end return an empty `results` list rather than an error. `team` narrows the archive to one team's matches; `map` narrows to matches in which that map was played and must be one of the slugs the response lists in `maps`; `stars` keeps matches rated at least that many stars (1-5). Each applied filter is echoed back in the response. The archive's date-window filters are not exposed.
-- **Params:** `event` (integer, optional) — HLTV event id to limit results to one tournament; `map` (string, optional) — Map slug to limit results to matches where it was played; see the response `maps` list; `offset` (integer, optional) — Result offset; 0 is the newest page, 100 is the next page; `stars` (integer, optional) — Minimum star rating; one of 1, 2, 3, 4, 5; `team` (integer, optional) — HLTV team id to limit results to one team
+- **What:** Get finished Counter-Strike 2 match results. Returns one page of HLTV's finished-match archive, 100 results per page in reverse chronological order. Each result has the match `id`, canonical `url`, group `date` (YYYY-MM-DD), both teams with logos, `score` as [team1, team2], `winner` (1 or 2), event name, `format`, and star rating. Pass `offset` to page: `next_offset` in the response is the value for the following page and is absent on the last page; `total` is the archive's full result count. Offsets past the end return an empty `results` list rather than an error. `team` narrows the archive to one team's matches (with `opponent`, only the matches between the two teams); `player` narrows it to the matches one player played; `best_of` keeps best-of-1, 3 or 5 series; `playoff_match_type` keeps GRAND_FINAL, PLAYOFFS or PRE_PLAYOFF matches; `valve_ranked` keeps matches of Valve-ranked (RANKED) or unranked (UNRANKED) events; `map` narrows to matches in which that map was played and must be one of the slugs the response lists in `maps`; `stars` keeps matches rated at least that many stars (1-5). Each applied filter is echoed back in the response. The archive's date-window filters are not exposed.
+- **Params:** `best_of` (integer, optional) — Series length: only best-of-1, best-of-3 or best-of-5 matches; `event` (integer, optional) — HLTV event id to limit results to one tournament; `map` (string, optional) — Map slug to limit results to matches where it was played; see the response `maps` list; `offset` (integer, optional) — Result offset; 0 is the newest page, 100 is the next page; `opponent` (integer, optional) — HLTV team id; with team, only matches between the two teams (head to head); `player` (integer, optional) — HLTV player id to limit results to matches that player played; `playoff_match_type` (string, optional) — Playoff stage filter; `stars` (integer, optional) — Minimum star rating; one of 1, 2, 3, 4, 5; `team` (integer, optional) — HLTV team id to limit results to one team; `valve_ranked` (string, optional) — Only matches of Valve-ranked or unranked events
 
 ### `hltv_search`
 
@@ -14498,7 +14510,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search Letterboxd. Searches Letterboxd for films, people, lists and tags by `q`, required. `type` can be set to `film` to return films only; `limit` defaults to 10 with a max of 50. Fields vary by result type: films carry `slug` and `year`, people carry `slug` and `role`, lists carry `owner`, and tags carry only a title and URL.
 - **Params:** `limit` (integer, optional) — Max results, default 10, max 50; `q` (string, **required**) — Search query; `type` (string, optional) — Optional result type filter
 
-## Levels.fyi (17)
+## Levels.fyi (19)
 
 ### `levelsfyi_cities`
 
@@ -14512,6 +14524,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** List the public Levels.fyi communities. Returns the source's public community directory: general topic communities (offer review, career advice, interviews, layoffs and others) and role communities, each with its id, name, alias, hash, type, description, privacy and default flags, company id, image ids, parent community id and member count, in source order. Use it to discover the community_id that levelsfyi-community-feed accepts. A thread's own community, including parent communities such as Tech that this directory does not list, is also published on every feed item.
 - **Params:** _none_
 
+### `levelsfyi_community_comments`
+
+- **HTTP:** `GET /levelsfyi/community-comments`
+- **What:** Read the full comment list of one Levels.fyi community thread. Returns a thread's top-level comments, each with its nested replies, past the first window that levelsfyi-community-thread embeds. Every comment carries its id, HTML body, reaction count, author display name, username, job family and employer, author user id, creation and edit times, parent comment, deletion, mentor, admin and authorship flags, reply count, reaction items and complaint flags as the source publishes them. order ranks the comments by reaction count, DESC (most reacted first, the default) or ASC (least reacted first), and limit returns 1 to 100 top-level comments (default 100); comments_count is the source's count of the thread's top-level comments, so a larger count than count means limit cut the list short. The source has no way to page past 100 top-level comments. An unknown thread id returns an empty list rather than an error, so an empty result does not prove the thread exists; take ids from levelsfyi-community-feed.
+- **Params:** `limit` (integer, optional) — Top-level comments to return, 1 to 100; defaults to 100; `order` (string, optional) — Comment ranking by reaction count; `thread_id` (integer, **required**) — Thread id from levelsfyi-community-feed
+
 ### `levelsfyi_community_feed`
 
 - **HTTP:** `GET /levelsfyi/community-feed`
@@ -14521,7 +14539,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `levelsfyi_community_thread`
 
 - **HTTP:** `GET /levelsfyi/community-thread`
-- **What:** Read one Levels.fyi community thread with its comments. Returns one community thread with every field the feed carries plus its embedded comment tree: each comment's id, HTML body, reaction count, author identity (display name, username, job family and employer), creation and edit times, parent comment, deletion flag, reply count and nested replies. The source embeds a first window of top-level comments; comments_count (top-level) and comments_and_replies_count (all) are its own totals, so larger totals than the embedded tree mean more comments exist. Pass a thread id from levelsfyi-community-feed; an unknown id is a not-found. Reading a thread through this route does not register a view.
+- **What:** Read one Levels.fyi community thread with its comments. Returns one community thread with every field the feed carries plus its embedded comment tree: each comment's id, HTML body, reaction count, author identity (display name, username, job family and employer), creation and edit times, parent comment, deletion flag, reply count and nested replies. The source embeds a first window of top-level comments; comments_count (top-level) and comments_and_replies_count (all) are its own totals, so larger totals than the embedded tree mean more comments exist; read the rest with levelsfyi-community-comments. Pass a thread id from levelsfyi-community-feed; an unknown id is a not-found. Reading a thread through this route does not register a view.
 - **Params:** `id` (integer, **required**) — Thread id from levelsfyi-community-feed
 
 ### `levelsfyi_companies_by_level`
@@ -14583,6 +14601,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /levelsfyi/locations`
 - **What:** Resolve Levels.fyi location slugs to ids and currency. Resolves one to twenty Levels.fyi location slugs into their numeric id, type, display name, latitude and longitude when published, state and ISO country code, country name, local currency and default salary interval. Use it to discover the country_id that levelsfyi-salaries and levelsfyi-top-companies accept, and the location_slug that levelsfyi-histogram requires. Unknown slugs are rejected by the source wholesale rather than partially resolved, so a 404 means none of the supplied slugs exists.
 - **Params:** `slugs` (string, **required**) — Comma-separated location slugs, up to 20, for example united-states
+
+### `levelsfyi_news_stories`
+
+- **HTTP:** `GET /levelsfyi/news-stories`
+- **What:** List the Levels.fyi editorial news stories. Returns a window of the Levels.fyi news story list, the editorial tech and career news the forum's News community is built from, in the source's own order (newest stories first). Each story carries its id, title, HTML description, posted and created times, original article URL and image URL, hash and alias, link preview, comment count, reaction total and reactions, and, for stories the forum threaded, the thread id and the embedded thread record in the source's own shape. limit returns 1 to 100 stories (default 20) and offset skips that many stories from the start of the list; total is the source's count of every story, and page and page_count are its own page numbers for the limit you sent. An offset past the end is an honest empty window.
+- **Params:** `limit` (integer, optional) — Stories to return, 1 to 100; defaults to 20; `offset` (integer, optional) — Stories to skip from the start of the list; defaults to 0
 
 ### `levelsfyi_salaries`
 
@@ -15534,12 +15558,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Browse lululemon's physical store directory. Returns lululemon's own complete physical store directory (480 US and 86 Canada locations), including regular weekly hours and in-store amenities. All filters are optional and applied to the full directory. country and state are free-text equality filters against the values this directory actually carries (2-letter codes, e.g. US/CA, NY/CA), not an enforced enum. lat and lng (both required together) filter to stores within radius_miles (1 to 500, defaults to 50), sorted nearest-first.
 - **Params:** `country` (string, optional) — Filter to one country by its 2-letter code; `lat` (number, optional) — Latitude, requires lng; `lng` (number, optional) — Longitude, requires lat; `radius_miles` (number, optional) — Search radius in miles, 1 to 500, defaults to 50; `state` (string, optional) — Filter to one state/province by its 2-letter code
 
-## Luma (11)
+## Luma (13)
 
 ### `luma_calendar`
 
 - **HTTP:** `GET /luma/calendar`
-- **What:** Get a public Luma calendar. Returns public calendar details, its current tags, featured items and initial upcoming events from the public calendar page. Personal, membership, subscription and payment fields are omitted. Use luma-calendar-events for past or date-specific feeds.
+- **What:** Get a public Luma calendar. Returns public calendar details with its full public profile, follower and upcoming-event counts, cover image, current tags, featured items and initial upcoming events from the public calendar page. Personal, membership, subscription and payment fields are omitted. Use luma-calendar-events for past or date-specific feeds.
 - **Params:** `slug` (string, **required**) — Public Luma calendar slug, such as philosophy
 
 ### `luma_calendar_events`
@@ -15551,13 +15575,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `luma_categories`
 
 - **HTTP:** `GET /luma/categories`
-- **What:** List Luma event categories. Returns Luma's complete current public event-category list. Use each category slug with the category detail or event-feed endpoint.
+- **What:** List Luma event categories. Returns Luma's complete current public event-category list with each category's event counts, subscriber count and creation time. Use each category slug with the category detail or event-feed endpoint.
 - **Params:** _none_
 
 ### `luma_category`
 
 - **HTTP:** `GET /luma/category`
-- **What:** Get a Luma event category. Returns public category details and its public featured/timeline calendars. The slug must be one of `family`, `books`, `games`, `tech`, `food`, `ai`, `running`, `arts`, `climate`, `fitness`, `wellness`, or `crypto`.
+- **What:** Get a Luma event category. Returns public category details and its public featured/timeline calendars, each with its full public profile and the follower, subscriber and event counts the page publishes. The slug must be one of `family`, `books`, `games`, `tech`, `food`, `ai`, `running`, `arts`, `climate`, `fitness`, `wellness`, or `crypto`.
 - **Params:** `slug` (string, **required**) — Luma category slug
 
 ### `luma_category_events`
@@ -15575,7 +15599,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `luma_event`
 
 - **HTTP:** `GET /luma/event`
-- **What:** Get a public Luma event. Returns public event details, categories, host display names, and ticket availability fields. Guest identities, payment data, and private calendar fields are omitted.
+- **What:** Get a public Luma event. Returns public event details: the event page's description, FAQs, sessions, registration questions, featured cities and pages, images and theme, categories, host profiles with their user ids, featured guests, the calendar profile, ticket availability and every ticket type with its price range, capacity and counts, plus the event point and, when Luma serves it, the street address. The guest, host and manager blocks, viewer state, payment and tracking setup are omitted.
 - **Params:** `event_api_id` (string, **required**) — Public Luma event id returned by an event feed
 
 ### `luma_place`
@@ -15587,13 +15611,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `luma_place_calendars`
 
 - **HTTP:** `GET /luma/place-calendars`
-- **What:** List public calendars for a Luma place. Returns calendars that Luma publicly lists for a place. Personal and blocked calendars are omitted.
+- **What:** List public calendars for a Luma place. Returns calendars that Luma publicly lists for a place, each with its full public profile (tint colour, website, social handles, launch status, home city and point, refund policy). Personal and blocked calendars are omitted.
 - **Params:** `slug` (string, **required**) — Luma place page slug
 
 ### `luma_place_events`
 
 - **HTTP:** `GET /luma/place-events`
-- **What:** List and search public events for a Luma place. Returns public event cards for a Luma place. The optional query, page limit, and cursor mirror the place's public event feed. Follow the returned `next_cursor` only when `has_more` is true.
+- **What:** List and search public events for a Luma place. Returns public event cards for a Luma place, each with the event's flags, cover palette, host profiles with their user ids, featured guests and calendar profile, and the event point and, when Luma serves it, the street address. The optional query, page limit, and cursor mirror the place's public event feed. Follow the returned `next_cursor` only when `has_more` is true.
 - **Params:** `pagination_cursor` (string, optional) — Opaque cursor returned by Luma; `pagination_limit` (integer, optional) — Page size; Luma returns at most 50 entries; `place_slug` (string, **required**) — Luma place page slug; `query` (string, optional) — Luma event search text
 
 ### `luma_places`
@@ -15601,6 +15625,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /luma/places`
 - **What:** List Luma places. Returns Luma's complete current directory of city places with their event counts. Use each place `slug` with luma-place, luma-place-events and luma-place-calendars. Without coordinates the directory is ordered by slug; with `latitude` and `longitude` it is ordered nearest first and each entry carries `distance_km`.
 - **Params:** `latitude` (number, optional) — Latitude to order places by distance; requires longitude; `longitude` (number, optional) — Longitude to order places by distance; requires latitude
+
+### `luma_user`
+
+- **HTTP:** `GET /luma/user`
+- **What:** Get a public Luma user profile. Returns the public profile behind https://luma.com/user/<api id>: the user's api id, display name, username, first and last name, short bio, website, Instagram, Twitter, LinkedIn, TikTok and YouTube handles, avatar, time zone and verified flag, plus when they joined, how many events they have hosted and attended, and Luma's no-index flag for the page. The user is the api id (usr-...) that luma-event, luma-place-events, luma-calendar-events and luma-discover return in every host and featured guest, in event.user_api_id and in submitted_by_user_api_id; a username also resolves. Use luma-user-events for the events the user hosts. An unknown user is a not-found. Luma shows no follower, following or hosted-calendar lists on this page, so none are returned, and the viewer-specific events-together count is not returned.
+- **Params:** `user` (string, **required**) — User api id (usr-...) from a host, featured guest or user_api_id, or a username
+
+### `luma_user_events`
+
+- **HTTP:** `GET /luma/user-events`
+- **What:** List the public events a Luma user hosts. Returns one page of the public events a Luma user hosts, upcoming (period future, the default) or past, in Luma's own order, as the same event cards luma-place-events returns, including events on the user's personal calendar. The user is the api id (usr-...) that the event routes return in hosts and user_api_id. pagination_limit is 1 to 50 (the source's page size is 50 and larger values are clamped, so they are rejected); follow next_cursor only while has_more is true. Luma answers an unknown user id with an empty list, so an empty page does not prove the user exists: check luma-user.
+- **Params:** `pagination_cursor` (string, optional) — Opaque cursor from a previous response's next_cursor; `pagination_limit` (integer, optional) — Events per page, 1 to 50; `period` (string, optional) — Which hosted events to list; `user` (string, **required**) — User api id (usr-...) from a host or user_api_id
 
 ## MacRumors (5)
 
@@ -17189,7 +17225,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get Moneycontrol sections. Lists the 52 Moneycontrol news section slugs accepted by `moneycontrol-headlines`, such as `markets`, `economy`, `ipo` and `cricket`. Each entry has its `slug`, display `name` and page `url`. Moneycontrol Pro-only research, video, podcast and photo hubs are not sections.
 - **Params:** _none_
 
-## MotoGP (26)
+## MotoGP (27)
 
 ### `motogp_bmw_award`
 
@@ -17335,6 +17371,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Read a published MotoGP starting grid. Reads the native season/shortname/category grid after validating its GP event context. Preserves native grid order, positions, times, professional rider/team data and optional penalty text. Biography, flag/image and other media properties the source publishes are returned unchanged. No qualifying-order calculation, row regrouping, entry reconciliation or local filters are added.
 - **Params:** `category_name` (string, **required**) — Exact native category label from the same starting_grid option tuple; `season_year` (integer, **required**) — Native season_year from entry/grid options; `shortname` (string, **required**) — Exact native GP event shortname, up to four characters, from entry/grid options
 
+### `motogp_team`
+
+- **HTTP:** `GET /motogp/teams/{id}`
+- **What:** Read one MotoGP team profile. Returns one native Riders API team profile: team identity, legacy_id, type (Official, Independent and similar), colors, background and main pictures, social media links, constructor and category. id is a Riders API team UUID from /motogp/teams (or a rider's current_career_step.team.id); a numeric legacy id is rejected. An unknown UUID returns 404. The season rider roster of a team stays on /motogp/teams.
+- **Params:** `id` (string, **required**) — Riders API team UUID from /motogp/teams
+
 ### `motogp_teams`
 
 - **HTTP:** `GET /motogp/teams`
@@ -17344,7 +17386,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `motogp_world_standings`
 
 - **HTTP:** `GET /motogp/world-standings`
-- **What:** Read MotoGP team or constructor world standings. Mirrors the native v2 world-standings resource for one result-season/category UUID pair and team or constructor type. Use existing seasons and categories discovery, not calendar years, content-event UUIDs or category labels. Validates current native membership and every returned row's season/category/year before returning source positions, ordering, fractional points, event/session context, report links and official flag unchanged. A native null classification remains null; no table, rank or points are computed. Report links are metadata and are not downloaded.
+- **What:** Read MotoGP rider, team or constructor world standings. Mirrors the native v2 world-standings resource for one result-season/category UUID pair and rider, team or constructor type. The rider type returns the rider table with points, gaps, race and sprint wins and podiums, last positions per event and position change; its rows carry no season/category/event objects, so the season is checked through the report link. Use existing seasons and categories discovery, not calendar years, content-event UUIDs or category labels. Validates current native membership and every returned row's season/category/year before returning source positions, ordering, fractional points, event/session context, report links and official flag unchanged. A native null classification remains null; no table, rank or points are computed. Report links are metadata and are not downloaded.
 - **Params:** `category_uuid` (string, **required**) — Result-category UUID from categories for the same season; `season_uuid` (string, **required**) — Result-season UUID from seasons discovery; `type` (string, **required**) — Native standings entity
 
 ## MTGGoldfish (18)
@@ -17457,13 +17499,19 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search MTGGoldfish tournaments. Searches MTGGoldfish's tournament results by name, format and date range and returns each event's id, name, date, format and decklist count. Follow has_more with page.
 - **Params:** `date_from` (string, optional) — Start date YYYY-MM-DD; defaults to 14 days before date_to; `date_to` (string, optional) — End date YYYY-MM-DD; defaults to today; `format` (string, optional) — Tournament format; `name` (string, optional) — Event name contains, up to 120 characters; `page` (integer, optional) — Page, 1-500; defaults to 1
 
-## NASCAR (17)
+## NASCAR (18)
 
 ### `nascar_driver_standings`
 
 - **HTTP:** `GET /nascar/standings/drivers/{series}`
 - **What:** Get NASCAR driver championship standings. Returns the native racinginsights points rows for one series: position, playoff rank, points, playoff points, deltas, starts, poles, wins, stage wins, top 5/10, laps led, DNFs, driver id/name, car number and manufacturer. There is no season selector: the upstream path's year segment does not key the season (the 2024 object holds the 2025 standings and the 2025 and 2026 objects are identical 2026 standings), so the service reads the current UTC year's published object. The series must be in the current season's race feed.
 - **Params:** `series` (integer, **required**) — Source series ID from series discovery (current season)
+
+### `nascar_final_driver_standings`
+
+- **HTTP:** `GET /nascar/standings/final-drivers/{season}/{series}`
+- **What:** Get NASCAR driver points for a past or current season. Returns the native season-keyed driver points rows for one season and series: position, driver id and name, points, points earned, playoff points and rank, deltas, starts, poles, wins, stage wins, top 5/10, laps led, DNFs, winnings, car number and manufacturer. Unlike nascar-driver-standings, which always reads the current table, this route selects the season: Objects were published for all three series in every season with a race feed (2015 onward) and the series must be in that season's race feed. Season is a native resource key.
+- **Params:** `season` (integer, **required**) — Four-digit native season; `series` (integer, **required**) — Source series ID from series discovery
 
 ### `nascar_lap_averages`
 
@@ -17775,7 +17823,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /nba/homepage-v2`
 - **What:** Returns the homepagev2 leader board for one stat type, scope and subject. Returns the homepagev2 leader board for one stat type, scope and subject. The board carries generic ranked slots (HomePageStat1..HomePageStat5) rather than per-category columns.
-- **Params:** `game_scope` (string, optional) — Game window; only Season is verified; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `player_or_team` (string, optional) — Subject; only Player is verified here; `player_scope` (string, optional) — Player pool; only All Players is verified; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type; `stat_type` (string, optional) — Statistic family; only Traditional is verified
+- **Params:** `game_scope` (string, optional) — Game window; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `player_or_team` (string, optional) — Subject; `player_scope` (string, optional) — Player pool; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type; `stat_type` (string, optional) — Statistic family
 
 ### `nba_hustle_player`
 
@@ -17817,7 +17865,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /nba/lineups`
 - **What:** NBA lineup dashboard. Returns the lineup dashboard for one lineup size and measure: one row per lineup with GROUP_ID, GROUP_NAME, TEAM_ID, TEAM_ABBREVIATION and the counting/rate columns for the requested measure. The payload is large — the five-man sample was about 712 KB — so request it once and page locally. GroupQuantity is pinned to the one verified size, 5.
-- **Params:** `group_quantity` (integer, optional) — Lineup size; only 5 is verified; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; `per_mode` (string, optional) — Aggregation; `season` (string, optional) — Season in YYYY-YY form; defaults to the current NBA season; `season_type` (string, optional) — Season type
+- **Params:** `group_quantity` (integer, optional) — Lineup size, 2 to 5; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; `per_mode` (string, optional) — Aggregation; `season` (string, optional) — Season in YYYY-YY form; defaults to the current NBA season; `season_type` (string, optional) — Season type
 
 ### `nba_news`
 
@@ -17859,7 +17907,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /nba/player-clutch`
 - **What:** Returns the league's clutch player table for one clutch window and score margin: the players' clutch shooting and counting stats. Returns the league's clutch player table for one clutch window and score margin: the players' clutch shooting and counting stats.
-- **Params:** `ahead_behind` (string, optional) — Optional score-margin filter; only 'Ahead or Behind' is verified.; `clutch_time` (string, optional) — Optional clutch window; only 'Last 5 Minutes' is verified.; `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `measure_type` (string, optional) — Optional statistic family.; `per_mode` (string, optional) — Optional aggregation.; `point_diff` (integer, optional) — Optional point margin; only 5 is verified.; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.
+- **Params:** `ahead_behind` (string, optional) — Optional score-margin filter; `clutch_time` (string, optional) — Optional clutch window; `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `measure_type` (string, optional) — Optional statistic family.; `per_mode` (string, optional) — Optional aggregation.; `point_diff` (integer, optional) — Optional point margin, 1 to 100; defaults to 5; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.
 
 ### `nba_player_compare`
 
@@ -17936,8 +17984,8 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_player_stats`
 
 - **HTTP:** `GET /nba/player-stats`
-- **What:** NBA league-wide player statistics table. Returns the league-wide player statistics table for one season, measure and aggregation: one row per player with the columns the source publishes for that measure, keyed by the source's own column names such as PLAYER_ID, PLAYER_NAME, TEAM_ID, GP, MIN, PTS, REB and AST. Base and Advanced are the two verified measures, and PerGame and Totals the two verified aggregations; read the response's headers list rather than assuming a fixed column set.
-- **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; Base or Advanced; `per_mode` (string, optional) — Aggregation; PerGame or Totals; `season` (string, optional) — Season in YYYY-YY form; defaults to the current NBA season; `season_type` (string, optional) — Season type; Regular Season or Playoffs
+- **What:** NBA league-wide player statistics table. Returns the league-wide player statistics table for one season, measure and aggregation: one row per player with the columns the source publishes for that measure, keyed by the source's own column names such as PLAYER_ID, PLAYER_NAME, TEAM_ID, GP, MIN, PTS, REB and AST. The measure is Base, Advanced, Misc, Scoring, Defense or Usage (player-only; Opponent and Four Factors answer empty player tables) and the aggregation any of the ten per modes; league_id 20 reads the G League and 10 the WNBA, and season_type adds PlayIn and IST (the NBA Cup). Every optional filter (the team-table filters plus college, birth country, draft year and draft-pick group) was replayed against the unfiltered table and changes its rows. Read the response's headers list rather than assuming a fixed column set.
+- **Params:** `college` (string, optional) — College name as the source spells it; `conference` (string, optional) — Conference of the team; `country` (string, optional) — Birth country name as the source spells it; `date_from` (string, optional) — First game date in MM/DD/YYYY form; `date_to` (string, optional) — Last game date in MM/DD/YYYY form; `division` (string, optional) — Division of the team; `draft_pick` (string, optional) — Draft-pick group; `draft_year` (string, optional) — Four-digit draft year; `game_segment` (string, optional) — One part of each game; `last_n_games` (integer, optional) — Most recent N games, 1 to 100; `league_id` (string, optional) — League id; 00 (NBA), 20 (G League) or 10 (WNBA, whose season is a four-digit year); `location` (string, optional) — Home or road games; `measure_type` (string, optional) — Statistic family; Usage is player-only; `month` (integer, optional) — Calendar month number, 1 to 12; `opponent_team_id` (integer, optional) — Opponent team id from nba-standings; keeps the games against that team; `outcome` (string, optional) — Wins or losses; `pace_adjust` (string, optional) — Y pace-adjusts the counting statistics; `per_mode` (string, optional) — Aggregation; `period` (integer, optional) — Period, 1 to 4 and 5 for the first overtime; `player_experience` (string, optional) — Experience group; `player_position` (string, optional) — Position group; `plus_minus` (string, optional) — Y adds plus/minus columns; `season` (string, optional) — Season in YYYY-YY form (a four-digit year for league_id 10); defaults to the current season of the league; `season_segment` (string, optional) — Split at the All-Star break; `season_type` (string, optional) — Season type; `shot_clock_range` (string, optional) — Shot-clock bucket; `starter_bench` (string, optional) — Starters or reserves; `team_id` (integer, optional) — Team id from nba-standings; keeps that team or its players; `vs_conference` (string, optional) — Opponent conference; `vs_division` (string, optional) — Opponent division
 
 ### `nba_player_streak_finder`
 
@@ -17973,7 +18021,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /nba/pt-stats`
 - **What:** NBA player-tracking dashboard. Returns the league player-tracking dashboard for one tracking measure. The endpoint rejects a trimmed query with HTTP 500, so the full dashboard scope set is always sent. pt_measure_type is pinned to the one verified measure, SpeedDistance.
-- **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `per_mode` (string, optional) — Aggregation; `pt_measure_type` (string, optional) — Tracking measure; only SpeedDistance is verified; `season` (string, optional) — Season in YYYY-YY form; defaults to the current NBA season; `season_type` (string, optional) — Season type
+- **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `per_mode` (string, optional) — Aggregation; `player_or_team` (string, optional) — One row per player or per team; omit for the upstream default (teams); `pt_measure_type` (string, optional) — Tracking measure; `season` (string, optional) — Season in YYYY-YY form; defaults to the current NBA season; `season_type` (string, optional) — Season type
 
 ### `nba_scoreboard`
 
@@ -17985,7 +18033,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /nba/shot-chart`
 - **What:** NBA shot chart. Returns the shot chart for one player or team: one row per shot with the game, player, team, period, event and action type, the shot's zone (basic, area and range), distance, court coordinates (LOC_X/LOC_Y), the made flag and the game date. Scoping to one player or one team is required.
-- **Params:** `context_measure` (string, optional) — Shot-chart base event; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `player_id` (integer, optional) — Player id from nba-players; supply this or team_id; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type; `team_id` (integer, optional) — Team id from nba-standings; supply this or player_id
+- **Params:** `context_measure` (string, optional) — Shot-chart base event; FGA keeps every attempt, FGM the same rows, FG3A and FG3M the three-point subset, PTS the scoring subset; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `player_id` (integer, optional) — Player id from nba-players; supply this or team_id; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type; `team_id` (integer, optional) — Team id from nba-standings; supply this or player_id
 
 ### `nba_standings`
 
@@ -17997,7 +18045,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /nba/synergy-play-types`
 - **What:** NBA synergy play-type dashboard. Returns the synergy play-type dashboard for one play type and grouping. This endpoint takes a four-digit SeasonYear rather than the dashboards' YYYY-YY season label. play_type is pinned to the one verified value, Isolation, and type_grouping to the verified offensive grouping.
-- **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `per_mode` (string, optional) — Aggregation; `play_type` (string, optional) — Synergy play type; only Isolation is verified; `player_or_team` (string, optional) — Subject; `season_type` (string, optional) — Season type; `season_year` (string, optional) — Four-digit season year such as 2026; defaults to the current season; `type_grouping` (string, optional) — Grouping
+- **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `per_mode` (string, optional) — Aggregation; `play_type` (string, optional) — Synergy play type; `player_or_team` (string, optional) — Subject; T for one row per team, P for one row per player; `season_type` (string, optional) — Season type; `season_year` (string, optional) — Four-digit season year such as 2026; defaults to the current season; `type_grouping` (string, optional) — Grouping
 
 ### `nba_team_dash_by_clutch`
 
@@ -18081,19 +18129,19 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /nba/team-shot-locations`
 - **What:** NBA team shot-location dashboard. Returns the team shot-location dashboard: one row per team with the shooting columns for each distance zone. The endpoint requires both MeasureType and DistanceRange; a request without MeasureType answers HTTP 400 naming that parameter. distance_range is pinned to the one verified value, 'By Zone'.
-- **Params:** `distance_range` (string, optional) — Distance bucket set; only By Zone is verified; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; `per_mode` (string, optional) — Aggregation; `season` (string, optional) — Season in YYYY-YY form; defaults to the current NBA season; `season_type` (string, optional) — Season type
+- **Params:** `distance_range` (string, optional) — Distance bucket set; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; `per_mode` (string, optional) — Aggregation; `season` (string, optional) — Season in YYYY-YY form; defaults to the current NBA season; `season_type` (string, optional) — Season type
 
 ### `nba_team_stats`
 
 - **HTTP:** `GET /nba/team-stats`
-- **What:** NBA league-wide team statistics table. Returns the league-wide team statistics table for one season, measure and aggregation: one row per team with the columns the source publishes for that measure, keyed by the source's own column names such as TEAM_ID, TEAM_NAME, GP, W, L, W_PCT, PTS and PLUS_MINUS. Base and Advanced are the two verified measures, and PerGame and Totals the two verified aggregations; the columns differ between measures, so read the response's headers list rather than assuming a fixed set.
-- **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; Base or Advanced; `per_mode` (string, optional) — Aggregation; PerGame or Totals; `season` (string, optional) — Season in YYYY-YY form; defaults to the current NBA season; `season_type` (string, optional) — Season type; Regular Season or Playoffs
+- **What:** NBA league-wide team statistics table. Returns the league-wide team statistics table for one season, measure and aggregation: one row per team with the columns the source publishes for that measure, keyed by the source's own column names such as TEAM_ID, TEAM_NAME, GP, W, L, W_PCT, PTS and PLUS_MINUS. The measure is Base, Advanced, Misc, Scoring, Defense, Opponent or Four Factors (with the space; Usage is player-only) and the aggregation any of the ten per modes; league_id 20 reads the G League and 10 the WNBA, and season_type adds PlayIn and IST (the NBA Cup). Every optional filter (home or road, result, All-Star split, half, last N games, month, period, dates, conference and division of the team or opponent, team, opponent, position, starter or bench, experience, plus/minus, pace adjustment and shot-clock bucket) was replayed against the unfiltered table and changes its rows; Height, Weight and Rank are accepted upstream but never change the rows, so they are not offered. The columns differ between measures, so read the response's headers list rather than assuming a fixed set.
+- **Params:** `conference` (string, optional) — Conference of the team; `date_from` (string, optional) — First game date in MM/DD/YYYY form; `date_to` (string, optional) — Last game date in MM/DD/YYYY form; `division` (string, optional) — Division of the team; `game_segment` (string, optional) — One part of each game; `last_n_games` (integer, optional) — Most recent N games, 1 to 100; `league_id` (string, optional) — League id; 00 (NBA), 20 (G League) or 10 (WNBA, whose season is a four-digit year); `location` (string, optional) — Home or road games; `measure_type` (string, optional) — Statistic family; Four Factors is written with the space; `month` (integer, optional) — Calendar month number, 1 to 12; `opponent_team_id` (integer, optional) — Opponent team id from nba-standings; keeps the games against that team; `outcome` (string, optional) — Wins or losses; `pace_adjust` (string, optional) — Y pace-adjusts the counting statistics; `per_mode` (string, optional) — Aggregation; `period` (integer, optional) — Period, 1 to 4 and 5 for the first overtime; `player_experience` (string, optional) — Experience group; `player_position` (string, optional) — Position group; `plus_minus` (string, optional) — Y adds plus/minus columns; `season` (string, optional) — Season in YYYY-YY form (a four-digit year for league_id 10); defaults to the current season of the league; `season_segment` (string, optional) — Split at the All-Star break; `season_type` (string, optional) — Season type; `shot_clock_range` (string, optional) — Shot-clock bucket; `starter_bench` (string, optional) — Starters or reserves; `team_id` (integer, optional) — Team id from nba-standings; keeps that team or its players; `vs_conference` (string, optional) — Opponent conference; `vs_division` (string, optional) — Opponent division
 
 ### `nba_team_stats_leaders`
 
 - **HTTP:** `GET /nba/team-stats-leaders`
-- **What:** NBA league leaders for one statistical category. Returns the league leaders table for one ranked statistical category: one row per player with the columns the source publishes, keyed by the source's own column names such as PLAYER_ID, PLAYER_NAME, TEAM_ID, GP, MIN, PTS, REB and AST. stat_category is required and only the verified categories are accepted; the upstream answers HTTP 403 when it is omitted, so this route rejects the request locally instead.
-- **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `per_mode` (string, optional) — Aggregation; PerGame or Totals; `scope` (string, optional) — Player-pool scope; S is all players (the only verified value); `season` (string, optional) — Season in YYYY-YY form; defaults to the current NBA season; `season_type` (string, optional) — Season type; Regular Season or Playoffs; `stat_category` (string, **required**) — Ranked statistic; PTS, REB or AST
+- **What:** NBA league leaders for one statistical category. Returns the league leaders table for one ranked statistical category: one row per player with the columns the source publishes, keyed by the source's own column names such as PLAYER_ID, PLAYER_NAME, TEAM_ID, GP, MIN, PTS, REB and AST. stat_category is required and the 22 verified ranked categories are accepted; the upstream answers HTTP 403 when it is omitted, so this route rejects the request locally instead. The aggregation is limited to PerGame, Totals and Per48 because the upstream rejects Per36, Per100Possessions, MinutesPer and PerPossession on this table.
+- **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `per_mode` (string, optional) — Aggregation; PerGame, Totals or Per48; `scope` (string, optional) — Player pool; S (all players), Rookies or RS (regular-season qualifiers); `season` (string, optional) — Season in YYYY-YY form; defaults to the current NBA season; `season_type` (string, optional) — Season type; Regular Season, Playoffs, Pre Season or PlayIn; `stat_category` (string, **required**) — Ranked statistic; 22 verified categories
 
 ### `nba_team_years`
 
@@ -18655,7 +18703,25 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Typeahead school and association suggestions. Returns typeahead suggestions for a partial name (at least 3 characters). The profiles scope (default) returns schools and state associations, matching the site's global search box; the schools scope returns schools only. Each item uses the school shape, so school items carry the full school identity and location fields. Use nfhs-schools for a paginated filtered search instead.
 - **Params:** `scope` (string, optional) — Suggester scope: schools or profiles (default); `search_term` (string, **required**) — Partial name, at least 3 characters; `size` (integer, optional) — Number of suggestions, 1 to 500; defaults to 10
 
-## NHL (25)
+## NHL (32)
+
+### `nhl_club_schedule`
+
+- **HTTP:** `GET /nhl/club-schedule`
+- **What:** Get NHL club schedule. Returns one club's games with date, start time, venue, opponent, score and result as the source publishes them. Choose at most one view: season (a full season), month (YYYY-MM or now) or week (a start date or now); with none the current season is returned. Month and week views also return their previous and next navigation values.
+- **Params:** `month` (string, optional) — Calendar month YYYY-MM or now; exclusive with season and week; `season` (string, optional) — 8-digit season ID for the full season schedule; exclusive with month and week; `team` (string, **required**) — Three-letter team tri-code; `week` (string, optional) — Week start date YYYY-MM-DD or now; exclusive with season and month
+
+### `nhl_club_stats`
+
+- **HTTP:** `GET /nhl/club-stats`
+- **What:** Get NHL club season statistics. Returns one club's skater and goalie statistics for a season and game type as the source publishes them: per player games played, goals, assists, points, plus/minus, penalty minutes, shots, time on ice, faceoffs and goalie save statistics, with the season, game type and club identity. Omitting season reads the current season; game_type requires season.
+- **Params:** `game_type` (string, optional) — 2 regular season (default) or 3 playoffs; requires season; `season` (string, optional) — 8-digit season ID; defaults to the current season; `team` (string, **required**) — Three-letter team tri-code
+
+### `nhl_club_stats_seasons`
+
+- **HTTP:** `GET /nhl/club-stats/seasons`
+- **What:** List NHL club statistics seasons. Returns the seasons and game types one club has statistics for, newest first, as the source publishes them, for example season 20252026 with game types 2 and 3. Use the returned season IDs and game types as the season and game_type inputs of nhl-club-stats.
+- **Params:** `team` (string, **required**) — Three-letter team tri-code
 
 ### `nhl_countries`
 
@@ -18678,20 +18744,20 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nhl_edge_goalie`
 
 - **HTTP:** `GET /nhl/edge/goalie`
-- **What:** Get NHL EDGE goalie detail. Returns one goalie's NHL EDGE detail for a season and game type: save and goals-against stats with league percentiles and the shot-location summary and detail, plus seasonsWithEdgeStats. A player or season without EDGE data returns 404.
-- **Params:** `game_type` (string, optional) — 2 regular season (default) or 3 playoffs; requires season; `player_id` (string, **required**) — 7-digit NHL player ID; `season` (string, optional) — 8-digit season ID; defaults to the current season
+- **What:** Get NHL EDGE goalie detail. Returns one goalie's NHL EDGE detail for a season and game type: save and goals-against stats with league percentiles and the shot-location summary and detail, plus seasonsWithEdgeStats. A player or season without EDGE data returns 404. The optional section parameter selects the combined detail (default), the percentile comparison or one metric section: 5v5 save percentage, shot location or save percentage.
+- **Params:** `game_type` (string, optional) — 2 regular season (default) or 3 playoffs; requires season; `player_id` (string, **required**) — 7-digit NHL player ID; `season` (string, optional) — 8-digit season ID; defaults to the current season; `section` (string, optional) — EDGE resource: detail (default), comparison, 5v5, shot-location or save-percentage
 
 ### `nhl_edge_skater`
 
 - **HTTP:** `GET /nhl/edge/skater`
-- **What:** Get NHL EDGE skater detail. Returns one skater's NHL EDGE puck and player tracking detail for a season and game type: top shot speed, skating speed and bursts, distance skated, shot-on-goal summary and location detail and zone time, each with league percentiles and averages, plus seasonsWithEdgeStats. A player or season without EDGE data returns 404.
-- **Params:** `game_type` (string, optional) — 2 regular season (default) or 3 playoffs; requires season; `player_id` (string, **required**) — 7-digit NHL player ID; `season` (string, optional) — 8-digit season ID; defaults to the current season
+- **What:** Get NHL EDGE skater detail. Returns one skater's NHL EDGE puck and player tracking detail for a season and game type: top shot speed, skating speed and bursts, distance skated, shot-on-goal summary and location detail and zone time, each with league percentiles and averages, plus seasonsWithEdgeStats. A player or season without EDGE data returns 404. The optional section parameter selects the combined detail (default), the percentile comparison or one metric section: shot speed, skating speed, skating distance, zone time or shot location.
+- **Params:** `game_type` (string, optional) — 2 regular season (default) or 3 playoffs; requires season; `player_id` (string, **required**) — 7-digit NHL player ID; `season` (string, optional) — 8-digit season ID; defaults to the current season; `section` (string, optional) — EDGE resource: detail (default), comparison, shot-speed, skating-speed, skating-distance, zone-time or shot-location
 
 ### `nhl_edge_team`
 
 - **HTTP:** `GET /nhl/edge/team`
-- **What:** Get NHL EDGE team detail. Returns one club's NHL EDGE detail for a season and game type: shot speed, skating speed, distance skated, shot-on-goal summary and detail and zone time with league ranks and averages, plus seasonsWithEdgeStats.
-- **Params:** `game_type` (string, optional) — 2 regular season (default) or 3 playoffs; requires season; `season` (string, optional) — 8-digit season ID; defaults to the current season; `team_id` (string, **required**) — Numeric NHL team ID (nhl-teams id)
+- **What:** Get NHL EDGE team detail. Returns one club's NHL EDGE detail for a season and game type: shot speed, skating speed, distance skated, shot-on-goal summary and detail and zone time with league ranks and averages, plus seasonsWithEdgeStats. The optional section parameter selects the combined detail (default), the league comparison or one metric section: zone time, shot speed, skating speed, skating distance or shot location.
+- **Params:** `game_type` (string, optional) — 2 regular season (default) or 3 playoffs; requires season; `season` (string, optional) — 8-digit season ID; defaults to the current season; `section` (string, optional) — EDGE resource: detail (default), comparison, zone-time, shot-speed, skating-speed, skating-distance or shot-location; `team_id` (string, **required**) — Numeric NHL team ID (nhl-teams id)
 
 ### `nhl_gamecenter_boxscore`
 
@@ -18723,6 +18789,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get NHL game shift chart. Returns every shift of one game from the stats engine's shift chart ({data, total}): player ID and name, team, period, shift number, start and end time, duration, and the goal events the chart carries. A game without a chart returns an empty data list.
 - **Params:** `game_id` (string, **required**) — 10-digit NHL game ID
 
+### `nhl_gamecenter_story`
+
+- **HTTP:** `GET /nhl/gamecenter/story`
+- **What:** Get NHL game story. Returns the game story the NHL web recap pages are built from for one game: teams, venue, final score, period summaries, scoring and penalty summaries, three stars, shots, power-play and faceoff team statistics and the per-player boxscore lines, as the source publishes them.
+- **Params:** `game_id` (string, **required**) — 10-digit NHL game ID
+
 ### `nhl_leaders_goalies`
 
 - **HTTP:** `GET /nhl/leaders/goalies`
@@ -18747,11 +18819,23 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get NHL player game log. Returns one player's game-by-game log for a season and game type (skater or goalie columns as the source publishes them) plus playerStatsSeasons, the list of seasons and game types the player has logs for. Omitting season reads the current season; game_type requires season.
 - **Params:** `game_type` (string, optional) — 2 regular season (default) or 3 playoffs; requires season; `player_id` (string, **required**) — 7-digit NHL player ID; `season` (string, optional) — 8-digit season ID; defaults to the current season
 
+### `nhl_players_search`
+
+- **HTTP:** `GET /nhl/players/search`
+- **What:** Search NHL players by name. Searches NHL players by name text and returns matching players as the source publishes them: player ID, name, position, current and last team, last season, sweater number, height, weight, birth details and active flag. Use the returned player ID with nhl-player, nhl-player-game-log and the EDGE routes.
+- **Params:** `active` (string, optional) — true for active players only, false for retired players only; `limit` (integer, optional) — Players to return, 1-100 (default 20); `q` (string, **required**) — Player name text
+
 ### `nhl_playoff_bracket`
 
 - **HTTP:** `GET /nhl/playoff-bracket`
 - **What:** Get NHL playoff bracket. Returns the playoff bracket for the year the postseason ends: bracket logos and titles and every series with its letter, round, top and bottom seeds, wins and the winning and losing team IDs. A year whose playoffs have not started returns an empty series list.
 - **Params:** `year` (string, **required**) — Four-digit year the playoffs end, 1918 onward
+
+### `nhl_prospects`
+
+- **HTTP:** `GET /nhl/prospects`
+- **What:** Get NHL club prospects. Returns one club's drafted prospects grouped into forwards, defensemen and goalies as the source publishes them: player ID, names, position, shoots or catches, height, weight, birth details, amateur club and league, draft details and headshot link.
+- **Params:** `team` (string, **required**) — Three-letter team tri-code
 
 ### `nhl_roster`
 
@@ -18788,6 +18872,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /nhl/standings`
 - **What:** Get NHL standings. Returns the NHL standings resource for the requested ISO date. Omitting date uses the upstream `now` resource. The response preserves NHL team IDs, standings fields, and source dates.
 - **Params:** `date` (string, optional) — ISO date (YYYY-MM-DD); defaults to now
+
+### `nhl_standings_seasons`
+
+- **HTTP:** `GET /nhl/standings/seasons`
+- **What:** List NHL standings seasons. Returns the standings configuration of every NHL season as the source publishes it: first and last standings date, whether conferences and divisions are used, the points format and the wildcard rule. Use it to see which dates are valid for nhl-standings in a given season.
+- **Params:** _none_
 
 ### `nhl_stats`
 
@@ -20375,7 +20465,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get PetSmart search suggestions. Returns PetSmart's own search suggestions for partial text, each with its relative popularity and how many products it matches exactly. Useful for completing a search phrase before calling /petsmart/search. Pass country=ca for the Canadian catalog.
 - **Params:** `country` (string, optional) — Optional catalog: us (default) or ca for the Canadian store, which has its own products (about 9,000), categories, filters and prices.; `limit` (integer, optional) — Optional suggestions returned. Defaults to 8, maximum 20.; `query` (string, **required**) — Partial search text to complete, for example dog fo.
 
-## PGA Tour (25)
+## PGA Tour (31)
 
 ### `pgatour_cup_options`
 
@@ -20394,6 +20484,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /pgatour/cups`
 - **What:** Discover PGA Tour cup standings. Returns the main tour's published cup names, native IDs and current seasons. Cup IDs preserve leading zeroes and are separate from individual-stat IDs.
 - **Params:** _none_
+
+### `pgatour_hole_by_hole`
+
+- **HTTP:** `GET /pgatour/hole-by-hole`
+- **What:** Read the hole-by-hole scoring table of a PGA TOUR tournament. Returns the native hole-by-hole leaderboard unchanged: the current round and rounds list, course headers with each hole's number, order, display value and par, the courses, and for every player each hole's par, yardage, score, status and running round score plus out, in, total and total to par. Without round the source returns the current round; round selects one of the rounds listed in the response and a round outside that list returns 400. An unknown tournament returns 404; the source answers it with an empty shell.
+- **Params:** `round` (integer, optional) — Round number from the response rounds list, 1 to 9; omit for the current round; `tournament_id` (string, **required**) — Full native tournament ID such as R2026002
 
 ### `pgatour_leaderboard`
 
@@ -20431,6 +20527,24 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get a professional golf player directory. Returns the selected public golf resource with its native identity, tour and resolved season context. Player IDs retain significant leading zeroes.
 - **Params:** `tour` (string, optional) — R: PGA Tour; S: Champions; H: Korn Ferry; Y: Americas
 
+### `pgatour_priority_rankings`
+
+- **HTTP:** `GET /pgatour/priority-rankings`
+- **What:** Read the PGA TOUR priority rankings. Returns the native priority rankings unchanged: tour, year, the yearPills of every published year, the display year, the through text and every exemption category with its detail text and ranked players. tour is R, S, H or Y (default R) and year is a four-digit year from yearPills (omit for the current table). A year the tour has no table for returns 400.
+- **Params:** `tour` (string, optional) — R: PGA Tour; S: Champions; H: Korn Ferry; Y: Americas; `year` (integer, optional) — Four-digit year from the response yearPills; omit for the current table
+
+### `pgatour_record_stat`
+
+- **HTTP:** `GET /pgatour/records/{record_id}`
+- **What:** Read one PGA TOUR all-time record table. Returns one native all-time record table unchanged: record ID, title, whether rows are player based, the column headers, the category and sub-category names, the primary column index and every row with its player ID and values. record_id comes from /pgatour/records (for example 2-1-11, Lowest 18-Hole Score). An unknown record returns 404; the source answers it with an empty shell.
+- **Params:** `record_id` (string, **required**) — Record ID from /pgatour/records, such as 2-1-11
+
+### `pgatour_records`
+
+- **HTTP:** `GET /pgatour/records`
+- **What:** List the PGA TOUR all-time record categories. Returns the native all-time record catalog for the PGA Tour unchanged: every category with its sub-categories and the statistics (record ID and display text) each contains. Use a record ID with /pgatour/records/{record_id}. The source publishes records only for the PGA Tour, so there is no tour selector.
+- **Params:** _none_
+
 ### `pgatour_schedule`
 
 - **HTTP:** `GET /pgatour/schedule`
@@ -20460,6 +20574,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /pgatour/shot-details`
 - **What:** Read one PGA TOUR player's shot details for a round. Returns the decoded native shot details for one tournament, player and round unchanged: display type, the group's player IDs and every hole with par, yardage, score, status, rank, tee, green and pin coordinates and hole images, plus every stroke with play-by-play text, distance, distance remaining, stroke type and from/to locations. round must be a roundNumber from the scorecard's roundScores for the same pair; it is checked first because the source answers an unknown round or tournament with an empty NONE placeholder. An unknown pair returns 404.
 - **Params:** `player_id` (string, **required**) — Numeric PGA TOUR player ID; `round` (integer, **required**) — Round number from /pgatour/scorecard roundScores[].roundNumber; `tournament_id` (string, **required**) — Full native tournament ID such as R2026002
+
+### `pgatour_signature_standings`
+
+- **HTTP:** `GET /pgatour/signature-standings`
+- **What:** Read the PGA TOUR signature-event standings. Returns the native signature-event standings for the PGA Tour unchanged: the next signature tournament's identity and status, the info texts and logos, and the official and interim player tables with each player's projected points, movement and start flag, plus the explanatory info lines. The source publishes this table only for the PGA Tour, so there is no tour selector.
+- **Params:** _none_
 
 ### `pgatour_stat_detail`
 
@@ -20496,6 +20616,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /pgatour/tournaments/{year}/{slug}/{id}/field`
 - **What:** Get PGA Tour tournament field and alternates. Returns the complete native field and alternate lists, status and qualifying metadata. It does not equate field membership with leaderboard rows. Supply canonical year, slug and full tournament ID from tournament-link discovery. Other tours and team-event variants are not qualified by this local contract.
 - **Params:** `id` (string, **required**) — Full native main-tour tournament ID, for example R2026457; `slug` (string, **required**) — Canonical main-tour tournament URL slug from schedule; `year` (string, **required**) — Canonical tournament URL year, matching the full ID
+
+### `pgatour_tournament_leaderboard`
+
+- **HTTP:** `GET /pgatour/tournament-leaderboard`
+- **What:** Read the leaderboard of any PGA TOUR tournament. Returns the decoded native LeaderboardV3 for one tournament unchanged: tournament status, round header, courses, every player row with position, total, today, thru, round scores, odds and betting-profile fields, winners, messages and feature flags. tournament_id is the full native ID from /pgatour/schedule (current or past, on any of the four tours). Unlike /pgatour/leaderboard, which is the website's current default event, this selects the event. An unknown tournament returns 404; the source answers it with an empty placeholder.
+- **Params:** `tournament_id` (string, **required**) — Full native tournament ID such as R2026002
 
 ### `pgatour_tournament_links`
 
@@ -25965,7 +26091,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search SparkFun products. Searches public SparkFun product data with pagination and dynamic facet filters. Each filter must be `attribute:value`; use values from the response's filters array.
 - **Params:** `filter` (array, optional) — Repeatable dynamic facet in attribute:value form; `page` (integer, optional) — One-based result page (1-100); `per_page` (integer, optional) — Products per page (1-24); `q` (string, **required**) — Product search query
 
-## Speedrun.com (24)
+## Speedrun.com (25)
 
 ### `speedrun_catalog`
 
@@ -25996,6 +26122,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /speedrun/categories/{id}/variables`
 - **What:** Get Speedrun category variables. Returns complete native category variables and context. Use game/category/level discovery IDs, not mutable abbreviations. Metadata embeds preserve their native wrappers; account/profile embeds are excluded. Records count places and preserve ties, empty boards and native pagination. Variable resources return every applicable value and its source scope.
 - **Params:** `direction` (string, optional) — Native order direction; `embed` (array, optional) — Native metadata embeds, comma-separated; `id` (string, **required**) — Native category ID, opaque alphanumeric; `orderby` (string, optional) — Native contextual order
+
+### `speedrun_derived_games`
+
+- **HTTP:** `GET /speedrun/games/{id}/derived-games`
+- **What:** List the games derived from one Speedrun.com game. Reads the anonymous Speedrun.com v1 derived games of one base game (ROM hacks and category extensions linked to it) with the same native selectors, catalog validation and filter checks as game search. Source attribution: Speedrun.com.
+- **Params:** `_bulk` (boolean, optional) — Native compact page mode, max up to 1000; disables embeds; `abbreviation` (string, optional) — Exact native game abbreviation; `developer` (string, optional) — Native developer ID from catalog; `direction` (string, optional) — Native order direction; `embed` (array, optional) — Native metadata embeds; `engine` (string, optional) — Native engine ID from catalog; `gametype` (string, optional) — Game-type ID from the gametypes catalog; `genre` (string, optional) — Native genre ID from catalog; `id` (string, **required**) — Native opaque alphanumeric base game ID; `max` (integer, optional) — Native page size 1-200, or 1-1000 with _bulk=true; `name` (string, optional) — Native game name search; `offset` (integer, optional) — Native zero-based result offset; `orderby` (string, optional) — Native game order; similarity requires name; `platform` (string, optional) — Platform ID from the platforms catalog; `publisher` (string, optional) — Native publisher ID from catalog; `region` (string, optional) — Region ID from the regions catalog; `released` (integer, optional) — Native release year, including 0 for unknown; `romhack` (boolean, optional) — Legacy inclusion: true only typed games, false only untyped
 
 ### `speedrun_game_detail`
 
@@ -31227,7 +31359,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get Wolt's live search category catalog for a location. Returns the current, location-scoped catalog of every value /wolt/search's category parameter accepts, each with a live restaurant count when Wolt's own homepage currently features that category as one of its curated tiles -- the same data Wolt's own search page's cuisine tiles are populated from.
 - **Params:** `latitude` (number, **required**) — Search center latitude; `longitude` (number, **required**) — Search center longitude
 
-## WTA (26)
+## WTA (28)
 
 ### `wta_coach`
 
@@ -31247,11 +31379,23 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Discover WTA ranking country and region codes. Returns the source codes and labels used by player rankings. ALL omits the nationality filter. Team race rankings do not have a country selector.
 - **Params:** _none_
 
+### `wta_match_point_by_point`
+
+- **HTTP:** `GET /wta/tournaments/{group_id}/{year}/matches/{match_id}/point-by-point`
+- **What:** Read the point-by-point record of one WTA match. Returns the native point-by-point record of one match as published: match status, contestants and every point with its number, set and game, server, winner, timestamp and the score after the point, including tie-break scores. A match without a record is a 404. The match ID comes from the MatchID field of the tournament matches feed and is matched case-insensitively.
+- **Params:** `group_id` (integer, **required**) — Native tournament group ID from the calendar; `match_id` (string, **required**) — Native match ID such as LS010 from the tournament matches feed MatchID field; `year` (integer, **required**) — Native season from tournament season discovery
+
 ### `wta_match_states`
 
 - **HTTP:** `GET /wta/match-states`
 - **What:** Discover WTA match-feed state selectors. Lists the accepted native state query values and labels. Query states U,L,C differ from raw response MatchState values; response values are retained unchanged.
 - **Params:** _none_
+
+### `wta_match_stats`
+
+- **HTTP:** `GET /wta/tournaments/{group_id}/{year}/matches/{match_id}/stats`
+- **What:** Read the per-set statistics of one WTA match. Returns the native statistics rows of one match as published: one row for the whole match (setnum 0) and one per set, with aces, double faults, points played and won on the first serve, points won on serve, break points played and converted, service games played and total points won for each side (suffix a and b), plus the event and match identity. A match the source holds no statistics for (unknown, not yet played or not tracked) is a 404. The match ID comes from the MatchID field of the tournament matches feed and is matched case-insensitively.
+- **Params:** `group_id` (integer, **required**) — Native tournament group ID from the calendar; `match_id` (string, **required**) — Native match ID such as LS010 from the tournament matches feed MatchID field; `year` (integer, **required**) — Native season from tournament season discovery
 
 ### `wta_player`
 
