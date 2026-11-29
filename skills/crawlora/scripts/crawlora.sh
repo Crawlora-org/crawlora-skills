@@ -422,6 +422,7 @@ case "$path" in
   /booksy/businesses) route_allowed=true ;;
   /booksy/categories) route_allowed=true ;;
   /booksy/treatment-hints) route_allowed=true ;;
+  /booksy/treatments) route_allowed=true ;;
   /boots/search) route_allowed=true ;;
   /boots/suggest) route_allowed=true ;;
   /bostonglobe/news) route_allowed=true ;;
@@ -5805,6 +5806,7 @@ route_method_regexes=(
   '^GET:/booksy/businesses$'
   '^GET:/booksy/categories$'
   '^GET:/booksy/treatment-hints$'
+  '^GET:/booksy/treatments$'
   '^GET:/boots/search$'
   '^GET:/boots/suggest$'
   '^GET:/bostonglobe/news$'
