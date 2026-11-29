@@ -6,7 +6,7 @@ The complete Crawlora public-web-data API surface, grouped by platform. Use this
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**5313 endpoints across 571 platform group(s).**
+**5330 endpoints across 571 platform group(s).**
 
 ## 1stDibs (4)
 
@@ -2480,7 +2480,31 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** BO3.gg Valorant player leaderboard. Returns BO3.gg's Valorant player leaderboard over a day range (default: the last six months): players ranked by `sort` (`acs`, `kills`, `deaths`, `damage`, `assists`, `first_kills`, `clutches`, `first_duels`, `games`, `rounds`) in `order` (`desc`, `asc`) with paging. Each player has nickname, slug, games, rounds and every per-round average as a `stats` map; players below the API's minimum-games threshold for the window are excluded (`min_games_count`).
 - **Params:** `from` (string, optional) — First day, YYYY-MM-DD (UTC); defaults to six months before to; `limit` (integer, optional) — Page size, 1 to 100; defaults to 20; `offset` (integer, optional) — Zero-based offset; defaults to 0; `order` (string, optional) — Direction; one of desc, asc; defaults to desc; `sort` (string, optional) — Stat to rank by; one of acs, kills, deaths, damage, assists, first_kills, clutches, first_duels, games, rounds; defaults to acs; `to` (string, optional) — Last day, YYYY-MM-DD (UTC); defaults to today
 
-## BoardGameGeek (14)
+## BoardGameGeek (18)
+
+### `boardgamegeek_blog`
+
+- **HTTP:** `GET /boardgamegeek/blog/{id}`
+- **What:** Get a BoardGameGeek blog's detail. Returns one BoardGameGeek blog: name, description, href and canonical link, post and subscription counts, logo and banner images with their image ids. Use boardgamegeek_blogs to discover blog ids.
+- **Params:** `id` (string, **required**) — BoardGameGeek blog id, positive integer; the BoardGameGeek Blog is 1
+
+### `boardgamegeek_blogpost`
+
+- **HTTP:** `GET /boardgamegeek/blogpost/{id}`
+- **What:** Get a BoardGameGeek blog post. Returns one blog post: title, author id, creator (blogger) and parent blog, post and edit dates, plain-text body, rendered bodyXml, status, comments flag, domains, categories, linked items (the games the post mentions) and the source's discoverability links.
+- **Params:** `id` (string, **required**) — BoardGameGeek blog post id, positive integer from boardgamegeek_blogposts
+
+### `boardgamegeek_blogposts`
+
+- **HTTP:** `GET /boardgamegeek/blogposts`
+- **What:** List recent BoardGameGeek blog posts. Returns the five most recent blog posts site-wide (the source serves exactly five rows and has no paging), or the five most recent posts of one blogger when bloggerid is given. Each row carries the post id, title, href, creator (blogger) and parent blog, thumb and reply counts and the preview image set. Sorted by recency (default) or hot. Use boardgamegeek_blogpost to read a post body.
+- **Params:** `bloggerid` (integer, optional) — Optional blogger id (a post creator id), positive integer; lists only that blogger's recent posts; `sort` (string, optional) — Post sort: recent (default) or hot
+
+### `boardgamegeek_blogs`
+
+- **HTTP:** `GET /boardgamegeek/blogs`
+- **What:** List BoardGameGeek blogs. Returns one page of the BoardGameGeek blog directory (25 blogs per page, about 248 pages): each blog's id, name, href, canonical link, description, post and subscription counts, logo/banner images and image ids, plus the source's own sort options. Sorted by recent activity (active, the default) or by creation (recent). Includes BoardGameGeek News and the industry and designer blogs. A page past the end is a valid empty page.
+- **Params:** `pageid` (integer, optional) — Page number, 1-1000; the source pages 25 blogs at a time and has about 248 pages; `sort` (string, optional) — Directory sort: active (recently updated, default) or recent (newly created)
 
 ### `boardgamegeek_cardsets`
 
@@ -6759,7 +6783,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /epicgames/free-promotions`
 - **What:** Get Epic Games Store free promotions. Returns the store's current and upcoming promotion offers for the requested locale and country. The response preserves the upstream Catalog searchStore payload and its promotion windows; a zero price alone does not mean an offer is part of a limited-time promotion.
-- **Params:** `allowCountries` (string, optional) — Comma-separated country codes accepted by the upstream promotion query; defaults to country; `country` (string, optional) — Two-letter country code; `locale` (string, optional) — Store locale
+- **Params:** `country` (string, optional) — Two-letter country code; `locale` (string, optional) — Store locale
 
 ## ESPN (14)
 
@@ -7287,7 +7311,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `faceit_player`
 
 - **HTTP:** `GET /faceit/player`
-- **What:** FACEIT player profile by nickname or user id. Returns one FACEIT profile: nickname, avatar and cover image, country, verified/registration status, memberships and per-game competitive state (Elo, region, skill level and level label). Exactly one of nickname and user_id is required. The ranking routes accept the user id returned here. A nickname that does not exist is an unknown entity and answers 404; profile friends, streaming ids and linked platform accounts are deliberately not mirrored.
+- **What:** FACEIT player profile by nickname or user id. Returns one FACEIT profile: nickname, avatar and cover image, country, verified/registration status, memberships and per-game competitive state (Elo, region, skill level and level label). Exactly one of nickname and user_id is required. The ranking routes accept the user id returned here. A nickname that does not exist is an unknown entity and answers 404; the profile is passed through in full, including the friends list, the streaming id and the linked platform accounts.
 - **Params:** `nickname` (string, optional) — Optional FACEIT nickname; exactly one of nickname and user_id is required.; `user_id` (string, optional) — Optional FACEIT user UUID; exactly one of nickname and user_id is required.
 
 ### `faceit_player_rank`
@@ -9716,7 +9740,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get the FUSSBALL.DE top scorers of a competition. Returns a page of a competition's top-scorer list with position, player, team and goals; page through it with `limit` (1 to 100, default 30) and `offset`. Tied scorers share a position. A competition without recorded scorers returns an empty list; cups and tournaments have no scorer list at all and return 404.
 - **Params:** `competition_id` (string, **required**) — Competition id from fussballde-competitions; `limit` (integer, optional) — Scorers per call, 1 to 100, default 30; `offset` (integer, optional) — Number of scorers to skip, 0 to 1000, default 0
 
-## FUT.GG (29)
+## FUT.GG (33)
 
 ### `futgg_fc27_campaign_squads`
 
@@ -9728,6 +9752,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /futgg/fc27/catalog`
 - **What:** Discover FC27 native card catalogs. Returns native catalog IDs, EA IDs and labels. Nation, league, grouped-club and rarity filters use eaId. Campaign-squad filters use the distinct id values from campaign-squads discovery.
+- **Params:** _none_
+
+### `futgg_fc27_cheapest_by_rating`
+
+- **HTTP:** `GET /futgg/fc27/cheapest-by-rating`
+- **What:** Get the cheapest FC27 card at each rating. Returns fut.gg's Cheapest by Rating overview: for each overall rating from 81 to 93 the cheapest listed cards (up to eleven per rating, cheapest first) with price, EA id, name, position code, provider-relative URL and image paths. platform selects the Console (ps5, default) or PC market. Every player filter the source honours is accepted with the same value space as the players route (catalog eaId selectors, campaign-squad ids, positions, foot, gender, body types, acceleration types, name, stars, holographic controls and the numeric bounds); a rating with no matching card is simply absent. sorts, page and count are not accepted because the source ignores them. Prices are source-published listings, not a computed index.
+- **Params:** `accelerate_types` (array, optional) — Comma-separated possible chemistry-style codes:1 explosive,2 lengthy,3 controlled; OR within selection; `body_types` (array, optional) — Comma-separated native body-type codes:1,2,3,4,5,6,7,8,9,10; OR within selection; `club_id` (integer, optional) — Native grouped-club eaId from the catalog; `excluded_rarity_squad_id` (array, optional) — Native campaign-squad id values to exclude; CSV selection; `foot` (array, optional) — Comma-separated strong-foot codes:1 right,2 left; OR within selection; `gender` (array, optional) — Comma-separated native gender codes:1 male,2 female; OR within selection; `grading_score__gte` (integer, optional) — Native inclusive lower bound: Min Item Score (console); zero is forwarded unchanged; `grading_score__lte` (integer, optional) — Native inclusive upper bound: Max Item Score (console); zero is forwarded unchanged; `holographic_type` (array, optional) — Comma-separated native types:1 Regular (holographic),2 Pristine; OR within selection; `league_id` (integer, optional) — League eaId from the catalog; `name` (string, optional) — Native player name search text, up to 1024 bytes; `nation_id` (integer, optional) — Nation eaId from the catalog; `number_of_positions__gte` (integer, optional) — Native inclusive lower bound: Min Positions (console); zero is forwarded unchanged; `number_of_positions__lte` (integer, optional) — Native inclusive upper bound: Max Positions (console); zero is forwarded unchanged; `overall__gte` (integer, optional) — Native inclusive lower bound: Min OVR (console); zero is forwarded unchanged; `overall__lte` (integer, optional) — Native inclusive upper bound: Max OVR (console); zero is forwarded unchanged; `pc_price__gte` (integer, optional) — Native inclusive lower bound: Min Price (pc); zero is forwarded unchanged; `pc_price__lte` (integer, optional) — Native inclusive upper bound: Max Price (pc); zero is forwarded unchanged; `platform` (string, optional) — Market platform; omission uses the native Console default; `playstyles_count__gte` (integer, optional) — Native inclusive lower bound: Min PlayStyles (console); zero is forwarded unchanged; `playstyles_count__lte` (integer, optional) — Native inclusive upper bound: Max PlayStyles (console); zero is forwarded unchanged; `playstyles_plus_count__gte` (integer, optional) — Native inclusive lower bound: Min PlayStyles+ (console); zero is forwarded unchanged; `playstyles_plus_count__lte` (integer, optional) — Native inclusive upper bound: Max PlayStyles+ (console); zero is forwarded unchanged; `positions` (array, optional) — Comma-separated primary/alternative positions:0,3,5,7,10,12,14,16,18,23,25,27; OR within selection; `price__gte` (integer, optional) — Native inclusive lower bound: Min Price (console); zero is forwarded unchanged; `price__lte` (integer, optional) — Native inclusive upper bound: Max Price (console); zero is forwarded unchanged; `rarity_id` (integer, optional) — Rarity eaId from the catalog; `rarity_squad_id` (array, optional) — Native campaign-squad id values from campaign-squads; CSV OR selection, distinct from rarity/player EA IDs; `role_plus_count__gte` (integer, optional) — Native inclusive lower bound: Min Roles+ (console); zero is forwarded unchanged; `role_plus_count__lte` (integer, optional) — Native inclusive upper bound: Max Roles+ (console); zero is forwarded unchanged; `role_plus_plus_count__gte` (integer, optional) — Native inclusive lower bound: Min Roles++ (console); zero is forwarded unchanged; `role_plus_plus_count__lte` (integer, optional) — Native inclusive upper bound: Max Roles++ (console); zero is forwarded unchanged; `show_holographics` (string, optional) — Omit for native Hide mode; true includes holographics,only restricts to holographics; `skill_moves` (array, optional) — Comma-separated exact star selections:1,2,3,4,5; OR within selection; `weak_foot` (array, optional) — Comma-separated exact star selections:1,2,3,4,5; OR within selection
+
+### `futgg_fc27_cheapest_price_per_rating`
+
+- **HTTP:** `GET /futgg/fc27/cheapest-price-per-rating`
+- **What:** Get the cheapest FC27 price at each rating. Returns fut.gg's cheapest listed price for every overall rating the source publishes (76 to 97 at capture, 0 meaning nothing listed) as a rating-to-price map. The source takes no platform or edition selector on this resource and publishes the current edition; it is not a price history.
 - **Params:** _none_
 
 ### `futgg_fc27_chemistry_style_roles`
@@ -9855,6 +9891,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /futgg/fc27/prices`
 - **What:** Get FC27 published card prices. Supports all four native Console/PC standard/dynamic publications. Dynamic columns are combined with the same publication's shared index exactly as the website does; every price/status column is checked against its item index. Returns native compact fields, not computed price estimates or history.
 - **Params:** `dataset` (string, optional) — Native publication key; ps5 is the website's Console dataset
+
+### `futgg_fc27_recent_changes`
+
+- **HTTP:** `GET /futgg/fc27/recent-changes`
+- **What:** List recent FC27 player changes. Returns one page of fut.gg's Recent Changes feed (club transfers and rating changes) newest first, 24 rows per page, with the source's own total, page and pageSize. Each row carries the EA id, name, change type, previous and current club EA ids, previous and current overall and the update time. A page beyond the end is an empty page with the same total. The source ignores every other selector, so only page is accepted.
+- **Params:** `page` (integer, optional) — One-based page, default 1
+
+### `futgg_fc27_rush`
+
+- **HTTP:** `GET /futgg/fc27/rush`
+- **What:** List FC27 Rush modes. Returns fut.gg's current FC Rush list: each mode's id, EA id, name, description, end time, native player requirements (including the readable requirement schema) and the filterParameters string that reproduces its player pool on the players route. The source takes no selector on this resource.
+- **Params:** _none_
 
 ### `futgg_fc27_sbc_categories`
 
@@ -12457,7 +12505,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `hltb_game`
 
 - **HTTP:** `GET /hltb/game/{id}`
-- **What:** Get one HowLongToBeat game's public catalog record and community time estimates. Returns one public HowLongToBeat game record: id, name, aliases, type, the base-game id when the record is DLC, the platform, developer, publisher and genre lists, the four regional release dates, age-rating values, public aggregate counters, and the four play-style completion-time aggregates (main, main_plus_extras, completionist, all_styles) with each style's sample count and upstream average/median/low/high where served. Mirrors HowLongToBeat's public GET /game/{id} page and the game object in its server-rendered __NEXT_DATA__ payload, read through the qualified browser_chrome_154_windows@fresh transport profile. Every time value is a community-submitted estimate in seconds, not a guarantee, and a play style with no submissions reports a zero sample count. An unknown id returns 404. No images, review text, reviewer identity, lists, accounts or other user data are returned.
+- **What:** Get one HowLongToBeat game's public catalog record and community time estimates. Returns one public HowLongToBeat game record: id, name, aliases, type, the base-game id when the record is DLC, the platform, developer, publisher and genre lists, the four regional release dates, age-rating values, public aggregate counters, and the four play-style completion-time aggregates (main, main_plus_extras, completionist, all_styles) with each style's sample count and upstream average/median/low/high where served. Mirrors HowLongToBeat's public GET /game/{id} page and the game object in its server-rendered __NEXT_DATA__ payload, read through the qualified browser_chrome_154_windows@fresh transport profile. Every time value is a community-submitted estimate in seconds, not a guarantee, and a play style with no submissions reports a zero sample count. An unknown id returns 404. Also returns the editorial summary, cover image name, external ids, speedrun and co-op/multiplayer estimates, per-platform estimates and the DLC/related-game graph. No review text, review histogram, reviewer identity, lists, accounts or other user data are returned.
 - **Params:** `id` (integer, **required**) — HowLongToBeat game id, as returned by hltb_popular or taken from a HowLongToBeat /game/{id} URL
 
 ### `hltb_popular`
@@ -14134,7 +14182,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get a Kickstarter campaign's updates feed. Returns one Kickstarter campaign's full updates feed: for each update, its number, title, author, whether the author is the creator, publish date, body text, and comment count. creator and slug are the two path segments of the project URL, e.g. lookingglass and musubi for kickstarter.com/projects/lookingglass/musubi.
 - **Params:** `creator` (string, **required**) — Creator path segment of the project URL; `slug` (string, **required**) — Project slug path segment of the project URL
 
-## Klook (18)
+## Klook (19)
 
 ### `klook_activity`
 
@@ -14178,10 +14226,16 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** List Klook activity categories. Returns Klook's complete filterable activity category tree with ids, names and listing URLs. Use a category_id with /klook/search to narrow results; the tree is the authoritative value space for that parameter.
 - **Params:** _none_
 
+### `klook_cities`
+
+- **HTTP:** `GET /klook/cities`
+- **What:** List every Klook city or country destination. Returns Klook's complete destination inventory from its own en-US city or country sitemap: 1,400+ cities with the city id /klook/search accepts as city_id, or the 77 countries that have a landing page, with the country-directory id used by /klook/destinations. Each entry carries the id, the landing-page slug, the absolute destination URL and the sitemap lastmod date. scope selects city (default) or country, query filters by a case-insensitive slug substring or an exact id, and page and per_page page the filtered list (up to 500 per page). Use this when the curated /klook/destinations guide does not list a city; a page past the end returns an empty entries list.
+- **Params:** `page` (integer, optional) — 1-based page of the filtered inventory; `per_page` (integer, optional) — Entries per page, 1-500; `query` (string, optional) — Case-insensitive slug substring or exact id; at most 80 characters; `scope` (string, optional) — Inventory to list
+
 ### `klook_destinations`
 
 - **HTTP:** `GET /klook/destinations`
-- **What:** List Klook countries and destination areas. Returns Klook's bookable country list and its destination-guide area tree with city ids and listing URLs. Use a city_id with /klook/search to browse that destination.
+- **What:** List Klook countries and destination areas. Returns Klook's bookable country list and its destination-guide tree: the popular areas and the full country groups with their leaf cities, with city ids and listing URLs. Use a city_id with /klook/search to browse that destination.
 - **Params:** _none_
 
 ### `klook_hot`
@@ -14205,7 +14259,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `klook_reviews`
 
 - **HTTP:** `GET /klook/reviews`
-- **What:** List recent Klook reviews for a city. Returns recent review cards from Klook's city-level review feed for one product vertical: the reviewed activity title and URL, the review score, the review text and its timestamp. Reviewer display names are deliberately not returned because they are personal data, even when Klook masks them. Vertical experiences (the default) reads Klook's experiences review feed and attractions reads its attractions review feed; the two feeds are separate inventories. Use a city_id from /klook/destinations.
+- **What:** List recent Klook reviews for a city. Returns recent review cards from Klook's city-level review feed for one product vertical: the reviewer display name as Klook serves it (usually masked), the reviewed activity title and URL, the review score, the review text and its timestamp. Vertical experiences (the default) reads Klook's experiences review feed and attractions reads its attractions review feed; the two feeds are separate inventories. Use a city_id from /klook/destinations.
 - **Params:** `city_id` (integer, **required**) — Klook city id from /klook/destinations; `vertical` (string, optional) — Review feed to read
 
 ### `klook_search`
@@ -16031,13 +16085,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `maxpreps_team_context`
 
 - **HTTP:** `GET /maxpreps/team-context`
-- **What:** MaxPreps team page context. Returns the focused team page context for one team season: the team identity (same shape as maxpreps-team), every school sport-season, the sport's own vocabulary (contest/athlete aliases, period alias, overtime alias), the state record, the team's ranking summaries for the current and last season, its overall and league standings, its designated market areas, its association affiliations and its content-availability flags. Site chrome, partner/commerce blocks, team photo and internal settings are excluded.
+- **What:** MaxPreps team page context. Returns the focused team page context for one team season: the team identity (same shape as maxpreps-team), every school sport-season, the sport's own vocabulary (contest/athlete aliases, period alias, overtime alias), the state record, the team's ranking summaries for the current and last season, its overall and league standings, its designated market areas, its association affiliations and its content-availability flags. Site chrome, partner/commerce blocks, team photo and internal settings are returned in the response extras object.
 - **Params:** `sportSeasonId` (string, **required**) — Sport-season id for that exact team and level example(2286cd80-c46d-4739-8dd1-92a67ca8daa7); `teamId` (string, **required**) — Team id from maxpreps-school-search or maxpreps-team example(7bdc339f-7cbf-4728-b0c8-ed898929cf68)
 
 ### `maxpreps_team_next_contest`
 
 - **HTTP:** `GET /maxpreps/team-next-contest`
-- **What:** MaxPreps team next contest. Returns one team season's next-contest box: the contest (date, site, teams, scores, home/away type, contest state) with the same contest shape as maxpreps-team-schedule, the derived fields the site renders (title, contest alias, canonical URL, TBA flags) and the Hudl linkage block. Videos and the gofan/NFHS stream URLs are media/commerce fields and are excluded.
+- **What:** MaxPreps team next contest. Returns one team season's next-contest box: the contest (date, site, teams, scores, home/away type, contest state) with the same contest shape as maxpreps-team-schedule, the derived fields the site renders (title, contest alias, canonical URL, TBA flags) and the Hudl linkage block. Videos and the gofan/NFHS stream URLs are returned in the response extras object.
 - **Params:** `sportSeasonId` (string, **required**) — Sport-season id for that exact team and level example(2286cd80-c46d-4739-8dd1-92a67ca8daa7); `teamId` (string, **required**) — Team id from maxpreps-school-search or maxpreps-team example(7bdc339f-7cbf-4728-b0c8-ed898929cf68)
 
 ### `maxpreps_team_rankings`
@@ -16049,7 +16103,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `maxpreps_team_roster_summary`
 
 - **HTTP:** `GET /maxpreps/team-roster-summary`
-- **What:** MaxPreps team roster counts. Returns one team season's roster counts only: whether the team has a team photo, the athlete count, how many athletes have a photo or jersey number, and the Hudl athlete count. Coach names and staff records are personal data and are excluded; use this route for roster size, not for player records.
+- **What:** MaxPreps team roster counts. Returns one team season's roster counts only: whether the team has a team photo, the athlete count, how many athletes have a photo or jersey number, and the Hudl athlete count. Coach names and staff records are returned in extras.staff alongside the roster counts.
 - **Params:** `sportSeasonId` (string, **required**) — Sport-season id for that exact team and level example(2286cd80-c46d-4739-8dd1-92a67ca8daa7); `teamId` (string, **required**) — Team id from maxpreps-school-search or maxpreps-team example(7bdc339f-7cbf-4728-b0c8-ed898929cf68)
 
 ### `maxpreps_team_schedule`
@@ -16061,7 +16115,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `maxpreps_team_stat_leaders`
 
 - **HTTP:** `GET /maxpreps/team-stat-leaders`
-- **What:** MaxPreps team stat leaders. Returns one team season's stat-leader rows: the stat name and header, the stat value, the leader's rank within that stat and the leaderboard context, plus the minimum-games cutoffs the leaderboard applied. Athlete identity (name, photo, positions, class year, ids) is deliberately excluded; this route reports the statistics, not player records.
+- **What:** MaxPreps team stat leaders. Returns one team season's stat-leader rows: the stat name and header, the stat value, the leader's rank within that stat and the leaderboard context, plus the minimum-games cutoffs the leaderboard applied. Athlete identity (name, photo, positions, class year, ids) is returned in the response extras object, aligned with the leader rows.
 - **Params:** `sportSeasonId` (string, **required**) — Sport-season id for that exact team and level example(2286cd80-c46d-4739-8dd1-92a67ca8daa7); `teamId` (string, **required**) — Team id from maxpreps-school-search or maxpreps-team example(7bdc339f-7cbf-4728-b0c8-ed898929cf68)
 
 ### `maxpreps_tournament_sports`
@@ -17008,7 +17062,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search Moda Operandi products. Searches or browses the Moda Operandi catalogue for one department, with `gender` (`women` or `men`) required and either `q` or `category` needed as well. Filter by `designer`, `color`, `size`, `availability`, price range or `on_sale`, and sort with `sort`. `limit` is 1 to 180 per page. Returns products plus facet counts and the `total`.
 - **Params:** `attribute` (string, optional) — Attribute facet value; `availability` (string, optional) — Availability; `category` (string, optional) — Category slug from modaoperandi-categories; `color` (string, optional) — Color facet value; `designer` (string, optional) — Designer slug from modaoperandi-designers; `gender` (string, **required**) — Department; `limit` (integer, optional) — Results per page; `on_sale` (boolean, optional) — Sale items only; `page` (integer, optional) — 1-based page; `price_max` (number, optional) — Maximum price; `price_min` (number, optional) — Minimum price; `q` (string, optional) — Free-text search; `size` (string, optional) — Size facet value; `sort` (string, optional) — Sort
 
-## Modrinth (34)
+## Modrinth (42)
 
 ### `modrinth_check_project`
 
@@ -17019,13 +17073,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `modrinth_collection`
 
 - **HTTP:** `GET /modrinth/collection/{id}`
-- **What:** Read a public Modrinth collection. Reads public collection metadata and its complete native project-ID list. Retains native list order, visibility, timestamps and nullable fields while excluding the owner's account identifier. Does not fetch project details or private collections.
+- **What:** Read a public Modrinth collection. Reads public collection metadata and its complete native project-ID list. Retains native list order, visibility, timestamps, nullable fields and the owner user id. Does not fetch project details or private collections.
 - **Params:** `id` (string, **required**) — Base62 collection ID from a public collection URL
 
 ### `modrinth_collections`
 
 - **HTTP:** `GET /modrinth/collections`
-- **What:** Resolve public Modrinth collections. Uses the native bulk read for a JSON array of collection IDs. Preserves the returned order, omissions and complete per-collection project-ID lists. Excludes owner account identifiers and private data. An empty array returns an empty array.
+- **What:** Resolve public Modrinth collections. Uses the native bulk read for a JSON array of collection IDs. Preserves the returned order, omissions and complete per-collection project-ID lists. Includes the owner user id; private collections are not served by the source. An empty array returns an empty array.
 - **Params:** `ids` (string, **required**) — Native JSON array of base62 collection IDs; [] is valid
 
 ### `modrinth_dependencies`
@@ -17121,19 +17175,19 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `modrinth_organization`
 
 - **HTTP:** `GET /modrinth/organization/{id}`
-- **What:** Read a public Modrinth organization. Reads an organization by its native ID or slug and returns its public name, description and icon metadata. Account, team-member and moderation data are excluded.
+- **What:** Read a public Modrinth organization. Reads an organization by its native ID or slug and returns its public name, description, icon metadata, team id and member list. Every field the source sends is passed through; the reviewed ones are type-checked.
 - **Params:** `id` (string, **required**) — Organization ID or slug from a public organization URL or project metadata
 
 ### `modrinth_organization_projects`
 
 - **HTTP:** `GET /modrinth/organization/{id}/projects`
-- **What:** Read a public organization's Modrinth projects. Returns every anonymously visible project published by the organization in native order, including reviewed game, compatibility and public server metadata. Validates organization identity before accepting the list. Does not add project-type filters, sorting or pagination.
+- **What:** Read a public organization's Modrinth projects. Returns every anonymously visible project published by the organization in native order, including reviewed game, compatibility and public server metadata. Validates organization identity before accepting the list. Every field the source sends (team id, review and monetization status, thread id and so on) is passed through. Does not add project-type filters, sorting or pagination.
 - **Params:** `id` (string, **required**) — Organization ID or slug from a public organization URL or project metadata
 
 ### `modrinth_organizations`
 
 - **HTTP:** `GET /modrinth/organizations`
-- **What:** Resolve public Modrinth organizations. Uses the native bulk read for a JSON array of organization IDs or slugs. Preserves native response order and omissions instead of creating entries for unknown IDs. Returns public organization metadata without members or account data. An empty array returns an empty array.
+- **What:** Resolve public Modrinth organizations. Uses the native bulk read for a JSON array of organization IDs or slugs. Preserves native response order and omissions instead of creating entries for unknown IDs. Returns the public organization records including team id and members. An empty array returns an empty array.
 - **Params:** `ids` (string, **required**) — Native JSON array of organization IDs or slugs; [] is valid
 
 ### `modrinth_project`
@@ -17147,6 +17201,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /modrinth/project/{id}/disclosures`
 - **What:** Get Modrinth public project disclosures. Returns all current public declarations, their type-specific fields and timestamps. Empty declarations are valid. Public AI/system/telemetry/derivative/paid-feature/archive metadata is preserved; moderation, authorship, lock and deletion controls are omitted. No credentials, private/member view or write operation is used.
 - **Params:** `id` (string, **required**) — Native project ID or canonical slug
+
+### `modrinth_project_members`
+
+- **HTTP:** `GET /modrinth/project/{id}/members`
+- **What:** List a Modrinth project's team members. Returns the project's accepted team members in native order: team id, role, ordering, payout split and permissions as the source exposes them anonymously (null when private), plus the member's public user profile.
+- **Params:** `id` (string, **required**) — Project ID or canonical slug, for example sodium
+
+### `modrinth_project_organization`
+
+- **HTTP:** `GET /modrinth/project/{id}/organization`
+- **What:** Read the organization that owns a Modrinth project. Returns the native v3 organization record for a project owned by an organization (id, slug, name, team id, description, icon, color and its member list). A project without an organization answers 404.
+- **Params:** `id` (string, **required**) — Project ID or canonical slug, for example sodium
 
 ### `modrinth_project_version`
 
@@ -17208,6 +17274,42 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /modrinth/tag/{type}`
 - **What:** Discover Modrinth catalog values. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
 - **Params:** `type` (string, **required**) — Native type
+
+### `modrinth_team_members`
+
+- **HTTP:** `GET /modrinth/team/{id}/members`
+- **What:** List a Modrinth team's members. Returns one team's accepted members in native order. Team ids come from the team_id of a project, organization or member row.
+- **Params:** `id` (string, **required**) — Base62 team ID, for example 4reLOAKe
+
+### `modrinth_teams`
+
+- **HTTP:** `GET /modrinth/teams`
+- **What:** Resolve several Modrinth teams. Uses the native bulk read for a JSON array of team IDs (up to 100) and returns one member array per team in native order. Unknown teams are omitted. An empty array returns an empty array.
+- **Params:** `ids` (string, **required**) — Native JSON array of base62 team IDs; [] is valid
+
+### `modrinth_user`
+
+- **HTTP:** `GET /modrinth/user/{id}`
+- **What:** Read a public Modrinth user. Reads a creator profile by native user ID or username and returns the native public record: id, username, display name, avatar, bio, created time, role, badges and campaign flags. Private fields (e-mail, payout and sign-in data) are returned by the source as null and stay null.
+- **Params:** `id` (string, **required**) — User ID or username, for example TEZXhE2U or jellysquid3
+
+### `modrinth_user_collections`
+
+- **HTTP:** `GET /modrinth/user/{id}/collections`
+- **What:** List a Modrinth user's public collections. Returns the user's anonymously visible collections in the native v3 collection shape (id, owner user id, name, description, status, timestamps and the ordered project-ID list). A user without public collections returns an empty array.
+- **Params:** `id` (string, **required**) — User ID or username, for example Dc7EYhxG or Prospector
+
+### `modrinth_user_projects`
+
+- **HTTP:** `GET /modrinth/user/{id}/projects`
+- **What:** List a Modrinth user's public projects. Returns every project the user owns or maintains that is anonymously visible, in the native v2 project shape (the same fields as the project route), in native order. Does not add filtering, sorting or pagination.
+- **Params:** `id` (string, **required**) — User ID or username, for example TEZXhE2U or jellysquid3
+
+### `modrinth_users`
+
+- **HTTP:** `GET /modrinth/users`
+- **What:** Resolve public Modrinth users. Uses the native bulk read for a JSON array of user IDs or usernames (up to 100). Preserves the native order and omissions instead of creating entries for unknown users. An empty array returns an empty array.
+- **Params:** `ids` (string, **required**) — Native JSON array of user IDs or usernames; [] is valid
 
 ### `modrinth_version`
 
@@ -25864,7 +25966,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `songkick_artist`
 
 - **HTTP:** `GET /songkick/artists/profile`
-- **What:** Get a Songkick artist profile. Get the artist profile and its event records, published biography, live reviews, related artists and events, and photo or video previews. Use the canonical artist slug from search, rankings, or a published artist file.
+- **What:** Get a Songkick artist profile. Get the artist profile and its event records, tour status, verified flag, fan and event counts, the Stats panel (touring history, most-played cities, popularity ranking, frequent co-billed artists), published biography, live reviews, related artists and events, and photo or video previews. Use the canonical artist slug from search, rankings, or a published artist file.
 - **Params:** `artist` (string, **required**) — Numeric artist ID or canonical slug from the Songkick artist URL
 
 ### `songkick_artist_calendar`
@@ -25888,7 +25990,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `songkick_event`
 
 - **HTTP:** `GET /songkick/events/lookup`
-- **What:** Get a Songkick event. Get the native event record for a concert, festival occurrence or livestream. Provide the event slug and kind. Festival occurrences also require the parent series slug.
+- **What:** Get a Songkick event. Get the native event record for a concert, festival occurrence or livestream, plus a page object with the event page's timeline, line-up, venue block, additional details, related events, live reviews and media previews when the page shows them. Provide the event slug and kind. Festival occurrences also require the parent series slug.
 - **Params:** `event` (string, **required**) — Numeric event ID or canonical slug; `festival` (string, optional) — Parent festival series ID or canonical slug required for a festival occurrence; `kind` (string, **required**) — Type of event URL
 
 ### `songkick_festival`
@@ -25978,7 +26080,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `songkick_venue`
 
 - **HTTP:** `GET /songkick/venues/profile`
-- **What:** Get a Songkick venue and calendar. Get a venue record and the concerts listed on its profile. Use the canonical venue slug from venue search or from a published venue URL.
+- **What:** Get a Songkick venue and calendar. Get a venue record and the concerts listed on its profile, plus the header location and upcoming and past concert counts, the venue facts (website, capacity), the venue description and the photo preview. Use the canonical venue slug from venue search or from a published venue URL.
 - **Params:** `venue` (string, **required**) — Numeric venue ID or canonical slug from the Songkick venue URL
 
 ### `songkick_venue_calendar`

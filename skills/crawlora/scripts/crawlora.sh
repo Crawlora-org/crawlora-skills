@@ -401,6 +401,8 @@ case "$path" in
   /bo3/tournaments) route_allowed=true ;;
   /bo3/transfers) route_allowed=true ;;
   /bo3/valorant-leaderboard) route_allowed=true ;;
+  /boardgamegeek/blogposts) route_allowed=true ;;
+  /boardgamegeek/blogs) route_allowed=true ;;
   /boardgamegeek/geeklists) route_allowed=true ;;
   /boardgamegeek/hotness) route_allowed=true ;;
   /boardgamegeek/links) route_allowed=true ;;
@@ -1461,6 +1463,8 @@ case "$path" in
   /fussballde/top-scorers) route_allowed=true ;;
   /futgg/fc27/campaign-squads) route_allowed=true ;;
   /futgg/fc27/catalog) route_allowed=true ;;
+  /futgg/fc27/cheapest-by-rating) route_allowed=true ;;
+  /futgg/fc27/cheapest-price-per-rating) route_allowed=true ;;
   /futgg/fc27/chemistry-style-roles) route_allowed=true ;;
   /futgg/fc27/definitions) route_allowed=true ;;
   /futgg/fc27/evolutions) route_allowed=true ;;
@@ -1477,6 +1481,8 @@ case "$path" in
   /futgg/fc27/price-index) route_allowed=true ;;
   /futgg/fc27/price-range-changes) route_allowed=true ;;
   /futgg/fc27/prices) route_allowed=true ;;
+  /futgg/fc27/recent-changes) route_allowed=true ;;
+  /futgg/fc27/rush) route_allowed=true ;;
   /futgg/fc27/sbc/categories) route_allowed=true ;;
   /futgg/fc27/sbc/sets) route_allowed=true ;;
   /futgg/fc27/season-pass) route_allowed=true ;;
@@ -2118,6 +2124,7 @@ case "$path" in
   /klook/attractions/search) route_allowed=true ;;
   /klook/attractions/suggest) route_allowed=true ;;
   /klook/categories) route_allowed=true ;;
+  /klook/cities) route_allowed=true ;;
   /klook/destinations) route_allowed=true ;;
   /klook/hot) route_allowed=true ;;
   /klook/interests) route_allowed=true ;;
@@ -2539,6 +2546,8 @@ case "$path" in
   /modrinth/projects_random) route_allowed=true ;;
   /modrinth/search) route_allowed=true ;;
   /modrinth/statistics) route_allowed=true ;;
+  /modrinth/teams) route_allowed=true ;;
+  /modrinth/users) route_allowed=true ;;
   /modrinth/v3/search) route_allowed=true ;;
   /modrinth/v3/search/options) route_allowed=true ;;
   /modrinth/version_file/project) route_allowed=true ;;
@@ -4770,6 +4779,8 @@ if [ "$route_allowed" = false ]; then
   '^/autotrader/dealer/[^/]+$'
   '^/autotrader/vehicle/[^/]+$'
   '^/bbb/scamtracker/[^/]+$'
+  '^/boardgamegeek/blog/[^/]+$'
+  '^/boardgamegeek/blogpost/[^/]+$'
   '^/boardgamegeek/cardsets/[^/]+$'
   '^/boardgamegeek/entity/[^/]+/[^/]+$'
   '^/boardgamegeek/game/[^/]+$'
@@ -5009,11 +5020,17 @@ if [ "$route_allowed" = false ]; then
   '^/modrinth/project/[^/]+/check$'
   '^/modrinth/project/[^/]+/dependencies$'
   '^/modrinth/project/[^/]+/disclosures$'
+  '^/modrinth/project/[^/]+/members$'
+  '^/modrinth/project/[^/]+/organization$'
   '^/modrinth/project/[^/]+/version$'
   '^/modrinth/project/[^/]+/version/[^/]+$'
   '^/modrinth/tag/[^/]+$'
   '^/modrinth/tag/license/[^/]+$'
+  '^/modrinth/team/[^/]+/members$'
   '^/modrinth/updates/[^/]+/forge_updates\.json$'
+  '^/modrinth/user/[^/]+$'
+  '^/modrinth/user/[^/]+/collections$'
+  '^/modrinth/user/[^/]+/projects$'
   '^/modrinth/version/[^/]+$'
   '^/modrinth/version_file/[^/]+$'
   '^/modrinth/version_file/[^/]+/update$'
@@ -5773,6 +5790,10 @@ route_method_regexes=(
   '^GET:/bo3/tournaments$'
   '^GET:/bo3/transfers$'
   '^GET:/bo3/valorant-leaderboard$'
+  '^GET:/boardgamegeek/blog/[^/]+$'
+  '^GET:/boardgamegeek/blogpost/[^/]+$'
+  '^GET:/boardgamegeek/blogposts$'
+  '^GET:/boardgamegeek/blogs$'
   '^GET:/boardgamegeek/cardsets/[^/]+$'
   '^GET:/boardgamegeek/entity/[^/]+/[^/]+$'
   '^GET:/boardgamegeek/game/[^/]+$'
@@ -6939,6 +6960,8 @@ route_method_regexes=(
   '^GET:/fussballde/top-scorers$'
   '^GET:/futgg/fc27/campaign-squads$'
   '^GET:/futgg/fc27/catalog$'
+  '^GET:/futgg/fc27/cheapest-by-rating$'
+  '^GET:/futgg/fc27/cheapest-price-per-rating$'
   '^GET:/futgg/fc27/chemistry-style-roles$'
   '^GET:/futgg/fc27/definitions$'
   '^GET:/futgg/fc27/evolutions$'
@@ -6960,6 +6983,8 @@ route_method_regexes=(
   '^GET:/futgg/fc27/price-index$'
   '^GET:/futgg/fc27/price-range-changes$'
   '^GET:/futgg/fc27/prices$'
+  '^GET:/futgg/fc27/recent-changes$'
+  '^GET:/futgg/fc27/rush$'
   '^GET:/futgg/fc27/sbc/categories$'
   '^GET:/futgg/fc27/sbc/sets$'
   '^GET:/futgg/fc27/sbc/sets/[^/]+$'
@@ -7656,6 +7681,7 @@ route_method_regexes=(
   '^GET:/klook/attractions/search$'
   '^GET:/klook/attractions/suggest$'
   '^GET:/klook/categories$'
+  '^GET:/klook/cities$'
   '^GET:/klook/destinations$'
   '^GET:/klook/hot$'
   '^GET:/klook/interests$'
@@ -8120,6 +8146,8 @@ route_method_regexes=(
   '^GET:/modrinth/project/[^/]+/check$'
   '^GET:/modrinth/project/[^/]+/dependencies$'
   '^GET:/modrinth/project/[^/]+/disclosures$'
+  '^GET:/modrinth/project/[^/]+/members$'
+  '^GET:/modrinth/project/[^/]+/organization$'
   '^GET:/modrinth/project/[^/]+/version$'
   '^GET:/modrinth/project/[^/]+/version/[^/]+$'
   '^GET:/modrinth/projects$'
@@ -8128,7 +8156,13 @@ route_method_regexes=(
   '^GET:/modrinth/statistics$'
   '^GET:/modrinth/tag/[^/]+$'
   '^GET:/modrinth/tag/license/[^/]+$'
+  '^GET:/modrinth/team/[^/]+/members$'
+  '^GET:/modrinth/teams$'
   '^GET:/modrinth/updates/[^/]+/forge_updates\.json$'
+  '^GET:/modrinth/user/[^/]+$'
+  '^GET:/modrinth/user/[^/]+/collections$'
+  '^GET:/modrinth/user/[^/]+/projects$'
+  '^GET:/modrinth/users$'
   '^GET:/modrinth/v3/search$'
   '^GET:/modrinth/v3/search/options$'
   '^GET:/modrinth/version/[^/]+$'
