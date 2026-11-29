@@ -6,7 +6,7 @@ The complete Crawlora public-web-data API surface, grouped by platform. Use this
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**5294 endpoints across 571 platform group(s).**
+**5312 endpoints across 571 platform group(s).**
 
 ## 1stDibs (4)
 
@@ -683,7 +683,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get Allbirds store metadata. Returns storefront metadata for Allbirds (https://www.allbirds.com). The storefront URL is fixed server-side, so no `url` parameter is accepted.
 - **Params:** _none_
 
-## AllRecipes (5)
+## AllRecipes (7)
+
+### `allrecipes_author`
+
+- **HTTP:** `GET /allrecipes/author`
+- **What:** Get an AllRecipes author profile. Returns an AllRecipes author or editorial-team profile: name, job title, short and full biography, photo, social links, and the latest recipes and articles listed on the profile. Get the URL from a recipe's authors or reviewed_by fields. The page lists a fixed set of work with no further pages.
+- **Params:** `url` (string, **required**) — AllRecipes author profile URL
 
 ### `allrecipes_categories`
 
@@ -700,14 +706,20 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `allrecipes_recipe`
 
 - **HTTP:** `GET /allrecipes/recipe`
-- **What:** Get an AllRecipes recipe. Returns an AllRecipes recipe: title, description, author, prep/cook/total time, servings, category, cuisine, ingredients, step-by-step instructions, nutrition facts, and aggregate rating. Parsed from the recipe page's own schema.org/Recipe structured data.
+- **What:** Get an AllRecipes recipe. Returns an AllRecipes recipe: title, description, authors, prep/cook/total time, servings and yield, category and cuisine, breadcrumbs, ingredients (raw and split into quantity, unit and name), step-by-step instructions with photos, nutrition facts and the full nutrition label, aggregate rating, sample reviews, cook's notes, editorial intro, photo gallery, video, the document id for the reviews endpoint, and related recipes. Parsed from the recipe page's schema.org/Recipe structured data and its own markup.
 - **Params:** `url` (string, **required**) — Canonical AllRecipes recipe URL, including its slug
+
+### `allrecipes_reviews`
+
+- **HTTP:** `GET /allrecipes/reviews`
+- **What:** List AllRecipes recipe reviews. Returns one page of a recipe's reader reviews: star rating, text (plain and as published), quick-reaction chips, helpful and reply counts, reviewer display name and profile link, posted and edited times, and attached photos. Sort by newest, oldest, most helpful, most positive or least positive; filter by star rating and by reviews with photos; page with the returned next_cursor. Identify the recipe by doc_id (from the recipe, search or taxonomy endpoints) or by its URL.
+- **Params:** `cursor` (string, optional) — next_cursor from the previous page; keep sort and the filters the same; `doc_id` (integer, optional) — AllRecipes document id of the recipe. Give this or url; `limit` (integer, optional) — Reviews per page; `sort` (string, optional) — Order of the reviews; `stars` (string, optional) — Comma-separated star ratings to keep, each 1 to 5; `url` (string, optional) — Canonical recipe URL. Give this or doc_id; `with_photo` (boolean, optional) — Only reviews that carry photos
 
 ### `allrecipes_search`
 
 - **HTTP:** `GET /allrecipes/search`
-- **What:** Search AllRecipes recipes. Searches AllRecipes by keyword, returning each matching recipe's id, title, ratings count, thumbnail image, and canonical URL (pass straight to the recipe endpoint's url param). AllRecipes' public search page returns a single, uncapped-by-us result page with no further pagination.
-- **Params:** `q` (string, **required**) — Search query
+- **What:** Search AllRecipes recipes. Searches AllRecipes by keyword, returning each matching recipe's id, document id, title, ratings count, star rating, tag, thumbnail image, and canonical URL (pass straight to the recipe endpoint's url param), plus the non-recipe article cards on the page. Pages of 24 cards: pass offset (0, 24, 48 ...) or the previous next_offset; an offset past the end is an empty result.
+- **Params:** `offset` (integer, optional) — Index of the first result card (24 per page: 0, 24, 48 ...); use next_offset from the previous page; `q` (string, **required**) — Search query
 
 ### `allrecipes_taxonomy`
 
@@ -5860,7 +5872,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search the Discogs database. Searches the Discogs database for releases, masters, artists and labels, optionally filtered to one `type`, with `page` and `per_page` (max 100). Release and master results carry country, year, formats, labels, genres, styles, catalog number and barcodes; artist and label results carry id, title and thumbnail.
 - **Params:** `page` (integer, optional) — 1-based page number, default 1; `per_page` (integer, optional) — Results per page, default 50, max 100; `q` (string, **required**) — Search query; `type` (string, optional) — Result type filter
 
-## Discord (8)
+## Discord (11)
 
 ### `discord_app`
 
@@ -5873,6 +5885,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /discord/app-categories`
 - **What:** List the Discord App Directory categories. Returns every App Directory category id usable as discord-apps category_id (1-10) with Discord's localized name for the five listed categories (4 Entertainment, 6 Games, 8 Moderation and Tools, 9 Social, 10 Utilities), whether Discord lists it, and its live app count. Ids 1, 2, 3, 5 and 7 are not named by Discord but filter live.
 - **Params:** `locale` (string, optional) — Discord locale for the category names
+
+### `discord_app_collections`
+
+- **HTTP:** `GET /discord/app-collections`
+- **What:** List the Discord App Directory collections. Returns the App Directory's editorial collections (Promoted Games, Card Games, Chill Together, Bot Games and others), each with its ordered entries: the full application listing of every entry (name, descriptions, icon, flags, tags, categories, install links, activity configuration, directory entry and linked games), the entry's position, type and banner image hash, and the collection's title, position, platform flags and surface. Optional surface (web directory or in-app launcher), platform bit flags and locale for category names.
+- **Params:** `locale` (string, optional) — Discord locale for category names and localized text; `platform` (integer, optional) — Platform bit flags 0-7 (1 iOS, 2 Android, 4 web); 0 sends no filter; `surface` (integer, optional) — Request surface: 1 application directory, 2 app launcher in text channels, 3 app launcher voice banner
 
 ### `discord_app_rpc`
 
@@ -5895,20 +5913,32 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `discord_invite`
 
 - **HTTP:** `GET /discord/invite`
-- **What:** Look up a Discord invite. Returns public server metadata for a Discord invite code or link: server name, description, icon/banner/splash links, features, verification and NSFW level, boost tier and count, vanity code, server tag, approximate member and online counts, target channel and expiry. Mirrors the discord.com invite page request. Only server invites are returned; inviter and user data are never included.
+- **What:** Look up a Discord invite. Returns public server metadata for a Discord invite code or link: server name, description, icon/banner/splash links, features, verification and NSFW level, boost tier and count, vanity code, server tag, approximate member and online counts, target channel and expiry, plus the invite's full guild profile object (tag and badge, traits, visibility, game activity) and every other field Discord returns, including an inviter when Discord serves one. Mirrors the discord.com invite page request. Only server invites are returned.
 - **Params:** `code` (string, **required**) — Invite code or URL (discord.gg/…, discord.com/invite/…)
 
 ### `discord_server`
 
 - **HTTP:** `GET /discord/server`
-- **What:** Get a Discord server directory page. Returns the public Server Directory page of one Discord server: about text, keywords, category ids and primary category, preferred locale, creation date, social links, reasons to join, member and online counts and image links.
+- **What:** Get a Discord server directory page. Returns the public Server Directory page of one Discord server: about text, keywords, category ids with names and the primary category, preferred locale, creation date, social links, reasons to join, member and online counts, image links, publication flags and the page's SEO data.
 - **Params:** `guild_id` (string, **required**) — Discord server (guild) id
 
 ### `discord_servers`
 
 - **HTTP:** `GET /discord/servers`
-- **What:** Browse the Discord Server Directory. Returns one page (12 servers) of Discord's public Server Directory (discord.com/servers) for a category and optional search text: server id, name, description, icon, member and online counts and directory link. Follow `next_offset` for more.
+- **What:** Browse the Discord Server Directory. Returns one page (12 servers) of Discord's public Server Directory (discord.com/servers) for a category and optional search text: server id, name, description, icon, member and online counts, verified and partnered flags, features, locale, banner and splash links and directory link, plus the directory's per-category server counts. Follow `next_offset` for more.
 - **Params:** `category` (string, optional) — Directory category; `offset` (integer, optional) — Result offset (12 servers per page); `query` (string, optional) — Search text
+
+### `discord_template`
+
+- **HTTP:** `GET /discord/template`
+- **What:** Get a Discord server template. Returns a public Discord server template (discord.new link) by code: name, description, usage count, creator, creation and update times, source server id and the serialized source server (roles, channels, categories and settings the template creates). Unknown codes return 404.
+- **Params:** `code` (string, **required**) — Server template code or link (discord.new/…, discord.com/template/…)
+
+### `discord_widget`
+
+- **HTTP:** `GET /discord/widget`
+- **What:** Get a Discord server widget. Returns the public widget of a Discord server that has enabled it: server name, instant invite link, presence count, the voice channels it lists and up to 100 online members with their username, status, avatar link and current activity. Discord anonymizes member ids to list positions. Servers without an enabled widget return 404.
+- **Params:** `guild_id` (string, **required**) — Discord server (guild) id
 
 ## Dollar Tree (9)
 
@@ -11897,8 +11927,8 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `hearthstone_cards`
 
 - **HTTP:** `GET /hearthstone/cards`
-- **What:** List Hearthstone cards. Returns a card-gallery page with native constructed, Battlegrounds, Mercenaries, and card-back filters. Dynamic filter values are discoverable from hearthstone_filters; sort mappings are returned there as well. The default view is all-class Standard with page size 450.
-- **Params:** `armor` (array, optional) — Repeatable armor filter; `attack` (array, optional) — Repeatable attack filter; `bgCardType` (string, optional) — Battlegrounds card-type selector from the source gallery; `bgGameMode` (string, optional) — Battlegrounds mode filter; see hearthstone_filters; `cardBackCategory` (string, optional) — Source card-back category filter; see hearthstone_filters; `cardSetId` (array, optional) — Repeatable card-set ID filter; `cardTypeId` (array, optional) — Repeatable card-type ID filter; `class` (string, optional) — Source class selector; use hearthstone_filters to discover current classes; `collectible` (array, optional) — Repeatable source collectible selector; `deckFormat` (string, optional) — Source deck-format selector; `deckcode` (string, optional) — Optional source deck code filter; `faction` (string, optional) — Source faction filter; see hearthstone_filters; `filterLocale` (string, optional) — Locale for textFilter; defaults to en-us; `gameMode` (string, optional) — Source game mode; Arena and Duels select their matching set; `health` (array, optional) — Repeatable health filter; `keyword` (string, optional) — Source keyword filter; see hearthstone_filters; `locale` (string, optional) — Card locale; defaults to en_US; `manaCost` (array, optional) — Repeatable mana-cost filter; `mercenaryFaction` (string, optional) — Source Mercenary faction filter; see hearthstone_filters; `mercenaryRole` (string, optional) — Source Mercenary role filter; see hearthstone_filters; `minionType` (string, optional) — Source minion-type filter; see hearthstone_filters; `order` (string, optional) — Source sort direction; `page` (integer, optional) — Upstream page number; `pageSize` (integer, optional) — Upstream page size; `rarity` (string, optional) — Source rarity filter; see hearthstone_filters; `rarityId` (array, optional) — Repeatable rarity ID filter; `set` (string, optional) — Source set selector; use hearthstone_filters to discover current sets; `sort` (string, optional) — Native source sort expression; see sort_options from hearthstone_filters; `spellSchool` (string, optional) — Source spell-school filter; see hearthstone_filters; `spellSchoolId` (array, optional) — Repeatable spell-school ID filter; `textFilter` (string, optional) — Source card text search; `tier` (array, optional) — Repeatable Battlegrounds tavern-tier filter; `type` (array, optional) — Repeatable source type filter; see hearthstone_filters; `viewMode` (string, optional) — Card-gallery view mode; `zilliaxMod` (boolean, optional) — Source Zilliax module filter
+- **What:** List Hearthstone cards. Returns a card-gallery page with native constructed, Battlegrounds, Mercenaries and Arena filters; the response is the source payload unchanged (cards, cardCount, pageCount, page). Dynamic filter values are discoverable from hearthstone_filters; sort mappings are returned there as well. The default view is all-class Standard with page size 450. Only controls the source acts on are exposed; unknown slug values return an empty page.
+- **Params:** `attack` (array, optional) — Repeatable attack filter; `bgCardType` (string, optional) — Battlegrounds card type: hero, minion, quest, reward, anomaly, spell, trinket or timewarp (live-verified values; an unknown value returns no cards); `bgGameMode` (string, optional) — Battlegrounds mode (use with gameMode battlegrounds); `class` (string, optional) — Class slug or comma-separated list: all (default), neutral, deathknight, demonhunter, druid, hunter, mage, paladin, priest, rogue, shaman, warlock, warrior (case-insensitive; see hearthstone_filters); `collectible` (array, optional) — Repeatable source collectible selector; `faction` (string, optional) — Faction slug; `filterLocale` (string, optional) — Site locale for textFilter (en-us or en_US spelling); defaults to en-us; `gameMode` (string, optional) — Game mode: arena (current Arena pool), battlegrounds, mercenaries or duels (retired, no cards); constructed formats use set=standard or set=wild; `health` (array, optional) — Repeatable health filter; `ids` (array, optional) — Batch lookup of up to 100 numeric card IDs (repeatable or comma-separated); cannot be combined with other filters except locale; `keyword` (string, optional) — Keyword slug such as taunt or divine-shield (see hearthstone_filters keywords); matched case-insensitively and sent exactly as the source lists it; `locale` (string, optional) — Card locale; defaults to en_US; `manaCost` (array, optional) — Repeatable mana-cost filter; `mercenaryFaction` (string, optional) — Mercenaries faction; `mercenaryRole` (string, optional) — Mercenaries role; `minionType` (string, optional) — Minion-type slug such as beast or murloc (see hearthstone_filters minionTypes); `order` (string, optional) — Direction for a sort given as a bare field; `page` (integer, optional) — Upstream page number; `pageSize` (integer, optional) — Upstream page size; `rarity` (string, optional) — Rarity slug or comma-separated list: free, common, rare, epic, legendary; `set` (string, optional) — Set slug: standard (default without gameMode), wild, core, legacy or an expansion slug from hearthstone_filters (sets); not valid with gameMode arena or duels; `sort` (string, optional) — Comma-separated field or field:asc|desc; fields manaCost, tier, name, attack, health, dateadded, classes, groupByClass, groupByRole (see sort_options from hearthstone_filters); `spellSchool` (string, optional) — Spell-school slug or comma-separated list: arcane, fire, frost, nature, holy, shadow, fel, lesser_trinket, greater_trinket; `textFilter` (string, optional) — Source card text search; `tier` (array, optional) — Repeatable Battlegrounds tavern-tier filter; `type` (array, optional) — Repeatable card type slug: minion, spell, weapon, hero, location, hero power, trinket, dark gift, timewarp, baconquestreward (see hearthstone_filters types)
 
 ### `hearthstone_deck`
 
@@ -14988,13 +15018,19 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get the real-time status of Lichess users. Returns the online, playing and streaming flags of up to 100 users by username, in the order the source lists them, with name, title, flair and patron fields. withSignal adds the network signal 1 (poor) to 4 (great), withGameIds adds the ID of the game being played and withGameMetas adds its id, time control and variant. Users that do not exist are omitted by the source. Person-level records (usernames, names, ratings) are returned as published under the maintainer's 2026-11-23 approval. Requests use the shared cross-replica serial gate and honor Lichess's 60-second minimum cooldown after HTTP 429.
 - **Params:** `ids` (string, **required**) — Comma-separated Lichess usernames, 1 through 100; `withGameIds` (boolean, optional) — Also return the playing game ID as playingId; source default false; `withGameMetas` (boolean, optional) — Also return the playing game's id, time control and variant in a playing field; disables withGameIds; source default false; `withSignal` (boolean, optional) — Also return the network signal 1 to 4; source default false
 
-## Limitless TCG (25)
+## Limitless TCG (30)
 
 ### `limitless_card`
 
 - **HTTP:** `GET /limitless/card`
 - **What:** Get a Pokémon TCG card print. Returns one card print's game text (HP, type, stage, ability, attacks, weakness, resistance, retreat), regulation mark, rarity and TCGplayer/Cardmarket prices. Japanese sets need lang=jp (original text) or lang=jp-en (English translation).
 - **Params:** `lang` (string, optional) — Card language; defaults to en; `number` (string, **required**) — Card number in the set; `set` (string, **required**) — Set code
+
+### `limitless_card_page`
+
+- **HTTP:** `GET /limitless/card/page`
+- **What:** Get a Pokémon TCG card's legality, prints and decklists. Returns the parts of a Limitless card page that the card detail route does not carry: artist, regulation mark, legality in Standard, Expanded and their Japanese forms (all_formats=true adds every block and historic format), every international and Japanese print with TCGplayer and Cardmarket prices, the latest tournament decklists that play the card with the total counts and the buy-button prices.
+- **Params:** `all_formats` (boolean, optional) — Also read the card's full format list (global cards only); `number` (string, **required**) — Card number within the set; `set` (string, **required**) — Set code; `source` (string, optional) — global (default) or japan for a City League print
 
 ### `limitless_cards`
 
@@ -15007,6 +15043,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /limitless/deck`
 - **What:** Get a Pokémon TCG deck archetype. Returns one archetype: its variants, total earnings and points, top-8 highlights, core cards with inclusion rates, latest tournament results with decklist IDs, recorded stream matches and most successful players.
 - **Params:** `format` (string, optional) — Format or rotation code for the core cards and results; `id` (string, **required**) — Archetype ID from /limitless/decks; `variant` (string, optional) — Variant ID from the variants list; 0 is the archetype without a variant
+
+### `limitless_deck_cards`
+
+- **HTTP:** `GET /limitless/deck/cards`
+- **What:** Get a Pokémon TCG archetype's average card counts. Returns the mean number of copies of every card across an archetype's tournament decklists in one format (the archetype's Cards tab): Pokémon, Trainer and Energy sections with the average count, set, number, print and TCGplayer/Cardmarket prices, the decklist count, the archetype's variants and every format that has decklists. Without format the most recent format is shown; variant narrows to one variant.
+- **Params:** `format` (string, optional) — Format: standard, expanded, standard-jp, expanded-jp or a rotation code such as TEF-30C from the formats list of a previous response; `id` (string, **required**) — Archetype ID from /limitless/decks; `lang` (string, optional) — Card language; defaults to en; `mode` (string, optional) — Print version; defaults to regular; `variant` (string, optional) — Variant ID from the variants list of /limitless/deck
 
 ### `limitless_decklist`
 
@@ -15062,11 +15104,23 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** List Limitless online metagame filter values. Returns the live game, format and set-window values of the play.limitlesstcg.com metagame for one game and format: every format with its group, every set window with its rotation year (PTCG standard) and the default set, and whether the game supports combining deck variants. Set windows differ per format, so pass the format you want to browse.
 - **Params:** `format` (string, optional) — Format whose set windows to list; defaults to the game's default format; `game` (string, optional) — Game; defaults to PTCG
 
+### `limitless_online_organizer`
+
+- **HTTP:** `GET /limitless/online/organizer`
+- **What:** Get a Limitless online tournament organizer. Returns one online tournament organizer's public profile from play.limitlesstcg.com: name, description (text and HTML) with its links, contact and social links, logo, the series it runs and every in-progress, upcoming and completed tournament with registrations or winners. Organizer IDs come from the organizer_id of /limitless/online/tournaments and the organizer of /limitless/online/schedule.
+- **Params:** `id` (integer, **required**) — Organizer ID
+
 ### `limitless_online_pairings`
 
 - **HTTP:** `GET /limitless/online/pairings`
 - **What:** Get a Limitless online tournament's pairings. Returns every match of an online tournament with round, phase, table or bracket label, both players, the winner and a result class (player1, player2, tie, double_loss, bye, tardiness_loss, pending, unknown).
 - **Params:** `id` (string, **required**) — 24-character tournament ID
+
+### `limitless_online_schedule`
+
+- **HTTP:** `GET /limitless/online/schedule`
+- **What:** List upcoming, ongoing or completed Limitless online tournaments. Returns the online tournament platform's upcoming, ongoing or completed tournament list across every game with the site's own filters: game, format, platform and type (online, in-person, 3v3 and tags). Upcoming rows carry the registration count, capacity and registration link; completed rows carry the winner; every row keeps the data attributes the page publishes. Completed supports a time window (7days, 4weeks, 3months, any number of days, weeks or months, or all) and paging. Use /limitless/online/tournaments for the platform's JSON listing of finished events by game, format and organizer.
+- **Params:** `format` (string, optional) — Comma-separated format IDs from /limitless/games; `game` (array, optional) — Comma-separated game IDs from /limitless/games; `page` (integer, optional) — Completed only: 1-based page; `per_page` (integer, optional) — Completed only: rows per page; `platform` (array, optional) — Comma-separated platform codes; `status` (string, optional) — Which list; defaults to upcoming; `time` (string, optional) — Completed only: all or a window such as 7days, 4weeks, 3months or 90days; omitted means the past 4 weeks; `type` (array, optional) — Comma-separated tournament types and tags
 
 ### `limitless_online_standings`
 
@@ -15115,6 +15169,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /limitless/tournament`
 - **What:** Get a Pokémon TCG tournament's standings. Returns one tournament's name, date, country, player count, format and final standings with each player's archetype and decklist ID. Global events have masters, seniors and juniors divisions; City League events (source=japan) have one.
 - **Params:** `division` (string, optional) — Age division of a global event; defaults to masters; `id` (string, **required**) — Tournament ID from /limitless/tournaments or /limitless/tournaments/japan; `source` (string, optional) — Results database; defaults to global
+
+### `limitless_tournament_cards`
+
+- **HTTP:** `GET /limitless/tournament/cards`
+- **What:** Get a Pokémon TCG tournament's average card counts. Returns the mean number of copies of every card in one archetype's decklists at a global tournament (the event's Cards tab): Pokémon, Trainer and Energy sections with the average count, set, number, print and TCGplayer/Cardmarket prices, the number of decklists behind it and the list of every archetype that has decklists at the event. Without deck the page shows the event's most played archetype. City League events have no cards tab.
+- **Params:** `deck` (string, optional) — Archetype key from the decks list of a previous response, an archetype id with an optional variant such as 267 or 284.30; `division` (string, optional) — Age division; defaults to masters; `id` (string, **required**) — Tournament ID from /limitless/tournaments; `lang` (string, optional) — Card language; defaults to en; `mode` (string, optional) — Print version; defaults to regular
 
 ### `limitless_tournament_statistics`
 
@@ -26603,7 +26663,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get community counts for a Sportskeeda Wiki page. Returns accepted contributor and activity totals plus the open-issue count for one Wiki article. The source page slug is obtained from sportskeeda-wiki-pages.
 - **Params:** `slug` (string, **required**) — Host-free Wiki page path_slug from sportskeeda-wiki-pages
 
-## SpotHero (20)
+## SpotHero (27)
 
 ### `spothero_airport`
 
@@ -26671,11 +26731,17 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** SpotHero event detail. Mirrors SpotHero's GET /api/v1/events/{id}/ with the site's include list: title, start/end, recommended parking window, destination id, description, SEO title and description and the event's spothero.com search URL.
 - **Params:** `id` (integer, **required**) — SpotHero event id
 
+### `spothero_event_details`
+
+- **HTTP:** `GET /spothero/events/{id}/details`
+- **What:** SpotHero event types and popularity. Mirrors SpotHero's GET /v2/events/{id} and returns its native record as published: title, start/end, recommended parking window, SEO URL, popularity score, event types (such as All Sports, NHL, Night, Weekday) and the destination summary (id, title, city, time zone, coordinates). spothero-event returns the booking-site record with SEO copy; this route adds the event types and popularity.
+- **Params:** `id` (integer, **required**) — SpotHero event id
+
 ### `spothero_events`
 
 - **HTTP:** `GET /spothero/events`
-- **What:** List a SpotHero destination's events. Mirrors SpotHero's GET /api/v1/events/: one page of a destination's events (title, start/end, recommended parking window, SEO and search URLs), optionally limited to events starting between starts and ends. Use the parking window as starts/ends for spothero-transient-search.
-- **Params:** `destination_id` (integer, **required**) — SpotHero destination id; `ends` (string, optional) — Events starting before, date or ISO-8601 date-time; `page` (integer, optional) — 1-based page, default 1; `page_size` (integer, optional) — Events per page, 1 to 100, default 20; `starts` (string, optional) — Events starting at or after, date or ISO-8601 date-time
+- **What:** List SpotHero events. Mirrors SpotHero's GET /api/v1/events/: one page of events (title, start/end, recommended parking window, SEO and search URLs) filtered by destination, city and start window and sorted by start, end or title. Every filter is optional; with none the whole event calendar is listed oldest first. Use the parking window as starts/ends for spothero-transient-search.
+- **Params:** `city` (string, optional) — City slug or id from spothero-cities, e.g. nyc or 15; `destination_id` (integer, optional) — SpotHero destination id from spothero-destinations; `ends` (string, optional) — Events starting before, date or ISO-8601 date-time; `ordering` (string, optional) — Sort order, default starts; a leading minus reverses it; `page` (integer, optional) — 1-based page, default 1; `page_size` (integer, optional) — Events per page, 1 to 100, default 20; `starts` (string, optional) — Events starting at or after, date or ISO-8601 date-time
 
 ### `spothero_events_nearby`
 
@@ -26687,7 +26753,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /spothero/events/search`
 - **What:** Search SpotHero events. Mirrors SpotHero's GET /v2/events/search: free-text search over upcoming events (team, performer, venue), at most 10 results, each with its parking window, popularity score, event types and destination; with lat/lon, nearer events rank first.
-- **Params:** `lat` (string, optional) — Latitude, with lon, to rank by proximity; `limit` (integer, optional) — Maximum events, 1 to 10; `lon` (string, optional) — Longitude, with lat; `query` (string, **required**) — Free text, e.g. knicks
+- **Params:** `ends` (string, optional) — Only events up to this RFC 3339 date-time with seconds and an offset, e.g. 2026-12-31T23:59:59-05:00; `lat` (string, optional) — Latitude, with lon, to rank by proximity; `limit` (integer, optional) — Maximum events, 1 to 10; `lon` (string, optional) — Longitude, with lat; `query` (string, **required**) — Free text, e.g. knicks
+
+### `spothero_facilities_lookup`
+
+- **HTTP:** `GET /spothero/facilities/lookup`
+- **What:** Look up many SpotHero facilities by id. Mirrors SpotHero's GET /api/v1/facilities/?ids=: the public display record of up to 100 facilities in one call (address, coordinates, hours, restrictions, status, redemption instructions), the same record spothero-facility returns for one id. Ids SpotHero does not list are absent from the results.
+- **Params:** `ids` (string, **required**) — Comma-separated facility ids, 1 to 100; `page` (integer, optional) — 1-based page number, default 1; `page_size` (integer, optional) — Facilities per page, 1 to 100, default 100
 
 ### `spothero_facility`
 
@@ -26695,11 +26767,23 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** SpotHero facility detail. Mirrors SpotHero's GET /api/v1/facilities/{id}/: one garage or lot's public record: title, operator, status, address(es) and coordinates, facility and parking type, hours of operation, height and vehicle restrictions, getting-here and redemption instructions, cancellation policy and images.
 - **Params:** `id` (integer, **required**) — SpotHero facility id
 
+### `spothero_facility_details`
+
+- **HTTP:** `GET /spothero/facilities/{id}/details`
+- **What:** SpotHero facility policies and redemption instructions. Mirrors SpotHero's GET /v2/facilities/{id} and returns its native record as published: the common block (vehicle and oversize policy, clearance and dimension limits, operator disclosures and terms links, inventory type, hours, images, navigation tip, barcode type), the transient and airport redemption instructions (illustrated steps and shuttle details) and the monthly price bounds. It carries no live prices; use the facility transient and monthly routes for those.
+- **Params:** `id` (integer, **required**) — SpotHero facility id
+
 ### `spothero_facility_monthly`
 
 - **HTTP:** `GET /spothero/facilities/{id}/monthly`
 - **What:** SpotHero facility monthly availability and prices. Mirrors SpotHero's GET /v2/search/monthly/{facility_id} and returns its native payload as published: one facility's monthly rates (quotes, access hours, contract terms), its monthly price range and availability for a monthly start date, plus the tracking block. A sold-out facility returns an empty rates list.
 - **Params:** `id` (integer, **required**) — SpotHero facility id; `starts` (string, optional) — Monthly start, ISO-8601 date-time such as 2026-12-01T00:00:00-05:00
+
+### `spothero_facility_reviews`
+
+- **HTTP:** `GET /spothero/facilities/{id}/reviews`
+- **What:** SpotHero facility customer reviews. Mirrors SpotHero's GET /api/v1/reviews/?facility_id=: one page (10, newest first) of a facility's public customer reviews as SpotHero publishes them: id, created time, star rating, comment, the rating prompts the customer ticked (such as Clean facility or Friendly staff) and the reviewed rental (id, daily or monthly type, window, vehicle make and model, venue). The total review count is returned and a page past the last answers 404.
+- **Params:** `id` (integer, **required**) — SpotHero facility id; `page` (integer, optional) — 1-based page number, default 1; 10 reviews per page
 
 ### `spothero_facility_transient`
 
@@ -26712,6 +26796,24 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /spothero/monthly-search`
 - **What:** Search SpotHero monthly parking with prices. Mirrors SpotHero's GET /v2/search/monthly and returns its native payload as published: one page of monthly parking listings around a coordinate for a monthly start date, each with availability, distance, the facility record and monthly rates with quotes, access hours and contract terms, plus the @next pagination link and the display and tracking blocks. Page with the after value of @next.
 - **Params:** `after` (string, optional) — Cursor: the after value of the previous page's @next link; `include_walking_distance` (string, optional) — Add walking distance and duration; `lat` (string, **required**) — Search latitude in decimal degrees; `lon` (string, **required**) — Search longitude in decimal degrees; `max_distance_meters` (integer, optional) — Search radius in meters, 1 to 100000; `oversize` (string, optional) — Oversize vehicle flag; `page_size` (integer, optional) — Results per page, 1 to 200; `show_unavailable` (string, optional) — Also return sold-out facilities; `sort_by` (string, optional) — Sort; only relevance is accepted upstream; `starts` (string, optional) — Monthly start, ISO-8601 date-time such as 2026-12-01T00:00:00-05:00
+
+### `spothero_performer`
+
+- **HTTP:** `GET /spothero/performers/{id}`
+- **What:** SpotHero performer by id. Mirrors SpotHero's GET /api/v1/performers/{id}/: one performer's id and name.
+- **Params:** `id` (integer, **required**) — SpotHero performer id
+
+### `spothero_performers`
+
+- **HTTP:** `GET /spothero/performers`
+- **What:** List SpotHero performers. Mirrors SpotHero's GET /api/v1/performers/: one page of the performer directory (artists, teams, festivals and shows that have event parking pages) with id and name, alphabetical, 33,634 performers on 2026-11-29. The directory has no text filter; use spothero-performers-search to find a performer by name.
+- **Params:** `page` (integer, optional) — 1-based page number, default 1; `page_size` (integer, optional) — Performers per page, 1 to 500, default 100
+
+### `spothero_performers_search`
+
+- **HTTP:** `GET /spothero/performers/search`
+- **What:** Search SpotHero performers. Mirrors SpotHero's GET /v2/performers/search: free-text search over performers (artist, team, festival), at most 10 results, each with its name, performer id and spothero.com performer parking page URL.
+- **Params:** `limit` (integer, optional) — Maximum performers, 1 to 10; `query` (string, **required**) — Free text, e.g. taylor
 
 ### `spothero_search_params`
 
@@ -31019,7 +31121,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Discover Wccftech sections. Lists all non-empty public category and topic sections, plus the Reviews, Videos, How To, and Roundups archives. Use a returned slug with wccftech-headlines.
 - **Params:** _none_
 
-## WEBTOON (13)
+## WEBTOON (14)
 
 ### `webtoon_canvas`
 
@@ -31093,11 +31195,17 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search WEBTOON series by keyword. Returns one page of WEBTOON (webtoons.com) search results, grouped into the page's own ORIGINALS and CANVAS sections. Each card carries its title number, title, authors, genre path segment, absolute URL, thumbnail, WEBTOON's own view counter, UP badge, adult flag and normalized webtoon_type; pass a card's title_no to webtoon-series for episode metadata. scope selects the site's own tab: all (the default) is a combined preview of at most 12 cards per section and cannot be paged, while originals and canvas serve up to 30 cards per page and return an empty sections list for a page past the end. A keyword that matches nothing is a valid 200 with no sections. Search cards carry no genre label, so genre is the hyphenated path segment from the card's own href (map it through webtoon-genres for webtoon-genre) and is empty for canvas cards.
 - **Params:** `keyword` (string, **required**) — Keyword to search series titles and creators for; `language` (string, optional) — Catalogue language, defaults to en; `page` (integer, optional) — 1-based results page; page above 1 requires scope=originals or scope=canvas; `scope` (string, optional) — Search scope: the site's own ALL, ORIGINALS or CANVAS tab
 
+### `webtoon_search_suggest`
+
+- **HTTP:** `GET /webtoon/search-suggest`
+- **What:** Get WEBTOON search-box suggestions with exact read counts. Returns the suggestions WEBTOON's own search box shows as a visitor types (webtoons.com): matching series with title number, title, authors, representative genre, EXACT read count as an integer (the page cards only print strings such as 1.2B), square thumbnail, adult flag and badges, plus matching creators with the series they are credited on. Pass a series' title_no to webtoon-series. keyword matches series titles and creator names; start (1-based) and display (1 to 100, default 10) are forwarded to the site, which applies them to titles and creators separately, so they shift both lists rather than paging one. A keyword that matches nothing is a valid 200 with empty lists. Each language suggests from its own catalogue.
+- **Params:** `display` (integer, optional) — Number of suggestions, 1 to 100, default 10; `keyword` (string, **required**) — Keyword matched against series titles and creator names; `language` (string, optional) — Catalogue language, defaults to en; `start` (integer, optional) — 1-based start position, default 1
+
 ### `webtoon_series`
 
 - **HTTP:** `GET /webtoon/series`
-- **What:** Get a WEBTOON series with a page of its episode list. Returns one WEBTOON (webtoons.com) series: title, genre, authors, summary, cover, the site's own view and subscribe counters, the release-day line, and a ten-episode page window (episode number, title, release date, thumbnail, viewer URL, UP badge). Take title_no from any listing endpoint's card. The page window is fixed at ten episodes and WEBTOON publishes no total episode count, so has_next_page reads the page's own paginator (a full window with a later page linked), not an exact remaining count, and page reports the page actually served: a page past the end is served as the last page. An unknown title number is a 404. Pass type=canvas for a Canvas title number (a separate namespace); the response reports the title's catalogue language and type, each episode's like counter, and the creators whose bylines link to a community profile. Panel images and Fast Pass state are never returned.
-- **Params:** `page` (integer, optional) — 1-based episode page, ten episodes per page; defaults to 1; `title_no` (integer, **required**) — WEBTOON title number from any listing card; `type` (string, optional) — Series type, defaults to originals; Canvas title numbers are a separate namespace
+- **What:** Get a WEBTOON series with a page of its episode list. Returns one WEBTOON (webtoons.com) series: title, genre, authors, summary, cover, the site's own view and subscribe counters, the release-day line, and a ten-episode page window (episode number, title, release date, thumbnail, viewer URL, UP badge). Take title_no from any listing endpoint's card. The page window is fixed at ten episodes; episode_count is the page's own total ("86 Episodes") with total_pages, and has_next_page reads the page's paginator. sort=oldest lists from episode 1. page reports the page actually served: a page past the end is served as the last page. The response also carries the paywall note, first-episode link, keywords, square cover, the credited roles from the author-info panel with their social links, the creators' other works and the "You may also like" rail. An unknown title number is a 404. Pass type=canvas for a Canvas title number (a separate namespace); the response reports the title's catalogue language and type, each episode's like counter, and the creators whose bylines link to a community profile. Panel images and Fast Pass state are never returned.
+- **Params:** `page` (integer, optional) — 1-based episode page, ten episodes per page; defaults to 1; `sort` (string, optional) — Episode order: newest (default, newest first) or oldest (from episode 1); page numbers count in that order; `title_no` (integer, **required**) — WEBTOON title number from any listing card; `type` (string, optional) — Series type, defaults to originals; Canvas title numbers are a separate namespace
 
 ## Wendys (10)
 

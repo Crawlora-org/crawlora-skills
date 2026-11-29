@@ -146,9 +146,11 @@ case "$path" in
   /allbirds/sitemap/urls) route_allowed=true ;;
   /allbirds/sitemaps) route_allowed=true ;;
   /allbirds/store) route_allowed=true ;;
+  /allrecipes/author) route_allowed=true ;;
   /allrecipes/categories) route_allowed=true ;;
   /allrecipes/cuisines) route_allowed=true ;;
   /allrecipes/recipe) route_allowed=true ;;
+  /allrecipes/reviews) route_allowed=true ;;
   /allrecipes/search) route_allowed=true ;;
   /allrecipes/taxonomy) route_allowed=true ;;
   /alt/asset) route_allowed=true ;;
@@ -886,12 +888,15 @@ case "$path" in
   /discogs/search) route_allowed=true ;;
   /discord/app) route_allowed=true ;;
   /discord/app-categories) route_allowed=true ;;
+  /discord/app-collections) route_allowed=true ;;
   /discord/app-rpc) route_allowed=true ;;
   /discord/app-similar) route_allowed=true ;;
   /discord/apps) route_allowed=true ;;
   /discord/invite) route_allowed=true ;;
   /discord/server) route_allowed=true ;;
   /discord/servers) route_allowed=true ;;
+  /discord/template) route_allowed=true ;;
+  /discord/widget) route_allowed=true ;;
   /dollartree/blog/article) route_allowed=true ;;
   /dollartree/categories) route_allowed=true ;;
   /dollartree/price) route_allowed=true ;;
@@ -2243,8 +2248,10 @@ case "$path" in
   /lichess/users/status) route_allowed=true ;;
   /lichess/version) route_allowed=true ;;
   /limitless/card) route_allowed=true ;;
+  /limitless/card/page) route_allowed=true ;;
   /limitless/cards) route_allowed=true ;;
   /limitless/deck) route_allowed=true ;;
+  /limitless/deck/cards) route_allowed=true ;;
   /limitless/decklist) route_allowed=true ;;
   /limitless/decklists) route_allowed=true ;;
   /limitless/decks) route_allowed=true ;;
@@ -2254,7 +2261,9 @@ case "$path" in
   /limitless/onepiece/cards) route_allowed=true ;;
   /limitless/online/metagame) route_allowed=true ;;
   /limitless/online/metagame/filters) route_allowed=true ;;
+  /limitless/online/organizer) route_allowed=true ;;
   /limitless/online/pairings) route_allowed=true ;;
+  /limitless/online/schedule) route_allowed=true ;;
   /limitless/online/standings) route_allowed=true ;;
   /limitless/online/tournament) route_allowed=true ;;
   /limitless/online/tournaments) route_allowed=true ;;
@@ -2263,6 +2272,7 @@ case "$path" in
   /limitless/pocket/card) route_allowed=true ;;
   /limitless/pocket/cards) route_allowed=true ;;
   /limitless/tournament) route_allowed=true ;;
+  /limitless/tournament/cards) route_allowed=true ;;
   /limitless/tournament/statistics) route_allowed=true ;;
   /limitless/tournaments) route_allowed=true ;;
   /limitless/tournaments/japan) route_allowed=true ;;
@@ -3893,7 +3903,10 @@ case "$path" in
   /spothero/events) route_allowed=true ;;
   /spothero/events/nearby) route_allowed=true ;;
   /spothero/events/search) route_allowed=true ;;
+  /spothero/facilities/lookup) route_allowed=true ;;
   /spothero/monthly-search) route_allowed=true ;;
+  /spothero/performers) route_allowed=true ;;
+  /spothero/performers/search) route_allowed=true ;;
   /spothero/search-params) route_allowed=true ;;
   /spothero/transient-search) route_allowed=true ;;
   /spotify-podcasts/categories) route_allowed=true ;;
@@ -4491,6 +4504,7 @@ case "$path" in
   /webtoon/originals) route_allowed=true ;;
   /webtoon/rankings) route_allowed=true ;;
   /webtoon/search) route_allowed=true ;;
+  /webtoon/search-suggest) route_allowed=true ;;
   /webtoon/series) route_allowed=true ;;
   /wendys/categories) route_allowed=true ;;
   /wendys/directory) route_allowed=true ;;
@@ -5212,9 +5226,13 @@ if [ "$route_allowed" = false ]; then
   '^/spothero/destinations/[^/]+$'
   '^/spothero/destinations/[^/]+/rates$'
   '^/spothero/events/[^/]+$'
+  '^/spothero/events/[^/]+/details$'
   '^/spothero/facilities/[^/]+$'
+  '^/spothero/facilities/[^/]+/details$'
   '^/spothero/facilities/[^/]+/monthly$'
+  '^/spothero/facilities/[^/]+/reviews$'
   '^/spothero/facilities/[^/]+/transient$'
+  '^/spothero/performers/[^/]+$'
   '^/starbucks/product/[^/]+/[^/]+$'
   '^/starbucks/product/[^/]+/[^/]+/nutrition$'
   '^/steam/category/[^/]+$'
@@ -5468,9 +5486,11 @@ route_method_regexes=(
   '^GET:/allbirds/sitemap/urls$'
   '^GET:/allbirds/sitemaps$'
   '^GET:/allbirds/store$'
+  '^GET:/allrecipes/author$'
   '^GET:/allrecipes/categories$'
   '^GET:/allrecipes/cuisines$'
   '^GET:/allrecipes/recipe$'
+  '^GET:/allrecipes/reviews$'
   '^GET:/allrecipes/search$'
   '^GET:/allrecipes/taxonomy$'
   '^GET:/alt/asset$'
@@ -6306,12 +6326,15 @@ route_method_regexes=(
   '^GET:/discogs/search$'
   '^GET:/discord/app$'
   '^GET:/discord/app-categories$'
+  '^GET:/discord/app-collections$'
   '^GET:/discord/app-rpc$'
   '^GET:/discord/app-similar$'
   '^GET:/discord/apps$'
   '^GET:/discord/invite$'
   '^GET:/discord/server$'
   '^GET:/discord/servers$'
+  '^GET:/discord/template$'
+  '^GET:/discord/widget$'
   '^GET:/dollartree/blog/article$'
   '^GET:/dollartree/categories$'
   '^GET:/dollartree/price$'
@@ -7774,8 +7797,10 @@ route_method_regexes=(
   '^GET:/lichess/users/status$'
   '^GET:/lichess/version$'
   '^GET:/limitless/card$'
+  '^GET:/limitless/card/page$'
   '^GET:/limitless/cards$'
   '^GET:/limitless/deck$'
+  '^GET:/limitless/deck/cards$'
   '^GET:/limitless/decklist$'
   '^GET:/limitless/decklists$'
   '^GET:/limitless/decks$'
@@ -7785,7 +7810,9 @@ route_method_regexes=(
   '^GET:/limitless/onepiece/cards$'
   '^GET:/limitless/online/metagame$'
   '^GET:/limitless/online/metagame/filters$'
+  '^GET:/limitless/online/organizer$'
   '^GET:/limitless/online/pairings$'
+  '^GET:/limitless/online/schedule$'
   '^GET:/limitless/online/standings$'
   '^GET:/limitless/online/tournament$'
   '^GET:/limitless/online/tournaments$'
@@ -7794,6 +7821,7 @@ route_method_regexes=(
   '^GET:/limitless/pocket/card$'
   '^GET:/limitless/pocket/cards$'
   '^GET:/limitless/tournament$'
+  '^GET:/limitless/tournament/cards$'
   '^GET:/limitless/tournament/statistics$'
   '^GET:/limitless/tournaments$'
   '^GET:/limitless/tournaments/japan$'
@@ -9656,12 +9684,19 @@ route_method_regexes=(
   '^GET:/spothero/destinations/[^/]+/rates$'
   '^GET:/spothero/events$'
   '^GET:/spothero/events/[^/]+$'
+  '^GET:/spothero/events/[^/]+/details$'
   '^GET:/spothero/events/nearby$'
   '^GET:/spothero/events/search$'
   '^GET:/spothero/facilities/[^/]+$'
+  '^GET:/spothero/facilities/[^/]+/details$'
   '^GET:/spothero/facilities/[^/]+/monthly$'
+  '^GET:/spothero/facilities/[^/]+/reviews$'
   '^GET:/spothero/facilities/[^/]+/transient$'
+  '^GET:/spothero/facilities/lookup$'
   '^GET:/spothero/monthly-search$'
+  '^GET:/spothero/performers$'
+  '^GET:/spothero/performers/[^/]+$'
+  '^GET:/spothero/performers/search$'
   '^GET:/spothero/search-params$'
   '^GET:/spothero/transient-search$'
   '^GET:/spotify-podcasts/categories$'
@@ -10314,6 +10349,7 @@ route_method_regexes=(
   '^GET:/webtoon/originals$'
   '^GET:/webtoon/rankings$'
   '^GET:/webtoon/search$'
+  '^GET:/webtoon/search-suggest$'
   '^GET:/webtoon/series$'
   '^GET:/wendys/categories$'
   '^GET:/wendys/directory$'
