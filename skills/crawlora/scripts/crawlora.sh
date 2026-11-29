@@ -146,9 +146,11 @@ case "$path" in
   /allbirds/sitemap/urls) route_allowed=true ;;
   /allbirds/sitemaps) route_allowed=true ;;
   /allbirds/store) route_allowed=true ;;
+  /allrecipes/author) route_allowed=true ;;
   /allrecipes/categories) route_allowed=true ;;
   /allrecipes/cuisines) route_allowed=true ;;
   /allrecipes/recipe) route_allowed=true ;;
+  /allrecipes/reviews) route_allowed=true ;;
   /allrecipes/search) route_allowed=true ;;
   /allrecipes/taxonomy) route_allowed=true ;;
   /alt/asset) route_allowed=true ;;
@@ -399,6 +401,8 @@ case "$path" in
   /bo3/tournaments) route_allowed=true ;;
   /bo3/transfers) route_allowed=true ;;
   /bo3/valorant-leaderboard) route_allowed=true ;;
+  /boardgamegeek/blogposts) route_allowed=true ;;
+  /boardgamegeek/blogs) route_allowed=true ;;
   /boardgamegeek/geeklists) route_allowed=true ;;
   /boardgamegeek/hotness) route_allowed=true ;;
   /boardgamegeek/links) route_allowed=true ;;
@@ -420,6 +424,7 @@ case "$path" in
   /booksy/businesses) route_allowed=true ;;
   /booksy/categories) route_allowed=true ;;
   /booksy/treatment-hints) route_allowed=true ;;
+  /booksy/treatments) route_allowed=true ;;
   /boots/search) route_allowed=true ;;
   /boots/suggest) route_allowed=true ;;
   /bostonglobe/news) route_allowed=true ;;
@@ -886,12 +891,15 @@ case "$path" in
   /discogs/search) route_allowed=true ;;
   /discord/app) route_allowed=true ;;
   /discord/app-categories) route_allowed=true ;;
+  /discord/app-collections) route_allowed=true ;;
   /discord/app-rpc) route_allowed=true ;;
   /discord/app-similar) route_allowed=true ;;
   /discord/apps) route_allowed=true ;;
   /discord/invite) route_allowed=true ;;
   /discord/server) route_allowed=true ;;
   /discord/servers) route_allowed=true ;;
+  /discord/template) route_allowed=true ;;
+  /discord/widget) route_allowed=true ;;
   /dollartree/blog/article) route_allowed=true ;;
   /dollartree/categories) route_allowed=true ;;
   /dollartree/price) route_allowed=true ;;
@@ -1413,6 +1421,7 @@ case "$path" in
   /france24/sections) route_allowed=true ;;
   /freemalaysiatoday/news) route_allowed=true ;;
   /freemalaysiatoday/sections) route_allowed=true ;;
+  /fresha/landing-pages) route_allowed=true ;;
   /fresha/landing-venues) route_allowed=true ;;
   /fresha/search-count) route_allowed=true ;;
   /fresha/search-venues) route_allowed=true ;;
@@ -1454,6 +1463,8 @@ case "$path" in
   /fussballde/top-scorers) route_allowed=true ;;
   /futgg/fc27/campaign-squads) route_allowed=true ;;
   /futgg/fc27/catalog) route_allowed=true ;;
+  /futgg/fc27/cheapest-by-rating) route_allowed=true ;;
+  /futgg/fc27/cheapest-price-per-rating) route_allowed=true ;;
   /futgg/fc27/chemistry-style-roles) route_allowed=true ;;
   /futgg/fc27/definitions) route_allowed=true ;;
   /futgg/fc27/evolutions) route_allowed=true ;;
@@ -1470,6 +1481,8 @@ case "$path" in
   /futgg/fc27/price-index) route_allowed=true ;;
   /futgg/fc27/price-range-changes) route_allowed=true ;;
   /futgg/fc27/prices) route_allowed=true ;;
+  /futgg/fc27/recent-changes) route_allowed=true ;;
+  /futgg/fc27/rush) route_allowed=true ;;
   /futgg/fc27/sbc/categories) route_allowed=true ;;
   /futgg/fc27/sbc/sets) route_allowed=true ;;
   /futgg/fc27/season-pass) route_allowed=true ;;
@@ -1794,6 +1807,7 @@ case "$path" in
   /hltv/coach) route_allowed=true ;;
   /hltv/event) route_allowed=true ;;
   /hltv/events) route_allowed=true ;;
+  /hltv/events-archive) route_allowed=true ;;
   /hltv/match) route_allowed=true ;;
   /hltv/matches) route_allowed=true ;;
   /hltv/news) route_allowed=true ;;
@@ -2110,6 +2124,7 @@ case "$path" in
   /klook/attractions/search) route_allowed=true ;;
   /klook/attractions/suggest) route_allowed=true ;;
   /klook/categories) route_allowed=true ;;
+  /klook/cities) route_allowed=true ;;
   /klook/destinations) route_allowed=true ;;
   /klook/hot) route_allowed=true ;;
   /klook/interests) route_allowed=true ;;
@@ -2163,6 +2178,7 @@ case "$path" in
   /letterboxd/search) route_allowed=true ;;
   /levelsfyi/cities) route_allowed=true ;;
   /levelsfyi/communities) route_allowed=true ;;
+  /levelsfyi/community-comments) route_allowed=true ;;
   /levelsfyi/community-feed) route_allowed=true ;;
   /levelsfyi/community-thread) route_allowed=true ;;
   /levelsfyi/companies-by-level) route_allowed=true ;;
@@ -2175,6 +2191,7 @@ case "$path" in
   /levelsfyi/job-families) route_allowed=true ;;
   /levelsfyi/job-titles) route_allowed=true ;;
   /levelsfyi/locations) route_allowed=true ;;
+  /levelsfyi/news-stories) route_allowed=true ;;
   /levelsfyi/salaries) route_allowed=true ;;
   /levelsfyi/sitemap) route_allowed=true ;;
   /levelsfyi/top-companies) route_allowed=true ;;
@@ -2239,8 +2256,10 @@ case "$path" in
   /lichess/users/status) route_allowed=true ;;
   /lichess/version) route_allowed=true ;;
   /limitless/card) route_allowed=true ;;
+  /limitless/card/page) route_allowed=true ;;
   /limitless/cards) route_allowed=true ;;
   /limitless/deck) route_allowed=true ;;
+  /limitless/deck/cards) route_allowed=true ;;
   /limitless/decklist) route_allowed=true ;;
   /limitless/decklists) route_allowed=true ;;
   /limitless/decks) route_allowed=true ;;
@@ -2250,7 +2269,9 @@ case "$path" in
   /limitless/onepiece/cards) route_allowed=true ;;
   /limitless/online/metagame) route_allowed=true ;;
   /limitless/online/metagame/filters) route_allowed=true ;;
+  /limitless/online/organizer) route_allowed=true ;;
   /limitless/online/pairings) route_allowed=true ;;
+  /limitless/online/schedule) route_allowed=true ;;
   /limitless/online/standings) route_allowed=true ;;
   /limitless/online/tournament) route_allowed=true ;;
   /limitless/online/tournaments) route_allowed=true ;;
@@ -2259,6 +2280,7 @@ case "$path" in
   /limitless/pocket/card) route_allowed=true ;;
   /limitless/pocket/cards) route_allowed=true ;;
   /limitless/tournament) route_allowed=true ;;
+  /limitless/tournament/cards) route_allowed=true ;;
   /limitless/tournament/statistics) route_allowed=true ;;
   /limitless/tournaments) route_allowed=true ;;
   /limitless/tournaments/japan) route_allowed=true ;;
@@ -2338,6 +2360,8 @@ case "$path" in
   /luma/place-calendars) route_allowed=true ;;
   /luma/place-events) route_allowed=true ;;
   /luma/places) route_allowed=true ;;
+  /luma/user) route_allowed=true ;;
+  /luma/user-events) route_allowed=true ;;
   /macrumors/article) route_allowed=true ;;
   /macrumors/author) route_allowed=true ;;
   /macrumors/headlines) route_allowed=true ;;
@@ -2375,6 +2399,7 @@ case "$path" in
   /maxpreps/school-seasons) route_allowed=true ;;
   /maxpreps/school-zip-search) route_allowed=true ;;
   /maxpreps/scoreboard) route_allowed=true ;;
+  /maxpreps/season-brackets) route_allowed=true ;;
   /maxpreps/season-navigation) route_allowed=true ;;
   /maxpreps/sports) route_allowed=true ;;
   /maxpreps/states) route_allowed=true ;;
@@ -2384,6 +2409,8 @@ case "$path" in
   /maxpreps/team-rankings) route_allowed=true ;;
   /maxpreps/team-roster-summary) route_allowed=true ;;
   /maxpreps/team-schedule) route_allowed=true ;;
+  /maxpreps/team-season-game-stats) route_allowed=true ;;
+  /maxpreps/team-season-stats) route_allowed=true ;;
   /maxpreps/team-stat-leaders) route_allowed=true ;;
   /maxpreps/tournament-sports) route_allowed=true ;;
   /mcdonalds/categories) route_allowed=true ;;
@@ -2522,6 +2549,8 @@ case "$path" in
   /modrinth/projects_random) route_allowed=true ;;
   /modrinth/search) route_allowed=true ;;
   /modrinth/statistics) route_allowed=true ;;
+  /modrinth/teams) route_allowed=true ;;
+  /modrinth/users) route_allowed=true ;;
   /modrinth/v3/search) route_allowed=true ;;
   /modrinth/v3/search/options) route_allowed=true ;;
   /modrinth/version_file/project) route_allowed=true ;;
@@ -2751,6 +2780,9 @@ case "$path" in
   /nfhs/sports) route_allowed=true ;;
   /nfhs/states) route_allowed=true ;;
   /nfhs/suggest) route_allowed=true ;;
+  /nhl/club-schedule) route_allowed=true ;;
+  /nhl/club-stats) route_allowed=true ;;
+  /nhl/club-stats/seasons) route_allowed=true ;;
   /nhl/countries) route_allowed=true ;;
   /nhl/draft/picks) route_allowed=true ;;
   /nhl/draft/rankings) route_allowed=true ;;
@@ -2762,17 +2794,21 @@ case "$path" in
   /nhl/gamecenter/play-by-play) route_allowed=true ;;
   /nhl/gamecenter/right-rail) route_allowed=true ;;
   /nhl/gamecenter/shifts) route_allowed=true ;;
+  /nhl/gamecenter/story) route_allowed=true ;;
   /nhl/leaders/goalies) route_allowed=true ;;
   /nhl/leaders/skaters) route_allowed=true ;;
   /nhl/player) route_allowed=true ;;
   /nhl/player/game-log) route_allowed=true ;;
+  /nhl/players/search) route_allowed=true ;;
   /nhl/playoff-bracket) route_allowed=true ;;
+  /nhl/prospects) route_allowed=true ;;
   /nhl/roster) route_allowed=true ;;
   /nhl/roster/seasons) route_allowed=true ;;
   /nhl/schedule) route_allowed=true ;;
   /nhl/scores) route_allowed=true ;;
   /nhl/seasons) route_allowed=true ;;
   /nhl/standings) route_allowed=true ;;
+  /nhl/standings/seasons) route_allowed=true ;;
   /nhl/stats) route_allowed=true ;;
   /nhl/stats/config) route_allowed=true ;;
   /nhl/teams) route_allowed=true ;;
@@ -3027,14 +3063,19 @@ case "$path" in
   /petsmart/search/filters) route_allowed=true ;;
   /petsmart/suggest) route_allowed=true ;;
   /pgatour/cups) route_allowed=true ;;
+  /pgatour/hole-by-hole) route_allowed=true ;;
   /pgatour/leaderboard) route_allowed=true ;;
   /pgatour/players) route_allowed=true ;;
+  /pgatour/priority-rankings) route_allowed=true ;;
+  /pgatour/records) route_allowed=true ;;
   /pgatour/schedule) route_allowed=true ;;
   /pgatour/schedule/seasons) route_allowed=true ;;
   /pgatour/scorecard) route_allowed=true ;;
   /pgatour/scorecard-stats) route_allowed=true ;;
   /pgatour/shot-details) route_allowed=true ;;
+  /pgatour/signature-standings) route_allowed=true ;;
   /pgatour/stats) route_allowed=true ;;
+  /pgatour/tournament-leaderboard) route_allowed=true ;;
   /pgatour/tournament-links) route_allowed=true ;;
   /phillyinquirer/article) route_allowed=true ;;
   /phillyinquirer/author) route_allowed=true ;;
@@ -3875,7 +3916,10 @@ case "$path" in
   /spothero/events) route_allowed=true ;;
   /spothero/events/nearby) route_allowed=true ;;
   /spothero/events/search) route_allowed=true ;;
+  /spothero/facilities/lookup) route_allowed=true ;;
   /spothero/monthly-search) route_allowed=true ;;
+  /spothero/performers) route_allowed=true ;;
+  /spothero/performers/search) route_allowed=true ;;
   /spothero/search-params) route_allowed=true ;;
   /spothero/transient-search) route_allowed=true ;;
   /spotify-podcasts/categories) route_allowed=true ;;
@@ -4473,6 +4517,7 @@ case "$path" in
   /webtoon/originals) route_allowed=true ;;
   /webtoon/rankings) route_allowed=true ;;
   /webtoon/search) route_allowed=true ;;
+  /webtoon/search-suggest) route_allowed=true ;;
   /webtoon/series) route_allowed=true ;;
   /wendys/categories) route_allowed=true ;;
   /wendys/directory) route_allowed=true ;;
@@ -4737,6 +4782,8 @@ if [ "$route_allowed" = false ]; then
   '^/autotrader/dealer/[^/]+$'
   '^/autotrader/vehicle/[^/]+$'
   '^/bbb/scamtracker/[^/]+$'
+  '^/boardgamegeek/blog/[^/]+$'
+  '^/boardgamegeek/blogpost/[^/]+$'
   '^/boardgamegeek/cardsets/[^/]+$'
   '^/boardgamegeek/entity/[^/]+/[^/]+$'
   '^/boardgamegeek/game/[^/]+$'
@@ -4976,11 +5023,17 @@ if [ "$route_allowed" = false ]; then
   '^/modrinth/project/[^/]+/check$'
   '^/modrinth/project/[^/]+/dependencies$'
   '^/modrinth/project/[^/]+/disclosures$'
+  '^/modrinth/project/[^/]+/members$'
+  '^/modrinth/project/[^/]+/organization$'
   '^/modrinth/project/[^/]+/version$'
   '^/modrinth/project/[^/]+/version/[^/]+$'
   '^/modrinth/tag/[^/]+$'
   '^/modrinth/tag/license/[^/]+$'
+  '^/modrinth/team/[^/]+/members$'
   '^/modrinth/updates/[^/]+/forge_updates\.json$'
+  '^/modrinth/user/[^/]+$'
+  '^/modrinth/user/[^/]+/collections$'
+  '^/modrinth/user/[^/]+/projects$'
   '^/modrinth/version/[^/]+$'
   '^/modrinth/version_file/[^/]+$'
   '^/modrinth/version_file/[^/]+/update$'
@@ -4989,6 +5042,7 @@ if [ "$route_allowed" = false ]; then
   '^/motogp/riders/[^/]+$'
   '^/motogp/riders/[^/]+/statistics$'
   '^/motogp/riders/[^/]+/stats$'
+  '^/motogp/teams/[^/]+$'
   '^/nascar/race/[^/]+/[^/]+/[^/]+/lap-averages$'
   '^/nascar/race/[^/]+/[^/]+/[^/]+/lap-notes$'
   '^/nascar/race/[^/]+/[^/]+/[^/]+/lap-times$'
@@ -4998,6 +5052,7 @@ if [ "$route_allowed" = false ]; then
   '^/nascar/races/[^/]+$'
   '^/nascar/schedule/[^/]+/[^/]+$'
   '^/nascar/standings/drivers/[^/]+$'
+  '^/nascar/standings/final-drivers/[^/]+/[^/]+$'
   '^/nascar/standings/manufacturers/[^/]+/[^/]+$'
   '^/nascar/standings/owners/[^/]+/[^/]+$'
   '^/nascar/weekend/[^/]+/[^/]+/[^/]+$'
@@ -5046,6 +5101,7 @@ if [ "$route_allowed" = false ]; then
   '^/pgatour/players/[^/]+/career$'
   '^/pgatour/players/[^/]+/results$'
   '^/pgatour/players/[^/]+/stats$'
+  '^/pgatour/records/[^/]+$'
   '^/pgatour/stats/[^/]+$'
   '^/pgatour/stats/[^/]+/options$'
   '^/pgatour/tournaments/[^/]+/[^/]+/[^/]+/broadcast$'
@@ -5172,6 +5228,7 @@ if [ "$route_allowed" = false ]; then
   '^/speedrun/categories/[^/]+/variables$'
   '^/speedrun/games/[^/]+$'
   '^/speedrun/games/[^/]+/categories$'
+  '^/speedrun/games/[^/]+/derived-games$'
   '^/speedrun/games/[^/]+/levels$'
   '^/speedrun/games/[^/]+/records$'
   '^/speedrun/games/[^/]+/summary$'
@@ -5190,9 +5247,13 @@ if [ "$route_allowed" = false ]; then
   '^/spothero/destinations/[^/]+$'
   '^/spothero/destinations/[^/]+/rates$'
   '^/spothero/events/[^/]+$'
+  '^/spothero/events/[^/]+/details$'
   '^/spothero/facilities/[^/]+$'
+  '^/spothero/facilities/[^/]+/details$'
   '^/spothero/facilities/[^/]+/monthly$'
+  '^/spothero/facilities/[^/]+/reviews$'
   '^/spothero/facilities/[^/]+/transient$'
+  '^/spothero/performers/[^/]+$'
   '^/starbucks/product/[^/]+/[^/]+$'
   '^/starbucks/product/[^/]+/[^/]+/nutrition$'
   '^/steam/category/[^/]+$'
@@ -5274,6 +5335,8 @@ if [ "$route_allowed" = false ]; then
   '^/wta/tournaments/[^/]+/[^/]+$'
   '^/wta/tournaments/[^/]+/[^/]+/draws$'
   '^/wta/tournaments/[^/]+/[^/]+/matches$'
+  '^/wta/tournaments/[^/]+/[^/]+/matches/[^/]+/point-by-point$'
+  '^/wta/tournaments/[^/]+/[^/]+/matches/[^/]+/stats$'
   '^/wta/tournaments/[^/]+/[^/]+/order-of-play$'
   '^/wta/tournaments/[^/]+/[^/]+/players$'
   '^/wta/tournaments/[^/]+/[^/]+/standings$'
@@ -5444,9 +5507,11 @@ route_method_regexes=(
   '^GET:/allbirds/sitemap/urls$'
   '^GET:/allbirds/sitemaps$'
   '^GET:/allbirds/store$'
+  '^GET:/allrecipes/author$'
   '^GET:/allrecipes/categories$'
   '^GET:/allrecipes/cuisines$'
   '^GET:/allrecipes/recipe$'
+  '^GET:/allrecipes/reviews$'
   '^GET:/allrecipes/search$'
   '^GET:/allrecipes/taxonomy$'
   '^GET:/alt/asset$'
@@ -5728,6 +5793,10 @@ route_method_regexes=(
   '^GET:/bo3/tournaments$'
   '^GET:/bo3/transfers$'
   '^GET:/bo3/valorant-leaderboard$'
+  '^GET:/boardgamegeek/blog/[^/]+$'
+  '^GET:/boardgamegeek/blogpost/[^/]+$'
+  '^GET:/boardgamegeek/blogposts$'
+  '^GET:/boardgamegeek/blogs$'
   '^GET:/boardgamegeek/cardsets/[^/]+$'
   '^GET:/boardgamegeek/entity/[^/]+/[^/]+$'
   '^GET:/boardgamegeek/game/[^/]+$'
@@ -5761,6 +5830,7 @@ route_method_regexes=(
   '^GET:/booksy/businesses$'
   '^GET:/booksy/categories$'
   '^GET:/booksy/treatment-hints$'
+  '^GET:/booksy/treatments$'
   '^GET:/boots/search$'
   '^GET:/boots/suggest$'
   '^GET:/bostonglobe/news$'
@@ -6282,12 +6352,15 @@ route_method_regexes=(
   '^GET:/discogs/search$'
   '^GET:/discord/app$'
   '^GET:/discord/app-categories$'
+  '^GET:/discord/app-collections$'
   '^GET:/discord/app-rpc$'
   '^GET:/discord/app-similar$'
   '^GET:/discord/apps$'
   '^GET:/discord/invite$'
   '^GET:/discord/server$'
   '^GET:/discord/servers$'
+  '^GET:/discord/template$'
+  '^GET:/discord/widget$'
   '^GET:/dollartree/blog/article$'
   '^GET:/dollartree/categories$'
   '^GET:/dollartree/price$'
@@ -6848,6 +6921,7 @@ route_method_regexes=(
   '^GET:/france24/sections$'
   '^GET:/freemalaysiatoday/news$'
   '^GET:/freemalaysiatoday/sections$'
+  '^GET:/fresha/landing-pages$'
   '^GET:/fresha/landing-venues$'
   '^GET:/fresha/search-count$'
   '^GET:/fresha/search-venues$'
@@ -6889,6 +6963,8 @@ route_method_regexes=(
   '^GET:/fussballde/top-scorers$'
   '^GET:/futgg/fc27/campaign-squads$'
   '^GET:/futgg/fc27/catalog$'
+  '^GET:/futgg/fc27/cheapest-by-rating$'
+  '^GET:/futgg/fc27/cheapest-price-per-rating$'
   '^GET:/futgg/fc27/chemistry-style-roles$'
   '^GET:/futgg/fc27/definitions$'
   '^GET:/futgg/fc27/evolutions$'
@@ -6910,6 +6986,8 @@ route_method_regexes=(
   '^GET:/futgg/fc27/price-index$'
   '^GET:/futgg/fc27/price-range-changes$'
   '^GET:/futgg/fc27/prices$'
+  '^GET:/futgg/fc27/recent-changes$'
+  '^GET:/futgg/fc27/rush$'
   '^GET:/futgg/fc27/sbc/categories$'
   '^GET:/futgg/fc27/sbc/sets$'
   '^GET:/futgg/fc27/sbc/sets/[^/]+$'
@@ -7275,6 +7353,7 @@ route_method_regexes=(
   '^GET:/hltv/coach$'
   '^GET:/hltv/event$'
   '^GET:/hltv/events$'
+  '^GET:/hltv/events-archive$'
   '^GET:/hltv/match$'
   '^GET:/hltv/matches$'
   '^GET:/hltv/news$'
@@ -7605,6 +7684,7 @@ route_method_regexes=(
   '^GET:/klook/attractions/search$'
   '^GET:/klook/attractions/suggest$'
   '^GET:/klook/categories$'
+  '^GET:/klook/cities$'
   '^GET:/klook/destinations$'
   '^GET:/klook/hot$'
   '^GET:/klook/interests$'
@@ -7670,6 +7750,7 @@ route_method_regexes=(
   '^GET:/letterboxd/search$'
   '^GET:/levelsfyi/cities$'
   '^GET:/levelsfyi/communities$'
+  '^GET:/levelsfyi/community-comments$'
   '^GET:/levelsfyi/community-feed$'
   '^GET:/levelsfyi/community-thread$'
   '^GET:/levelsfyi/companies-by-level$'
@@ -7682,6 +7763,7 @@ route_method_regexes=(
   '^GET:/levelsfyi/job-families$'
   '^GET:/levelsfyi/job-titles$'
   '^GET:/levelsfyi/locations$'
+  '^GET:/levelsfyi/news-stories$'
   '^GET:/levelsfyi/salaries$'
   '^GET:/levelsfyi/sitemap$'
   '^GET:/levelsfyi/top-companies$'
@@ -7746,8 +7828,10 @@ route_method_regexes=(
   '^GET:/lichess/users/status$'
   '^GET:/lichess/version$'
   '^GET:/limitless/card$'
+  '^GET:/limitless/card/page$'
   '^GET:/limitless/cards$'
   '^GET:/limitless/deck$'
+  '^GET:/limitless/deck/cards$'
   '^GET:/limitless/decklist$'
   '^GET:/limitless/decklists$'
   '^GET:/limitless/decks$'
@@ -7757,7 +7841,9 @@ route_method_regexes=(
   '^GET:/limitless/onepiece/cards$'
   '^GET:/limitless/online/metagame$'
   '^GET:/limitless/online/metagame/filters$'
+  '^GET:/limitless/online/organizer$'
   '^GET:/limitless/online/pairings$'
+  '^GET:/limitless/online/schedule$'
   '^GET:/limitless/online/standings$'
   '^GET:/limitless/online/tournament$'
   '^GET:/limitless/online/tournaments$'
@@ -7766,6 +7852,7 @@ route_method_regexes=(
   '^GET:/limitless/pocket/card$'
   '^GET:/limitless/pocket/cards$'
   '^GET:/limitless/tournament$'
+  '^GET:/limitless/tournament/cards$'
   '^GET:/limitless/tournament/statistics$'
   '^GET:/limitless/tournaments$'
   '^GET:/limitless/tournaments/japan$'
@@ -7849,6 +7936,8 @@ route_method_regexes=(
   '^GET:/luma/place-calendars$'
   '^GET:/luma/place-events$'
   '^GET:/luma/places$'
+  '^GET:/luma/user$'
+  '^GET:/luma/user-events$'
   '^GET:/macrumors/article$'
   '^GET:/macrumors/author$'
   '^GET:/macrumors/headlines$'
@@ -7891,6 +7980,7 @@ route_method_regexes=(
   '^GET:/maxpreps/school-seasons$'
   '^GET:/maxpreps/school-zip-search$'
   '^GET:/maxpreps/scoreboard$'
+  '^GET:/maxpreps/season-brackets$'
   '^GET:/maxpreps/season-navigation$'
   '^GET:/maxpreps/sports$'
   '^GET:/maxpreps/states$'
@@ -7900,6 +7990,8 @@ route_method_regexes=(
   '^GET:/maxpreps/team-rankings$'
   '^GET:/maxpreps/team-roster-summary$'
   '^GET:/maxpreps/team-schedule$'
+  '^GET:/maxpreps/team-season-game-stats$'
+  '^GET:/maxpreps/team-season-stats$'
   '^GET:/maxpreps/team-stat-leaders$'
   '^GET:/maxpreps/tournament-sports$'
   '^GET:/mcdonalds/categories$'
@@ -8060,6 +8152,8 @@ route_method_regexes=(
   '^GET:/modrinth/project/[^/]+/check$'
   '^GET:/modrinth/project/[^/]+/dependencies$'
   '^GET:/modrinth/project/[^/]+/disclosures$'
+  '^GET:/modrinth/project/[^/]+/members$'
+  '^GET:/modrinth/project/[^/]+/organization$'
   '^GET:/modrinth/project/[^/]+/version$'
   '^GET:/modrinth/project/[^/]+/version/[^/]+$'
   '^GET:/modrinth/projects$'
@@ -8068,7 +8162,13 @@ route_method_regexes=(
   '^GET:/modrinth/statistics$'
   '^GET:/modrinth/tag/[^/]+$'
   '^GET:/modrinth/tag/license/[^/]+$'
+  '^GET:/modrinth/team/[^/]+/members$'
+  '^GET:/modrinth/teams$'
   '^GET:/modrinth/updates/[^/]+/forge_updates\.json$'
+  '^GET:/modrinth/user/[^/]+$'
+  '^GET:/modrinth/user/[^/]+/collections$'
+  '^GET:/modrinth/user/[^/]+/projects$'
+  '^GET:/modrinth/users$'
   '^GET:/modrinth/v3/search$'
   '^GET:/modrinth/v3/search/options$'
   '^GET:/modrinth/version/[^/]+$'
@@ -8115,6 +8215,7 @@ route_method_regexes=(
   '^GET:/motogp/standings-files$'
   '^GET:/motogp/starting-grid$'
   '^GET:/motogp/teams$'
+  '^GET:/motogp/teams/[^/]+$'
   '^GET:/motogp/world-standings$'
   '^GET:/mtggoldfish/archetype$'
   '^GET:/mtggoldfish/autocomplete$'
@@ -8147,6 +8248,7 @@ route_method_regexes=(
   '^GET:/nascar/schedule/[^/]+/[^/]+$'
   '^GET:/nascar/series$'
   '^GET:/nascar/standings/drivers/[^/]+$'
+  '^GET:/nascar/standings/final-drivers/[^/]+/[^/]+$'
   '^GET:/nascar/standings/manufacturers/[^/]+/[^/]+$'
   '^GET:/nascar/standings/owners/[^/]+/[^/]+$'
   '^GET:/nascar/tracks$'
@@ -8318,6 +8420,9 @@ route_method_regexes=(
   '^GET:/nfhs/sports$'
   '^GET:/nfhs/states$'
   '^GET:/nfhs/suggest$'
+  '^GET:/nhl/club-schedule$'
+  '^GET:/nhl/club-stats$'
+  '^GET:/nhl/club-stats/seasons$'
   '^GET:/nhl/countries$'
   '^GET:/nhl/draft/picks$'
   '^GET:/nhl/draft/rankings$'
@@ -8329,17 +8434,21 @@ route_method_regexes=(
   '^GET:/nhl/gamecenter/play-by-play$'
   '^GET:/nhl/gamecenter/right-rail$'
   '^GET:/nhl/gamecenter/shifts$'
+  '^GET:/nhl/gamecenter/story$'
   '^GET:/nhl/leaders/goalies$'
   '^GET:/nhl/leaders/skaters$'
   '^GET:/nhl/player$'
   '^GET:/nhl/player/game-log$'
+  '^GET:/nhl/players/search$'
   '^GET:/nhl/playoff-bracket$'
+  '^GET:/nhl/prospects$'
   '^GET:/nhl/roster$'
   '^GET:/nhl/roster/seasons$'
   '^GET:/nhl/schedule$'
   '^GET:/nhl/scores$'
   '^GET:/nhl/seasons$'
   '^GET:/nhl/standings$'
+  '^GET:/nhl/standings/seasons$'
   '^GET:/nhl/stats$'
   '^GET:/nhl/stats/config$'
   '^GET:/nhl/teams$'
@@ -8629,20 +8738,26 @@ route_method_regexes=(
   '^GET:/pgatour/cups$'
   '^GET:/pgatour/cups/[^/]+$'
   '^GET:/pgatour/cups/[^/]+/options$'
+  '^GET:/pgatour/hole-by-hole$'
   '^GET:/pgatour/leaderboard$'
   '^GET:/pgatour/players$'
   '^GET:/pgatour/players/[^/]+$'
   '^GET:/pgatour/players/[^/]+/career$'
   '^GET:/pgatour/players/[^/]+/results$'
   '^GET:/pgatour/players/[^/]+/stats$'
+  '^GET:/pgatour/priority-rankings$'
+  '^GET:/pgatour/records$'
+  '^GET:/pgatour/records/[^/]+$'
   '^GET:/pgatour/schedule$'
   '^GET:/pgatour/schedule/seasons$'
   '^GET:/pgatour/scorecard$'
   '^GET:/pgatour/scorecard-stats$'
   '^GET:/pgatour/shot-details$'
+  '^GET:/pgatour/signature-standings$'
   '^GET:/pgatour/stats$'
   '^GET:/pgatour/stats/[^/]+$'
   '^GET:/pgatour/stats/[^/]+/options$'
+  '^GET:/pgatour/tournament-leaderboard$'
   '^GET:/pgatour/tournament-links$'
   '^GET:/pgatour/tournaments/[^/]+/[^/]+/[^/]+/broadcast$'
   '^GET:/pgatour/tournaments/[^/]+/[^/]+/[^/]+/course-stats$'
@@ -9522,6 +9637,7 @@ route_method_regexes=(
   '^GET:/speedrun/games$'
   '^GET:/speedrun/games/[^/]+$'
   '^GET:/speedrun/games/[^/]+/categories$'
+  '^GET:/speedrun/games/[^/]+/derived-games$'
   '^GET:/speedrun/games/[^/]+/levels$'
   '^GET:/speedrun/games/[^/]+/records$'
   '^GET:/speedrun/games/[^/]+/summary$'
@@ -9610,12 +9726,19 @@ route_method_regexes=(
   '^GET:/spothero/destinations/[^/]+/rates$'
   '^GET:/spothero/events$'
   '^GET:/spothero/events/[^/]+$'
+  '^GET:/spothero/events/[^/]+/details$'
   '^GET:/spothero/events/nearby$'
   '^GET:/spothero/events/search$'
   '^GET:/spothero/facilities/[^/]+$'
+  '^GET:/spothero/facilities/[^/]+/details$'
   '^GET:/spothero/facilities/[^/]+/monthly$'
+  '^GET:/spothero/facilities/[^/]+/reviews$'
   '^GET:/spothero/facilities/[^/]+/transient$'
+  '^GET:/spothero/facilities/lookup$'
   '^GET:/spothero/monthly-search$'
+  '^GET:/spothero/performers$'
+  '^GET:/spothero/performers/[^/]+$'
+  '^GET:/spothero/performers/search$'
   '^GET:/spothero/search-params$'
   '^GET:/spothero/transient-search$'
   '^GET:/spotify-podcasts/categories$'
@@ -10268,6 +10391,7 @@ route_method_regexes=(
   '^GET:/webtoon/originals$'
   '^GET:/webtoon/rankings$'
   '^GET:/webtoon/search$'
+  '^GET:/webtoon/search-suggest$'
   '^GET:/webtoon/series$'
   '^GET:/wendys/categories$'
   '^GET:/wendys/directory$'
@@ -10334,6 +10458,8 @@ route_method_regexes=(
   '^GET:/wta/tournaments/[^/]+/[^/]+$'
   '^GET:/wta/tournaments/[^/]+/[^/]+/draws$'
   '^GET:/wta/tournaments/[^/]+/[^/]+/matches$'
+  '^GET:/wta/tournaments/[^/]+/[^/]+/matches/[^/]+/point-by-point$'
+  '^GET:/wta/tournaments/[^/]+/[^/]+/matches/[^/]+/stats$'
   '^GET:/wta/tournaments/[^/]+/[^/]+/order-of-play$'
   '^GET:/wta/tournaments/[^/]+/[^/]+/players$'
   '^GET:/wta/tournaments/[^/]+/[^/]+/standings$'
