@@ -657,6 +657,7 @@ case "$path" in
   /copart/lot-images) route_allowed=true ;;
   /copart/search) route_allowed=true ;;
   /copart/suggest) route_allowed=true ;;
+  /copart/todays-auctions) route_allowed=true ;;
   /costco/categories) route_allowed=true ;;
   /costco/search) route_allowed=true ;;
   /costco/warehouses) route_allowed=true ;;
@@ -690,12 +691,15 @@ case "$path" in
   /courtyard/prices/set) route_allowed=true ;;
   /courtyard/prices/sets) route_allowed=true ;;
   /courtyard/pulls/recent) route_allowed=true ;;
+  /courtyard/user) route_allowed=true ;;
   /craigslist/areas) route_allowed=true ;;
   /craigslist/categories) route_allowed=true ;;
   /craigslist/category-counts) route_allowed=true ;;
   /craigslist/category-filters) route_allowed=true ;;
   /craigslist/likely-categories) route_allowed=true ;;
   /craigslist/locations) route_allowed=true ;;
+  /craigslist/new-postings) route_allowed=true ;;
+  /craigslist/new-postings/index) route_allowed=true ;;
   /craigslist/posting) route_allowed=true ;;
   /craigslist/search) route_allowed=true ;;
   /craigslist/suggest) route_allowed=true ;;
@@ -2537,6 +2541,7 @@ case "$path" in
   /mtggoldfish/archetype) route_allowed=true ;;
   /mtggoldfish/autocomplete) route_allowed=true ;;
   /mtggoldfish/card) route_allowed=true ;;
+  /mtggoldfish/card-decks) route_allowed=true ;;
   /mtggoldfish/deck) route_allowed=true ;;
   /mtggoldfish/deck-search) route_allowed=true ;;
   /mtggoldfish/filters) route_allowed=true ;;
@@ -3596,6 +3601,7 @@ case "$path" in
   /snkrdunk/brands) route_allowed=true ;;
   /snkrdunk/categories) route_allowed=true ;;
   /snkrdunk/filters) route_allowed=true ;;
+  /snkrdunk/market) route_allowed=true ;;
   /snkrdunk/product) route_allowed=true ;;
   /snkrdunk/product/listings) route_allowed=true ;;
   /snkrdunk/product/price-chart) route_allowed=true ;;
@@ -6006,6 +6012,7 @@ route_method_regexes=(
   '^GET:/copart/lot-images$'
   '^GET:/copart/search$'
   '^GET:/copart/suggest$'
+  '^GET:/copart/todays-auctions$'
   '^GET:/costco/categories$'
   '^GET:/costco/product/[^/]+$'
   '^GET:/costco/product/[^/]+/availability$'
@@ -6040,12 +6047,15 @@ route_method_regexes=(
   '^GET:/courtyard/prices/set$'
   '^GET:/courtyard/prices/sets$'
   '^GET:/courtyard/pulls/recent$'
+  '^GET:/courtyard/user$'
   '^GET:/craigslist/areas$'
   '^GET:/craigslist/categories$'
   '^GET:/craigslist/category-counts$'
   '^GET:/craigslist/category-filters$'
   '^GET:/craigslist/likely-categories$'
   '^GET:/craigslist/locations$'
+  '^GET:/craigslist/new-postings$'
+  '^GET:/craigslist/new-postings/index$'
   '^GET:/craigslist/posting$'
   '^GET:/craigslist/search$'
   '^GET:/craigslist/suggest$'
@@ -8050,6 +8060,7 @@ route_method_regexes=(
   '^GET:/mtggoldfish/archetype$'
   '^GET:/mtggoldfish/autocomplete$'
   '^GET:/mtggoldfish/card$'
+  '^GET:/mtggoldfish/card-decks$'
   '^GET:/mtggoldfish/deck$'
   '^GET:/mtggoldfish/deck-search$'
   '^GET:/mtggoldfish/filters$'
@@ -9273,6 +9284,7 @@ route_method_regexes=(
   '^GET:/snkrdunk/brands$'
   '^GET:/snkrdunk/categories$'
   '^GET:/snkrdunk/filters$'
+  '^GET:/snkrdunk/market$'
   '^GET:/snkrdunk/product$'
   '^GET:/snkrdunk/product/listings$'
   '^GET:/snkrdunk/product/price-chart$'

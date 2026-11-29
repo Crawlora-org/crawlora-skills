@@ -6,7 +6,7 @@ The complete Crawlora public-web-data API surface, grouped by platform. Use this
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**5233 endpoints across 571 platform group(s).**
+**5239 endpoints across 571 platform group(s).**
 
 ## 1stDibs (4)
 
@@ -4402,7 +4402,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search congressional stock-disclosure filings. Searches congressional stock-disclosure filings for the House (default) or the Senate via `chamber`. House needs `member`; Senate takes `first_name`, `last_name`, `filer_type`, state and `report_type` filters, and `from`/`to` dates. Each result has member, office, filing year, filing type and `filing_url`. Paged by `page` and `limit` (default 50, max 500).
 - **Params:** `candidate_state` (string, optional) — Candidate state filter (Senate only, 2-letter code).; `chamber` (string, optional) — Chamber filter. Allowed values: house, senate.; `district` (string, optional) — House district filter (House only).; `election_year` (string, optional) — House candidate-search election year filter (requires filer_type=candidate).; `filer_type` (string, optional) — Filer-type filter, meaning differs by chamber. House: member (default) or candidate. Senate: comma-separated senator, candidate, former_senator, or the standalone all value. Defaults to senator when omitted.; `first_name` (string, optional) — Senate filer first-name prefix (Senate only; cannot be combined with member).; `from` (string, optional) — Minimum filing date. House accepts YYYY. Senate accepts YYYY or MM/DD/YYYY and defaults to 2012 when omitted.; `last_name` (string, optional) — Senate filer last-name prefix (Senate only; cannot be combined with member).; `limit` (integer, optional) — Max results (1-500).; `member` (string, optional) — Member name. Required for House. For Senate, this backward-compatible shorthand maps one word to last_name and maps the first word plus the complete remaining surname to first_name/last_name; it cannot be combined with either exact name field.; `page` (integer, optional) — 1-based result page (1-1000).; `report_type` (string, optional) — Comma-separated Senate report-type filter (Senate only). Allowed values: annual, periodic_transaction, due_date_extension, blind_trust, other. Defaults to all types when omitted.; `senator_state` (string, optional) — Senator state filter (Senate only, 2-letter code).; `sort` (string, optional) — Sort key. Allowed values: name_asc, name_desc, office_asc, office_desc, filing_year_asc, filing_year_desc.; `state` (string, optional) — State or territory filter (2-letter code). For Senate this backward-compatible shorthand applies to both Senator and Candidate states and cannot be combined with senator_state or candidate_state.; `ticker` (string, optional) — Deprecated unsupported parameter; any non-empty value returns a validation error and the parameter is planned for removal.; `to` (string, optional) — Maximum filing date. House accepts YYYY. Senate accepts YYYY or MM/DD/YYYY.
 
-## Copart (7)
+## Copart (8)
 
 ### `copart_auctions`
 
@@ -4445,6 +4445,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /copart/suggest`
 - **What:** Suggest Copart searches. Returns Copart's search autocomplete suggestions (make/model terms) for partial text.
 - **Params:** `query` (string, **required**) — Partial text (2-50 characters)
+
+### `copart_todays_auctions`
+
+- **HTTP:** `GET /copart/todays-auctions`
+- **What:** List today's Copart sale board. Returns the sale board copart.com/todaysAuction shows for the current day: live_sales (auctions running now) and later_sales (auctions starting later today), each with its sale name, start time, time zone, lanes, yard and location details and the is_live/closed_flag state Copart uses to move a sale onto the live board. Outside US sale hours, on weekends and on holidays both lists are empty, which is a valid answer; use copart-auctions for the multi-day calendar.
+- **Params:** _none_
 
 ## Costco (6)
 
@@ -4504,7 +4510,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search CourtListener opinions. Searches CourtListener's public opinion search by text and returns one page of up to 20 opinion results (case name, court, date filed, docket number, citations, snippet and opinion URL) with a cursor for the next page. Each result's court is the short court name CourtListener shows next to the case; court_id is not returned. The endpoint does not return opinion text, dockets, judges, alerts, or account data.
 - **Params:** `cursor` (string, optional) — Opaque cursor from a prior response's next_cursor field; omit it for the first page; `q` (string, **required**) — Opinion search text
 
-## Courtyard (27)
+## Courtyard (28)
 
 ### `courtyard_activity`
 
@@ -4670,7 +4676,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Look up Courtyard marketplace records by transaction hash. Return every native record associated with the supplied public transaction hash.
 - **Params:** `tx_hash` (string, **required**) — Native 0x-prefixed 32-byte hexadecimal transaction hash
 
-## Craigslist (9)
+### `courtyard_user`
+
+- **HTTP:** `GET /courtyard/user`
+- **What:** Get a public Courtyard collector profile and vaulted holdings. Get a Courtyard collector by username, account UUID or 0x wallet address: the public profile Courtyard publishes (user ID, username, wallets and linked social networks) and one page of the graded collectibles vaulted in that account, with each asset's attributes, pictures, owner and FMV estimate. Filter the holdings by internal or external wallet and page them with offset and limit.
+- **Params:** `limit` (integer, optional) — Holdings row limit. Zero uses source behavior.; `offset` (integer, optional) — Zero-based holdings row offset; `user` (string, **required**) — Courtyard username (case-insensitive), account UUID, or 0x wallet address; `wallet_type` (string, optional) — Holdings wallet scope
+
+## Craigslist (11)
 
 ### `craigslist_areas`
 
@@ -4707,6 +4719,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /craigslist/locations`
 - **What:** Resolve a point to a Craigslist area. Resolves a latitude and longitude to the Craigslist area and subarea that serve it, with the nearest city, state or country code, postal code and search radius. The area_slug is the area value of craigslist_search and the other Craigslist tools.
 - **Params:** `lat` (number, **required**) — Latitude; `lon` (number, **required**) — Longitude
+
+### `craigslist_new_postings`
+
+- **HTTP:** `GET /craigslist/new-postings`
+- **What:** List one day's new Craigslist postings for an area and section. Returns the posting URLs one Craigslist area published in one section on one day, read from the daily postings feed the site advertises in robots.txt (sitemap-postings-{date}-{area}-{section}.xml). Each item has the posting id, slug and URL, which craigslist_posting accepts. area, section and one day (date, or days_ago counted back from the current UTC day) are all required: one area, one section and one day per call, with no all-areas fan-out. The feed keeps today and the 29 days before it (UTC days); craigslist_new_postings_index returns that window and the area and section files that exist for a day. A file lists at most 25,000 postings (upstream_cap_reached marks a full one); page through it with limit and offset. An area without postings in that section that day, or a day just past either edge of the window, is a not-found error; a date further outside the window is rejected as an invalid parameter.
+- **Params:** `area` (string, **required**) — Area slug from craigslist_areas; `date` (string, optional) — Feed day, YYYY-MM-DD (UTC), within the window craigslist_new_postings_index returns; required unless days_ago is set; `days_ago` (integer, optional) — Alternative to date: the UTC day this many days ago (0 is today and still filling); pass date or days_ago, not both; `limit` (integer, optional) — Postings to return; `offset` (integer, optional) — Postings to skip; use next_offset to page; `section` (string, **required**) — Feed section: bbb services, ccc community, eee event calendar, ggg gigs, hhh housing, jjj jobs, rrr resumes, sss for sale
+
+### `craigslist_new_postings_index`
+
+- **HTTP:** `GET /craigslist/new-postings/index`
+- **What:** List the files of one day of the Craigslist postings feed. Returns one daily index of the Craigslist postings feed: its date, the feed's current window (window_start to window_end, today and the 29 days before it in UTC days), the section codes, and every area and section file that exists for that day with the area slug, area abbreviation, section and file URL. days_ago picks the index (0 is today). Filter by area and section to check whether craigslist_new_postings has a file before calling it.
+- **Params:** `area` (string, optional) — Area slug from craigslist_areas; keeps only that area's files; `days_ago` (integer, optional) — Daily index to read, 0 (today) to 29; `section` (string, optional) — Feed section; keeps only that section's files
 
 ### `craigslist_posting`
 
@@ -6563,7 +6587,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `ebay_search`
 
 - **HTTP:** `POST /ebay/search`
-- **What:** Search eBay listings. Searches eBay listings by keyword from a JSON body, with page, page size (60, 120 or 240) and a listing-status filter (`active`, `sold`, `completed` or `sold_completed`). Each result has the item id, title, link, image, price or price range, bid count, seller and rating, location, shipping information, and sold and watcher counts.
+- **What:** Search eBay listings. Searches eBay listings by keyword from a JSON body, with page, page size (60, 120 or 240) and a listing-status filter (`active` only: `sold`, `completed` and `sold_completed` return a 400 because eBay now shows them only to signed-in accounts). Each result has the item id, title, link, image, price or price range, bid count, seller and rating, location, shipping information, and sold and watcher counts.
 - **Params:** `option` (object, **required**) — eBay search payload
 - **REST body:** Send the value of the MCP argument `option` directly as the JSON body; do not wrap it in a `option` property.
 
@@ -17155,13 +17179,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Read MotoGP team or constructor world standings. Mirrors the native v2 world-standings resource for one result-season/category UUID pair and team or constructor type. Use existing seasons and categories discovery, not calendar years, content-event UUIDs or category labels. Validates current native membership and every returned row's season/category/year before returning source positions, ordering, fractional points, event/session context, report links and official flag unchanged. A native null classification remains null; no table, rank or points are computed. Report links are metadata and are not downloaded.
 - **Params:** `category_uuid` (string, **required**) — Result-category UUID from categories for the same season; `season_uuid` (string, **required**) — Result-season UUID from seasons discovery; `type` (string, **required**) — Native standings entity
 
-## MTGGoldfish (16)
+## MTGGoldfish (17)
 
 ### `mtggoldfish_archetype`
 
 - **HTTP:** `GET /mtggoldfish/archetype`
 - **What:** Get an MTGGoldfish archetype. Returns one archetype: its representative decklist (main deck and sideboard), the event, placement, source and date it came from, paper and MTGO deck prices, the card breakdown (average copies and share of decks for each card) and the archetype's recent tournament decks.
-- **Params:** `archetype` (string, **required**) — Archetype slug or numeric id from /mtggoldfish/metagame
+- **Params:** `archetype` (string, **required**) — Archetype slug or numeric id from /mtggoldfish/metagame or /mtggoldfish/card-decks
 
 ### `mtggoldfish_autocomplete`
 
@@ -17174,6 +17198,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /mtggoldfish/card`
 - **What:** Get an MTGGoldfish card price page. Returns one printing's price page: paper and MTGO prices, retailer and buylist prices, oracle text, type line, rarity, artist, legality in every format and every other printing with its paper and MTGO price. Use card_id with /mtggoldfish/price-history.
 - **Params:** `path` (string, **required**) — card_path from any MTGGoldfish route, or the card page URL
+
+### `mtggoldfish_card_decks`
+
+- **HTTP:** `GET /mtggoldfish/card-decks`
+- **What:** Get MTGGoldfish archetypes that play a card. Returns the card page's "Decks Using" table: the up to 10 archetypes with the most recent decks that play a card, each with its deck count, format, colors, paper deck price and archetype slug for /mtggoldfish/archetype. Optionally limit to one or more formats. Every printing of a card returns the same table.
+- **Params:** `card_id` (string, **required**) — card_id from /mtggoldfish/card or /mtggoldfish/autocomplete; `formats` (string, optional) — Comma-separated formats; defaults to every format. Values: standard, modern, pioneer, historic, explorer, timeless, alchemy, pauper, legacy, vintage, penny_dreadful, premodern, duel_commander, commander, brawl, historic_brawl
 
 ### `mtggoldfish_deck`
 
@@ -17190,7 +17220,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `mtggoldfish_filters`
 
 - **HTTP:** `GET /mtggoldfish/filters`
-- **What:** List MTGGoldfish filter values. Returns every accepted enum value of the MTGGoldfish routes: metagame, staples, tournament and deck-search formats, staple categories, deck-search sources and boards, price and deck types, movers scopes, directions and periods, price lists, price indexes and price-history kinds. Set slugs and codes come from /mtggoldfish/sets.
+- **What:** List MTGGoldfish filter values. Returns every accepted enum value of the MTGGoldfish routes: metagame, staples, tournament, deck-search and card-deck formats, staple categories, deck-search sources and boards, price and deck types, movers scopes, directions and periods, price lists, price indexes and price-history kinds. Set slugs and codes come from /mtggoldfish/sets.
 - **Params:** _none_
 
 ### `mtggoldfish_metagame`
@@ -24703,7 +24733,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search Slickdeals with real pagination, counts, and facets. Searches Slickdeals' modern search surface -- a richer alternative to GET /slickdeals/search's keyword-only search. Returns real pagination (page/total_pages/per_page/result_count), integer vote/comment/view counts (not parsed from free text), a fuller per-deal record (store id, discount percent, status flags), and facets -- Categories, Stores, and Brands available for the current query, each option carrying a value usable as category_id/brand_id/store_id. Facet values and counts are scoped to the current query, not a site-wide enumeration -- category_id/brand_id/store_id are passthrough filters (obtain a value from a prior response's own facets), not validated against a closed enum. sort defaults to relevance; other values are passed through unvalidated.
 - **Params:** `brand_id` (integer, optional) — Brand facet id, from a prior response's own facets; `category_id` (integer, optional) — Category facet id, from a prior response's own facets; `page` (integer, optional) — 1-based result page, default 1; `q` (string, **required**) — Free-text keyword query; `sort` (string, optional) — Sort order, default relevance; `store_id` (integer, optional) — Store facet id, from a prior response's own facets
 
-## SNKRDUNK (12)
+## SNKRDUNK (13)
 
 ### `snkrdunk_brands`
 
@@ -24720,8 +24750,14 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `snkrdunk_filters`
 
 - **HTTP:** `GET /snkrdunk/filters`
-- **What:** List SNKRDUNK filter values. Returns every accepted SNKRDUNK enum value: item conditions and grades (with their Japanese sales-chart ids), search sorts and stock modes, trading-card list tabs and orders, used-listing sorts, listing types, related-product types, price-chart ranges and markets, the display currencies SNKRDUNK can return, and the page-size limits. Category ids come from /snkrdunk/categories and brand ids from /snkrdunk/brands.
+- **What:** List SNKRDUNK filter values. Returns every accepted SNKRDUNK enum value: item conditions and grades (with their Japanese sales-chart ids), search sorts and stock modes, trading-card list tabs and orders, used-listing sorts, listing types, related-product types, price-chart ranges and markets, the display currencies SNKRDUNK can return, the market-feed departments with their feed types and accepted currencies, and the page-size limits. Category ids come from /snkrdunk/categories and brand ids from /snkrdunk/brands.
 - **Params:** _none_
+
+### `snkrdunk_market`
+
+- **HTTP:** `GET /snkrdunk/market`
+- **What:** List a SNKRDUNK sneaker or streetwear market feed. Returns one page of 12 rows from a SNKRDUNK English-storefront market feed: trending (hottest), selling under retail (underRetail), new drops (newDrop), price drops (priceDown), the release calendar (releaseCalendar) or all products (all). Sneakers carry all six feeds; streetwear carries hottest, newDrop, releaseCalendar and all. Each row has the product code for /snkrdunk/product, name, lowest ask with its formatted price, listing and offer counts, thumbnail, release time and the new-release and below-retail flags. Department, feed and currency values come from /snkrdunk/filters (market_departments, market_currencies).
+- **Params:** `country` (string, optional) — Two-letter destination country; adds that country's shipping to every price; `currency` (string, optional) — Price currency (default: the storefront region currency); `department` (string, optional) — Department (default sneakers); `page` (integer, optional) — Page number, 1-10000 (default 1); the feed is fixed at 12 rows per page; `type` (string, optional) — Feed (default hottest); streetwear has no underRetail or priceDown
 
 ### `snkrdunk_price_chart`
 
