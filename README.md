@@ -54,6 +54,8 @@ see [`crawlora-mcp`](https://github.com/Crawlora-org/crawlora-mcp).)
 | [`anime-manga-research`](skills/anime-manga-research) | Title detail, characters, staff, rankings, airing schedule. | Anime, Manga |
 | [`developer-oss-research`](skills/developer-oss-research) | Repo/user/org profiles, trending, contributors; Chrome extension detail/reviews. | GitHub, Chrome Web Store |
 | [`restaurant-food-delivery-research`](skills/restaurant-food-delivery-research) | Restaurant reviews/reservations, delivery search and menus, grocery search. | Yelp, OpenTable, DoorDash, Uber Eats, Instacart, 7NOW, restaurant chains, grocery delivery, and international food delivery |
+| [`allrecipes-research`](skills/allrecipes-research) | Discover recipes and compare source recipe details and bounded reader-review evidence. | AllRecipes |
+| [`clinical-trial-research`](skills/clinical-trial-research) | Search and compare public study records by condition, intervention, sponsor, location, status, and protocol fields; retain registry timestamps. | ClinicalTrials.gov |
 | [`business-review-trust-research`](skills/business-review-trust-research) | Product launches, business reputation, verified startup revenue, software reviews, crowdfunding campaigns. | Product Hunt, TrustMRR, Trustpilot, Capterra, BBB, Kickstarter |
 | [`local-business-reputation-research`](skills/local-business-reputation-research) | Evidence-backed profiles, ratings, reviews, complaints, BBB Scam Tracker patterns, menus, and photos. | Yelp, BBB, Trustpilot, OpenTable |
 | [`resale-secondhand-research`](skills/resale-secondhand-research) | Compare C2C resale, streetwear/sneaker, handmade, and used music gear listings, sellers, and sale history. | Poshmark, Etsy, Vinted, StockX, Mercari, Depop, Whatnot, GOAT, Leboncoin, Reverb |
@@ -175,8 +177,8 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **177 installable skills**. The Claude Code marketplace
-bundle includes **139 skills**; the narrower per-platform alternatives below remain
+The repository contains **179 installable skills**. The Claude Code marketplace
+bundle includes **141 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
 ### Per-platform skills

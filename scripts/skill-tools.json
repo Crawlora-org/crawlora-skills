@@ -357,6 +357,25 @@
     "mcdonalds_categories",
     "mcdonalds_menu"
   ],
+  "allrecipes-research": [
+    "allrecipes_search",
+    "allrecipes_recipe",
+    "allrecipes_reviews",
+    "allrecipes_author",
+    "allrecipes_categories",
+    "allrecipes_cuisines",
+    "allrecipes_taxonomy"
+  ],
+  "clinical-trial-research": [
+    "clinicaltrials_studies",
+    "clinicaltrials_study",
+    "clinicaltrials_studies_facets",
+    "clinicaltrials_studies_search_areas",
+    "clinicaltrials_studies_enums",
+    "clinicaltrials_studies_metadata",
+    "clinicaltrials_suggest",
+    "clinicaltrials_version"
+  ],
   "retail-assortment-gap-analysis": [
     "shopify_store",
     "shopify_collections",
