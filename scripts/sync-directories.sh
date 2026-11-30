@@ -79,6 +79,8 @@ CATS[housing-market-research]="research,finance,integrations"
 CATS[podcast-guest-research]="research,communication,integrations"
 CATS[chrome-extension-research]="research,development,integrations"
 CATS[event-venue-research]="research,lifestyle,integrations"
+CATS[allrecipes-research]="research,lifestyle,integrations"
+CATS[clinical-trial-research]="research,knowledge,integrations"
 
 for name in "${(@ok)CATS}"; do
   echo "ClawHub: $name"
