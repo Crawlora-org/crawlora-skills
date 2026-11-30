@@ -6,12 +6,12 @@
   },
   "metadata": {
     "description": "Crawlora Agent Skills — structured public web data (search, e-commerce, social, finance, app stores, media, reviews, travel, sports, collectibles, jobs, prediction markets, gaming, real estate, and more) via the Crawlora REST API.",
-    "version": "1.24.43"
+    "version": "1.24.44"
   },
   "plugins": [
     {
       "name": "crawlora-skills",
-    "description": "141 Agent Skills for structured public web research through the Crawlora REST API, including AI-crawler readiness, physical-product opportunity research, public-company fundamentals comparison, business-location screening, sports, fantasy, horse racing, commerce, media, finance, and more. Additional per-platform skills are available through the skills CLI.",
+      "description": "144 Agent Skills for structured public web research through the Crawlora REST API, including AI-crawler readiness, physical-product opportunity research, public-company fundamentals comparison, business-location screening, sports, fantasy, horse racing, commerce, media, finance, and more. Additional per-platform skills are available through the skills CLI.",
       "source": "./",
       "homepage": "https://crawlora.net?utm_source=github&utm_medium=referral&utm_campaign=crawlora-skills",
       "repository": "https://github.com/Crawlora-org/crawlora-skills",
@@ -45,13 +45,16 @@
         "./skills/social-media-research",
         "./skills/travel-hotel-research",
         "./skills/travel-accommodation-research",
+        "./skills/spothero-parking-research",
         "./skills/podcast-discovery-research",
         "./skills/sports-scores-research",
+        "./skills/lichess-game-research",
         "./skills/football-match-performance-analysis",
         "./skills/twitch-research",
         "./skills/music-podcast-research",
         "./skills/book-research",
         "./skills/gaming-research",
+        "./skills/modrinth-research",
         "./skills/anime-manga-research",
         "./skills/developer-oss-research",
         "./skills/restaurant-food-delivery-research",
