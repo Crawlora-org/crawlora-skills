@@ -10,6 +10,15 @@ Use the bundled helper for this skill's documented routes. Set
 `CRAWLORA_API_KEY` in the environment; never put a key in a command argument or
 URL. Read [reference/endpoints.md](reference/endpoints.md) for exact parameters.
 
+## Data flow and location privacy
+
+Before calling the API, tell the user that their requested destination or
+coordinates, vehicle size, and local parking window are sent to Crawlora's API
+and used to retrieve public SpotHero listings. These inputs are shared with
+Crawlora and SpotHero and can reveal a location or travel plan. Make requests
+only for the user's explicit parking query; do not submit a third party's
+precise location or private schedule without authorization.
+
 ## Search the same parking window
 
 1. Confirm the airport or venue, local drop-off/arrival and pick-up/departure

@@ -1,6 +1,6 @@
 {
   "name": "crawlora",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "182 Crawlora Agent Skills for structured public web data (search, e-commerce, social, finance, maps, app stores, media, reviews). Skills call the Crawlora REST API with your CRAWLORA_API_KEY.",
   "author": {
     "name": "Crawlora",
