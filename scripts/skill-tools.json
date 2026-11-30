@@ -1697,5 +1697,33 @@
     "tmdb_search",
     "tmdb_tv",
     "tmdb_tv_list"
+  ],
+  "modrinth-research": [
+    "modrinth_search",
+    "modrinth_tags",
+    "modrinth_project",
+    "modrinth_project_versions",
+    "modrinth_version",
+    "modrinth_dependencies",
+    "modrinth_project_disclosures"
+  ],
+  "lichess-game-research": [
+    "lichess_user_games",
+    "lichess_user_rating_history",
+    "lichess_game",
+    "lichess_broadcasts",
+    "lichess_broadcasts_search",
+    "lichess_broadcast",
+    "lichess_broadcast_round_pgn"
+  ],
+  "spothero-parking-research": [
+    "spothero_airports",
+    "spothero_airport_search",
+    "spothero_events_search",
+    "spothero_events_nearby",
+    "spothero_event_details",
+    "spothero_transient_search",
+    "spothero_facility_details",
+    "spothero_facility_reviews"
   ]
 }
