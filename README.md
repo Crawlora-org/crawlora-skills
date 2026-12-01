@@ -179,6 +179,7 @@ self-contained and do not require the broader bundles to be installed.
 | [`ai-crawler-readiness`](skills/ai-crawler-readiness) | Snapshot benchmarks from the AI-readiness dataset; domains outside its indexed census remain unknown. | AI-readiness dataset |
 | [`casino-game-research`](skills/casino-game-research) | Public casino game catalogs and provider-published game attributes; no wager strategy. | FanDuel Casino, DraftKings Casino |
 | [`fantasy-sports-research`](skills/fantasy-sports-research) | Dated fantasy contest formats, rules, slates, and provider-published projections. | FanDuel Research, DraftKings DFS and Pick6 |
+| [`formula1-race-research`](skills/formula1-race-research) | F1 calendars, session schedules and results, driver and constructor standings with native IDs preserved. | Formula 1 |
 | [`german-amateur-football-research`](skills/german-amateur-football-research) | Local fixtures, clubs, competitions, tables, and player match records across German amateur football. | FUSSBALL.DE |
 | [`horse-racing-research`](skills/horse-racing-research) | Race cards, horse histories, track schedules, and dated results with provider IDs preserved. | FanDuel Racing, DraftKings Racing |
 | [`nascar-race-research`](skills/nascar-race-research) | NASCAR schedules, race weekends, standings, pit stops, and lap-level performance from source-published IDs. | NASCAR |
@@ -188,7 +189,7 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **190 installable skills**. The Claude Code marketplace
+The repository contains **191 installable skills**. The Claude Code marketplace
 bundle includes **149 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
