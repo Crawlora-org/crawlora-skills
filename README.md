@@ -152,6 +152,7 @@ self-contained and do not require the broader bundles to be installed.
 | [`institutional-ownership-research`](skills/institutional-ownership-research) | Reported 13F concentration/overlap with period, truncation, class, and unit boundaries. | SEC filings and institutional positions dataset |
 | [`patent-landscape-analysis`](skills/patent-landscape-analysis) | Query-defined technology maps, family grouping, assignee reconciliation, and dated counts. | Google Patents, USPTO Patent Public Search |
 | [`flight-itinerary-comparison`](skills/flight-itinerary-comparison) | Matched flight offer shortlists with passenger, route, timing, and price-basis controls. | Agoda flights, Expedia departing-leg offers |
+| [`moto2-race-research`](skills/moto2-race-research) | Moto2 season calendars, Grand Prix weekends, session results, and championship standings. | SofaScore |
 | [`book-market-positioning`](skills/book-market-positioning) | Comparable-title and reception maps with work/edition and sample distinctions. | Goodreads live/catalog datasets, Apple Books, Audible |
 | [`film-box-office-comparison`](skills/film-box-office-comparison) | Theatrical gross comparisons with title/release, estimate, territory, and period controls. | Box Office Mojo live charts and dataset |
 | [`streaming-availability-comparison`](skills/streaming-availability-comparison) | Country/provider/title/episode offer matrices with viewing-condition gaps. | JustWatch |
@@ -194,7 +195,7 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **196 installable skills**. The Claude Code marketplace
+The repository contains **197 installable skills**. The Claude Code marketplace
 bundle includes **149 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
