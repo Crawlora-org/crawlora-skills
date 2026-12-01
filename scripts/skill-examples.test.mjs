@@ -32,6 +32,7 @@ const skills = ["fotmob-research", "multi-sport-match-research", "microsoft-stor
   "ai-crawler-readiness", "casino-game-research", "fantasy-sports-research",
   "german-amateur-football-research", "horse-racing-research",
   "moto2-race-research",
+  "worldsbk-race-research",
   "consumer-product-opportunity", "company-fundamentals-comparison",
   "business-location-screening"];
 
