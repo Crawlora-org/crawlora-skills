@@ -1617,6 +1617,15 @@
     "sofascore_stage_standings",
     "sofascore_stage_substages"
   ],
+  "moto3-race-research": [
+    "sofascore_stage",
+    "sofascore_stage_categories",
+    "sofascore_stage_featured",
+    "sofascore_stage_schedule",
+    "sofascore_stage_seasons",
+    "sofascore_stage_standings",
+    "sofascore_stage_substages"
+  ],
   "worldsbk-race-research": [
     "sofascore_stage",
     "sofascore_stage_categories",
