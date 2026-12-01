@@ -1420,6 +1420,26 @@
     "datasets_llms_item",
     "datasets_llms_search"
   ],
+  "nascar-race-research": [
+    "nascar_driver_standings",
+    "nascar_final_driver_standings",
+    "nascar_lap_averages",
+    "nascar_lap_notes",
+    "nascar_lap_times",
+    "nascar_live_feed",
+    "nascar_live_points",
+    "nascar_loop_data",
+    "nascar_manufacturer_standings",
+    "nascar_owner_standings",
+    "nascar_pit_stops",
+    "nascar_race_live_feed",
+    "nascar_race_weekend",
+    "nascar_races",
+    "nascar_schedule",
+    "nascar_season_races",
+    "nascar_series",
+    "nascar_tracks"
+  ],
   "horse-racing-research": [
     "draftkings_racing_race_info",
     "draftkings_racing_schedule",

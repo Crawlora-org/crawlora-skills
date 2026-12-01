@@ -181,11 +181,12 @@ self-contained and do not require the broader bundles to be installed.
 | [`fantasy-sports-research`](skills/fantasy-sports-research) | Dated fantasy contest formats, rules, slates, and provider-published projections. | FanDuel Research, DraftKings DFS and Pick6 |
 | [`german-amateur-football-research`](skills/german-amateur-football-research) | Local fixtures, clubs, competitions, tables, and player match records across German amateur football. | FUSSBALL.DE |
 | [`horse-racing-research`](skills/horse-racing-research) | Race cards, horse histories, track schedules, and dated results with provider IDs preserved. | FanDuel Racing, DraftKings Racing |
+| [`nascar-race-research`](skills/nascar-race-research) | NASCAR schedules, race weekends, standings, pit stops, and lap-level performance from source-published IDs. | NASCAR |
 | [`consumer-product-opportunity`](skills/consumer-product-opportunity) | Public demand, marketplace-supply, and customer-feedback signals for physical product launch hypotheses. | Amazon, AliExpress, Jumia, Google Trends, Reddit |
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **187 installable skills**. The Claude Code marketplace
+The repository contains **188 installable skills**. The Claude Code marketplace
 bundle includes **149 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
