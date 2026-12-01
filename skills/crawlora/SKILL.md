@@ -7,7 +7,7 @@ description: Fetches structured public web data through Crawlora's hosted REST A
 
 Crawlora is a hosted API that turns public websites into clean, normalized JSON.
 The current public-data catalog contains **5,333 tools across 571 platform
-groups**, and the repository ships 184 installable research skills. One API key gives
+groups**, and the repository ships 185 installable research skills. One API key gives
 you the endpoints in the bundled [catalog](reference/catalog.md) — search engines,
 marketplaces, social and video, finance and crypto, maps, app stores, media, and
 reviews — so an agent can fetch real data without running a browser, proxies, or
