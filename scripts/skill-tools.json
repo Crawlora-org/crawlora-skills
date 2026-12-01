@@ -1599,6 +1599,15 @@
     "formula1_team_season_results",
     "formula1_team_standings"
   ],
+  "formula-e-race-research": [
+    "sofascore_stage",
+    "sofascore_stage_categories",
+    "sofascore_stage_featured",
+    "sofascore_stage_schedule",
+    "sofascore_stage_seasons",
+    "sofascore_stage_standings",
+    "sofascore_stage_substages"
+  ],
   "fantasy-sports-research": [
     "draftkings_dfs_glossary",
     "draftkings_dfs_guide",
