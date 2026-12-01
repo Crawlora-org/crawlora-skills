@@ -967,6 +967,13 @@
     "kick_clip",
     "kick_video"
   ],
+  "wattpad-story-research": [
+    "wattpad_search",
+    "wattpad_story",
+    "wattpad_user",
+    "wattpad_categories",
+    "wattpad_languages"
+  ],
   "music-release-landscape": [
     "spotify_artists_search",
     "spotify_albums_search",

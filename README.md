@@ -53,6 +53,7 @@ see [`crawlora-mcp`](https://github.com/Crawlora-org/crawlora-mcp).)
 | [`kick-streamer-research`](skills/kick-streamer-research) | Discover public channels and compare timestamped live status, category presence, VOD metadata, and bounded clips. | Kick |
 | [`music-podcast-research`](skills/music-podcast-research) | Tracks/albums/artists/playlists, podcast shows/episodes, record pressings, SoundCloud track/user stats. | Spotify, Spotify Podcasts, Apple Podcasts, Discogs, SoundCloud |
 | [`book-research`](skills/book-research) | Book/author ratings and reviews, reading lists, audiobooks. | Goodreads, Apple Books |
+| [`wattpad-story-research`](skills/wattpad-story-research) | Personal, noncommercial Wattpad story discovery, metadata, and chapter counts; no chapter text. | Wattpad |
 | [`gaming-research`](skills/gaming-research) | Game pricing, reviews, player counts, deals, charts. | Steam, PlayStation Store, Roblox |
 | [`modrinth-research`](skills/modrinth-research) | Find Minecraft mods and modpacks, then verify game-version, loader, and dependency fit. | Modrinth |
 | [`anime-manga-research`](skills/anime-manga-research) | Title detail, characters, staff, rankings, airing schedule. | Anime, Manga |
@@ -182,8 +183,8 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **184 installable skills**. The Claude Code marketplace
-bundle includes **146 skills**; the narrower per-platform alternatives below remain
+The repository contains **185 installable skills**. The Claude Code marketplace
+bundle includes **147 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
 ### Per-platform skills
