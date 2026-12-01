@@ -878,6 +878,16 @@
     "playstation_product",
     "playstation_concept"
   ],
+  "itchio-game-jam-research": [
+    "itchio_jam_calendar",
+    "itchio_jams_options",
+    "itchio_jams_browse",
+    "itchio_jams_overview",
+    "itchio_jams_entries",
+    "itchio_jams_results_options",
+    "itchio_jams_results",
+    "itchio_jams_submission"
+  ],
   "podcast-topic-landscape": [
     "datasets_apple_podcasts_shows_facets",
     "datasets_apple_podcasts_shows_search",
