@@ -954,6 +954,19 @@
     "twitch_videos",
     "twitch_clips"
   ],
+  "kick-streamer-research": [
+    "kick_search_channels",
+    "kick_channel",
+    "kick_livestreams",
+    "kick_search_categories",
+    "kick_subcategories",
+    "kick_channel_videos",
+    "kick_channel_clips",
+    "kick_clips",
+    "kick_category_clips",
+    "kick_clip",
+    "kick_video"
+  ],
   "music-release-landscape": [
     "spotify_artists_search",
     "spotify_albums_search",
