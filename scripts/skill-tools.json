@@ -888,6 +888,20 @@
     "itchio_jams_results",
     "itchio_jams_submission"
   ],
+  "itchio-indie-game-research": [
+    "itchio_browse",
+    "itchio_browse_options",
+    "itchio_bundle",
+    "itchio_catalog",
+    "itchio_devlogs",
+    "itchio_project",
+    "itchio_project_data",
+    "itchio_project_devlog",
+    "itchio_sale",
+    "itchio_sales",
+    "itchio_search",
+    "itchio_tags"
+  ],
   "podcast-topic-landscape": [
     "datasets_apple_podcasts_shows_facets",
     "datasets_apple_podcasts_shows_search",

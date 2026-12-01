@@ -11,7 +11,7 @@
   "plugins": [
     {
       "name": "crawlora-skills",
-      "description": "148 Agent Skills for structured public web research through the Crawlora REST API, including AI-crawler readiness, physical-product opportunity research, public-company fundamentals comparison, business-location screening, sports, fantasy, horse racing, commerce, media, finance, and more. Additional per-platform skills are available through the skills CLI.",
+      "description": "149 Agent Skills for structured public web research through the Crawlora REST API, including AI-crawler readiness, physical-product opportunity research, public-company fundamentals comparison, business-location screening, sports, fantasy, horse racing, commerce, media, finance, and more. Additional per-platform skills are available through the skills CLI.",
       "source": "./",
       "homepage": "https://crawlora.net?utm_source=github&utm_medium=referral&utm_campaign=crawlora-skills",
       "repository": "https://github.com/Crawlora-org/crawlora-skills",
@@ -57,6 +57,7 @@
         "./skills/book-research",
         "./skills/gaming-research",
         "./skills/itchio-game-jam-research",
+        "./skills/itchio-indie-game-research",
         "./skills/modrinth-research",
         "./skills/anime-manga-research",
         "./skills/developer-oss-research",
