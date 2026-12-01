@@ -82,6 +82,7 @@ CATS[event-venue-research]="research,lifestyle,integrations"
 CATS[allrecipes-research]="research,lifestyle,integrations"
 CATS[clinical-trial-research]="research,knowledge,integrations"
 CATS[moto2-race-research]="research,lifestyle,integrations"
+CATS[worldsbk-race-research]="research,lifestyle,integrations"
 
 for name in "${(@ok)CATS}"; do
   echo "ClawHub: $name"
