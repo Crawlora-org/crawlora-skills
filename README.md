@@ -103,6 +103,7 @@ self-contained and do not require the broader bundles to be installed.
 |---|---|---|
 | [`cross-corpus-research`](skills/cross-corpus-research) | Bounded cited briefs across public web, papers, and indexed developer documentation with source revisions and partial-coverage reporting. | Public web, arXiv, Europe PMC, registered developer-document sources |
 | [`flashscore-match-analysis`](skills/flashscore-match-analysis) | Detailed match reports from covered Flashscore team and player statistics, lineups, momentum, sport-specific score feeds, and editorial evidence. | Flashscore |
+| [pokemon-tcg-metagame-research](skills/pokemon-tcg-metagame-research) | Compare Pokémon TCG tournament archetypes, results, format context, and representative decklists. | Limitless TCG |
 | [`medication-information-research`](skills/medication-information-research) | GoodRx-based medication and health information with review dates; safety-critical claims remain explicitly unverified without official source text. | GoodRx |
 | [`sports-team-player-research`](skills/sports-team-player-research) | Player and team dossiers with roster, career, match-log, transfer, and injury-history evidence kept source-qualified. | Flashscore |
 | [`google-maps-research`](skills/google-maps-research) | Current place lookups and comparisons, review samples, and photos. | Google Maps (four live tools) |
@@ -180,8 +181,8 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **182 installable skills**. The Claude Code marketplace
-bundle includes **144 skills**; the narrower per-platform alternatives below remain
+The repository contains **183 installable skills**. The Claude Code marketplace
+bundle includes **145 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
 ### Per-platform skills

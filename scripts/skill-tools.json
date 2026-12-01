@@ -1725,5 +1725,19 @@
     "spothero_transient_search",
     "spothero_facility_details",
     "spothero_facility_reviews"
+  ],
+  "pokemon-tcg-metagame-research": [
+    "limitless_filters",
+    "limitless_tournaments",
+    "limitless_tournament",
+    "limitless_tournament_statistics",
+    "limitless_decks",
+    "limitless_deck",
+    "limitless_deck_cards",
+    "limitless_decklists",
+    "limitless_decklist",
+    "limitless_online_metagame_filters",
+    "limitless_online_metagame",
+    "limitless_online_tournaments"
   ]
 }
