@@ -184,13 +184,14 @@ self-contained and do not require the broader bundles to be installed.
 | [`horse-racing-research`](skills/horse-racing-research) | Race cards, horse histories, track schedules, and dated results with provider IDs preserved. | FanDuel Racing, DraftKings Racing |
 | [`nascar-race-research`](skills/nascar-race-research) | NASCAR schedules, race weekends, standings, pit stops, and lap-level performance from source-published IDs. | NASCAR |
 | [`motogp-race-research`](skills/motogp-race-research) | MotoGP calendars, entries, grids, session results, standings, rider profiles, and circuit records. | MotoGP |
+| [`wrc-rally-research`](skills/wrc-rally-research) | WRC calendars, rally itineraries, stage classifications, driver progress, and season standings with the source's stage and competition IDs. | WRC (SofaScore) |
 | [`pgatour-research`](skills/pgatour-research) | PGA Tour calendars, fields, leaderboards, player records, and hole-level scoring with tour and season context. | PGA Tour, Champions, Korn Ferry, PGA Tour Americas |
 | [`wta-tennis-research`](skills/wta-tennis-research) | WTA rankings, tournament draws and schedules, player records, and match-level results. | WTA |
 | [`consumer-product-opportunity`](skills/consumer-product-opportunity) | Public demand, marketplace-supply, and customer-feedback signals for physical product launch hypotheses. | Amazon, AliExpress, Jumia, Google Trends, Reddit |
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **192 installable skills**. The Claude Code marketplace
+The repository contains **193 installable skills**. The Claude Code marketplace
 bundle includes **149 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 

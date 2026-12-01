@@ -1512,6 +1512,16 @@
     "motogp_teams",
     "motogp_world_standings"
   ],
+  "wrc-rally-research": [
+    "sofascore_stage",
+    "sofascore_stage_categories",
+    "sofascore_stage_driver_performance",
+    "sofascore_stage_featured",
+    "sofascore_stage_schedule",
+    "sofascore_stage_seasons",
+    "sofascore_stage_standings",
+    "sofascore_stage_substages"
+  ],
   "nascar-race-research": [
     "nascar_driver_standings",
     "nascar_final_driver_standings",
