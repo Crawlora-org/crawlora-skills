@@ -1989,5 +1989,24 @@
     "limitless_online_metagame_filters",
     "limitless_online_metagame",
     "limitless_online_tournaments"
+  ],
+  "esports-tournament-research": [
+    "bo3_tournaments",
+    "bo3_match_history",
+    "bo3_match",
+    "bo3_match_games",
+    "bo3_match_players",
+    "bo3_team_stats",
+    "bo3_team_rankings",
+    "bo3_team_ranking_dates",
+    "bo3_player_leaderboard",
+    "bo3_player_stats",
+    "lolesports_leagues",
+    "lolesports_tournaments",
+    "lolesports_schedule",
+    "lolesports_standings",
+    "lolesports_completed_events",
+    "lolesports_event",
+    "lolesports_game_details"
   ]
 }
