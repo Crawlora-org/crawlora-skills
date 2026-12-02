@@ -51,6 +51,9 @@ see [`crawlora-mcp`](https://github.com/Crawlora-org/crawlora-mcp).)
 | [`speedrun-record-research`](skills/speedrun-record-research) | Compare attributed category and level records with native timing methods and rules preserved. | Speedrun.com |
 | [`magic-metagame-research`](skills/magic-metagame-research) | Format metagames, event placements, and representative decks for personal tournament preparation. | MTGGoldfish |
 | [`short-drama-catalog-research`](skills/short-drama-catalog-research) | Resolve series and language editions, compare episode metadata, and browse platform rankings. | ReelShort, DramaBox |
+| [`community-event-discovery`](skills/community-event-discovery) | Discover public meetups, workshops, and conference side events across city, topic, and organizer calendars. | Luma |
+| [`fc27-evolution-research`](skills/fc27-evolution-research) | Compare Ultimate Team Evolution requirements, expiry, costs, tasks, and published upgrades. | FUT.GG |
+| [`webtoon-reading-discovery`](skills/webtoon-reading-discovery) | Discover completed or regularly updated series by catalog language and compare public episode schedules. | WEBTOON |
 | [`lichess-game-research`](skills/lichess-game-research) | Research public player game histories, chess records, ratings, and tournament broadcasts. | Lichess |
 | [`football-match-performance-analysis`](skills/football-match-performance-analysis) | Sourced post-match football/soccer performance reports from SofaScore event statistics, incidents, and lineups. | SofaScore |
 | [`twitch-research`](skills/twitch-research) | Channel profile/live status, streams by game, clips, VODs, search, top games, team rosters, VOD chat replay. | Twitch |
@@ -201,8 +204,8 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **203 installable skills**. The Claude Code marketplace
-bundle includes **153 skills**; the narrower per-platform alternatives below remain
+The repository contains **206 installable skills**. The Claude Code marketplace
+bundle includes **156 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
 ### Per-platform skills

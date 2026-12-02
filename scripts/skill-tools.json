@@ -2041,5 +2041,28 @@
     "speedrun_level_leaderboard",
     "speedrun_run",
     "speedrun_catalog"
+  ],
+  "community-event-discovery": [
+    "luma_places",
+    "luma_place_events",
+    "luma_categories",
+    "luma_category_events",
+    "luma_place_calendars",
+    "luma_calendar",
+    "luma_calendar_events",
+    "luma_event"
+  ],
+  "fc27-evolution-research": [
+    "futgg_fc27_evolutions",
+    "futgg_fc27_evolution",
+    "futgg_fc27_players"
+  ],
+  "webtoon-reading-discovery": [
+    "webtoon_locales",
+    "webtoon_search",
+    "webtoon_originals",
+    "webtoon_canvas",
+    "webtoon_series",
+    "webtoon_episodes_feed"
   ]
 }
