@@ -47,6 +47,7 @@ see [`crawlora-mcp`](https://github.com/Crawlora-org/crawlora-mcp).)
 | [`spothero-parking-research`](skills/spothero-parking-research) | Compare time-bounded airport, event, and nearby parking listings without booking. | SpotHero |
 | [`podcast-discovery-research`](skills/podcast-discovery-research) | Podcast show, episode, chart, ranking, and related-program discovery. | Apple Podcasts, Spotify Podcasts |
 | [`sports-scores-research`](skills/sports-scores-research) | Live scores, standings, rosters, player/team stats, boxscores, odds, endurance routes. | ESPN, SofaScore, MLB, Strava, DraftKings Sportsbook, Cricinfo, Sportskeeda |
+| [`esports-tournament-research`](skills/esports-tournament-research) | Game-specific tournament schedules, brackets, results, team comparisons, and bounded player statistics. | BO3.gg, LoL Esports |
 | [`lichess-game-research`](skills/lichess-game-research) | Research public player game histories, chess records, ratings, and tournament broadcasts. | Lichess |
 | [`football-match-performance-analysis`](skills/football-match-performance-analysis) | Sourced post-match football/soccer performance reports from SofaScore event statistics, incidents, and lineups. | SofaScore |
 | [`twitch-research`](skills/twitch-research) | Channel profile/live status, streams by game, clips, VODs, search, top games, team rosters, VOD chat replay. | Twitch |
@@ -197,8 +198,8 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **199 installable skills**. The Claude Code marketplace
-bundle includes **149 skills**; the narrower per-platform alternatives below remain
+The repository contains **200 installable skills**. The Claude Code marketplace
+bundle includes **150 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
 ### Per-platform skills
