@@ -334,7 +334,12 @@
     "ticketmaster_attraction_events",
     "ticketweb_search",
     "ticketweb_event",
-    "ticketweb_venue"
+    "ticketweb_venue",
+    "songkick_search",
+    "songkick_metro_calendar",
+    "songkick_artist_calendar",
+    "songkick_venue_calendar",
+    "songkick_event"
   ],
   "hiring-demand-analysis": [
     "datasets_jobs_search",
@@ -2008,5 +2013,33 @@
     "lolesports_completed_events",
     "lolesports_event",
     "lolesports_game_details"
+  ],
+  "short-drama-catalog-research": [
+    "reelshort_search",
+    "reelshort_movie",
+    "reelshort_home",
+    "dramabox_search",
+    "dramabox_drama",
+    "dramabox_rank"
+  ],
+  "magic-metagame-research": [
+    "mtggoldfish_filters",
+    "mtggoldfish_metagame",
+    "mtggoldfish_tournaments",
+    "mtggoldfish_tournament",
+    "mtggoldfish_archetype",
+    "mtggoldfish_deck"
+  ],
+  "speedrun-record-research": [
+    "speedrun_games",
+    "speedrun_categories",
+    "speedrun_category_variables",
+    "speedrun_game_leaderboard",
+    "speedrun_levels",
+    "speedrun_level_categories",
+    "speedrun_level_variables",
+    "speedrun_level_leaderboard",
+    "speedrun_run",
+    "speedrun_catalog"
   ]
 }

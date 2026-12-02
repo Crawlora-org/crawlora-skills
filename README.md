@@ -48,6 +48,9 @@ see [`crawlora-mcp`](https://github.com/Crawlora-org/crawlora-mcp).)
 | [`podcast-discovery-research`](skills/podcast-discovery-research) | Podcast show, episode, chart, ranking, and related-program discovery. | Apple Podcasts, Spotify Podcasts |
 | [`sports-scores-research`](skills/sports-scores-research) | Live scores, standings, rosters, player/team stats, boxscores, odds, endurance routes. | ESPN, SofaScore, MLB, Strava, DraftKings Sportsbook, Cricinfo, Sportskeeda |
 | [`esports-tournament-research`](skills/esports-tournament-research) | Game-specific tournament schedules, brackets, results, team comparisons, and bounded player statistics. | BO3.gg, LoL Esports |
+| [`speedrun-record-research`](skills/speedrun-record-research) | Compare attributed category and level records with native timing methods and rules preserved. | Speedrun.com |
+| [`magic-metagame-research`](skills/magic-metagame-research) | Format metagames, event placements, and representative decks for personal tournament preparation. | MTGGoldfish |
+| [`short-drama-catalog-research`](skills/short-drama-catalog-research) | Resolve series and language editions, compare episode metadata, and browse platform rankings. | ReelShort, DramaBox |
 | [`lichess-game-research`](skills/lichess-game-research) | Research public player game histories, chess records, ratings, and tournament broadcasts. | Lichess |
 | [`football-match-performance-analysis`](skills/football-match-performance-analysis) | Sourced post-match football/soccer performance reports from SofaScore event statistics, incidents, and lineups. | SofaScore |
 | [`twitch-research`](skills/twitch-research) | Channel profile/live status, streams by game, clips, VODs, search, top games, team rosters, VOD chat replay. | Twitch |
@@ -133,7 +136,7 @@ self-contained and do not require the broader bundles to be installed.
 | [`chrome-extension-research`](skills/chrome-extension-research) | Extension comparisons with adoption, publisher-change, permission, and privacy evidence. | Chrome Web Store live tools and stored extension history |
 | [`steam-market-opportunity-research`](skills/steam-market-opportunity-research) | Comparable-game studies, activity histories, pricing, and player-feedback hypotheses. | Steam live tools, game/chart/player-count/review/news datasets |
 | [`crowdfunding-campaign-research`](skills/crowdfunding-campaign-research) | Dated campaign benchmarks, creator milestones, and sampled backer concerns. | Kickstarter discovery, project details, updates, comments |
-| [`event-venue-research`](skills/event-venue-research) | Event calendars and venue comparisons with timing, fee, and availability context. | Ticketmaster and TicketWeb |
+| [`event-venue-research`](skills/event-venue-research) | Event calendars and venue comparisons with timing, fee, and availability context. | Ticketmaster, TicketWeb, Songkick |
 | [`hiring-demand-analysis`](skills/hiring-demand-analysis) | Cohort-based hiring snapshots, skill demand, employer concentration, and qualified salary comparisons. | Jobs dataset, corpus facets, company and posting details |
 | [`restaurant-menu-benchmarking`](skills/restaurant-menu-benchmarking) | Branch- and order-mode-aware comparisons of dishes, bundles, menu breadth, and displayed prices. | DoorDash, Uber Eats, Chipotle, McDonald's |
 | [`retail-assortment-gap-analysis`](skills/retail-assortment-gap-analysis) | Catalog coverage ledgers, matched product/variant matrices, and qualified assortment gaps. | Shopify, Target, IKEA |
@@ -198,8 +201,8 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **200 installable skills**. The Claude Code marketplace
-bundle includes **150 skills**; the narrower per-platform alternatives below remain
+The repository contains **203 installable skills**. The Claude Code marketplace
+bundle includes **153 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
 ### Per-platform skills
