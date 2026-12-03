@@ -105,10 +105,13 @@ web/Creative Center routes:
   effects/sticker asset catalogue. Both are large, unpaged snapshots with no
   filters. Use them for catalogue metadata, not trend ranking, current usage,
   or real-world price claims from `diamond_count`.
-- Mobile hashtag detail requires a configured app session. Without a session,
-  popular hashtag posts are only populated through US egress; use `fresh` for
-  newest posts and treat an empty out-of-region popular page as unavailable
-  coverage rather than zero hashtag activity.
+- Mobile hashtag detail requires a configured app session. Mobile hashtag posts
+  come at most 20 videos to a page, and a page may be short while more remain,
+  so continue with the returned `cursor` while `has_more` is true.
+  `sort=fresh` and `sort=popular` currently return the same list, which is not
+  newest-first, so read `create_time`. The `popular` request is
+  region-sensitive; treat an empty page as unavailable coverage rather than
+  zero hashtag activity.
 
 ```sh
 scripts/crawlora.sh /tiktok/mobile/music/trending count=10
