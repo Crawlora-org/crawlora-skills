@@ -87,8 +87,10 @@ web/Creative Center routes:
 - `/tiktok/mobile/music/trending` and `/music/pick` return sound-chart surfaces;
   use a returned `music_id` with `/music/posts` for videos using that sound.
   `music/posts` accepts `count` for compatibility but upstream chooses its page
-  size, so continue with the returned cursor. `/music/related` starts from a
-  video `aweme_id`.
+  size, so continue with the returned cursor. Its `sort=fresh` and
+  `sort=popular` currently return the same videos in the same order, which is
+  not newest-first, so read `create_time`. `/music/related` starts from a video
+  `aweme_id`.
 - `/tiktok/mobile/music/beats` returns one measured sound-chart page without
   paging fields; `count` is not a verified page-size control. `/music/collections`
   returns a first-page collection feed; its advertised cursor is not reusable,
