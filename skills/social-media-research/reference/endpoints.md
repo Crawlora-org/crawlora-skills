@@ -129,8 +129,8 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `tiktok_mobile_hashtag_posts`
 
 - **HTTP:** `GET /tiktok/mobile/hashtag/posts`
-- **What:** Retrieve videos for a TikTok hashtag. Lists videos for one hashtag name as the mobile app returns them (`aweme_list` with author, music and statistics), plus `cursor` and `has_more`. `sort=fresh` is the newest list and works from any measured egress; `sort=popular` is the hot list and only answers from a US egress.
-- **Params:** `count` (integer, optional) — Videos per page (max 50); `cursor` (integer, optional) — Pagination cursor; `name` (string, **required**) — Hashtag name without the leading #; `sort` (string, optional) — Listing: fresh (newest) or popular (hot)
+- **What:** Retrieve videos for a TikTok hashtag. Lists videos for one hashtag name as the mobile app returns them (`aweme_list` with author, music and statistics), plus `cursor` and `has_more`. A page holds at most 20 videos, and can hold fewer than `count` while `has_more` is true, so continue with the returned `cursor`. TikTok decides the order: `sort=fresh` and `sort=popular` currently return the same list, and it is not in publication order, so read `create_time` on each video rather than treating the first rows as the newest.
+- **Params:** `count` (integer, optional) — Videos per page. TikTok serves at most 20; values from 21 to 50 are accepted but return no more than 20; `cursor` (integer, optional) — Pagination cursor; `name` (string, **required**) — Hashtag name without the leading #; `sort` (string, optional) — Upstream listing to request. TikTok currently returns the same list, not in publication order, for both values
 
 ### `tiktok_mobile_hashtags`
 
