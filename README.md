@@ -126,6 +126,7 @@ self-contained and do not require the broader bundles to be installed.
 | [`tiktok-trend-research`](skills/tiktok-trend-research) | Country-, period-, and surface-aware TikTok trend briefs across Creative Center, hashtags, Explore, mobile feeds, sounds, and effects. | TikTok web, Creative Center, mobile API |
 | [`tiktok-creator-research`](skills/tiktok-creator-research) | TikTok-only public creator vetting with bounded content samples. | TikTok profiles, posts, videos, comments |
 | [`competitor-intelligence`](skills/competitor-intelligence) | Sourced competitor briefs and comparisons of positioning, pricing, reviews, and hiring signals. | Company websites, Product Hunt, Similarweb, Trustpilot, Capterra, jobs dataset |
+| [`decision-maker-prospecting`](skills/decision-maker-prospecting) | Account rows with a named decision maker, a deliverability-checked email when one can be established, and a dated why-now signal. | Google Maps, website contact crawl, email verification, ATS hiring signals, tech stack |
 | [`techstack-prospecting`](skills/techstack-prospecting) | Technology-qualified domain shortlists with freshness and live validation evidence. | Techstack dataset, website technology detection, brand and web tools |
 | [`customer-feedback-analysis`](skills/customer-feedback-analysis) | Sample-aware review themes, counts, excerpts, and product improvement hypotheses. | App Store, Google Play, Trustpilot, Capterra, Adidas, Reddit, stored app reviews |
 | [`google-trends-research`](skills/google-trends-research) | Comparable search-interest series, regional interest, related queries, and trending topics. | Google Trends (eleven tools) |
@@ -204,8 +205,8 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **206 installable skills**. The Claude Code marketplace
-bundle includes **156 skills**; the narrower per-platform alternatives below remain
+The repository contains **207 installable skills**. The Claude Code marketplace
+bundle includes **157 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
 ### Per-platform skills
