@@ -1,7 +1,7 @@
 {
   "name": "crawlora",
-  "version": "1.0.15",
-  "description": "206 Crawlora Agent Skills for structured public web data (search, e-commerce, social, finance, maps, app stores, media, reviews), plus the hosted Crawlora MCP server.",
+  "version": "1.0.16",
+  "description": "207 Crawlora Agent Skills for structured public web data (search, e-commerce, social, finance, maps, app stores, media, reviews), plus the hosted Crawlora MCP server.",
   "author": {
     "name": "Crawlora",
     "url": "https://crawlora.net"

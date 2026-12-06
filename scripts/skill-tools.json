@@ -2064,5 +2064,19 @@
     "webtoon_canvas",
     "webtoon_series",
     "webtoon_episodes_feed"
+  ],
+  "decision-maker-prospecting": [
+    "google_map_search",
+    "google_map_place",
+    "contact",
+    "email_verify",
+    "extract",
+    "web_scrape",
+    "web_techstack",
+    "jobs_hiring_signals",
+    "jobs_greenhouse_board",
+    "jobs_lever_postings",
+    "jobs_ashby_board",
+    "jobs_workable_postings"
   ]
 }
