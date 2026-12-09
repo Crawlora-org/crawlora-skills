@@ -6,7 +6,7 @@ Endpoints this skill uses, grouped by platform. Call them via `scripts/crawlora.
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**36 endpoints across 4 platform group(s).**
+**38 endpoints across 4 platform group(s).**
 
 ## Yelp (8)
 
@@ -162,13 +162,19 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Discover Better Business Bureau search filters. Returns the live sort, category, and state/province values BBB currently advertises for one context. Supply query and location for text search, or category_url for the exact category-browse context; do not combine these modes. Category IDs and state/province codes are query-scoped; call this endpoint again when the search context changes. Static accepted values are country USA or CAN; sort Relevance, Distance, Rating, AToZ, or ZToA; distance 5, 10, 25, 50, or 100 miles; rating A, B, C, D, or F.
 - **Params:** `accredited` (boolean, optional) — Only BBB-accredited businesses; `category_id` (array, optional) — Selected category IDs previously returned for this search context; `category_url` (string, optional) — BBB category browse URL; use instead of query and location; `country` (string, optional) — BBB country code; `distance` (string, optional) — Maximum distance in miles; omit for all distances; `get_quote` (boolean, optional) — Only businesses offering quote requests; `location` (string, optional) — City and state/province or ZIP code; use with query when category_url is omitted; `page` (integer, optional) — Result page, default 1; `query` (string, optional) — Business name or category/service keyword; use with location when category_url is omitted; `rating` (array, optional) — Selected rating values; `service_area` (boolean, optional) — Only businesses serving the searched area; `sort` (string, optional) — Sort order; `state` (array, optional) — Selected state/province codes previously returned for this search context
 
-## Trustpilot (7)
+## Trustpilot (9)
 
 ### `trustpilot_business`
 
 - **HTTP:** `GET /trustpilot/business/{slug}`
 - **What:** Get Trustpilot business profile. Returns a Trustpilot business profile by `slug`, such as `openai.com`. The profile has the name, `trust_score`, `review_count`, rating histogram, review summary and topics, categories, claimed status, website URL, reply metrics, company activity and verification flags, and an about section with description and contact details.
 - **Params:** `slug` (string, **required**) — Trustpilot business slug
+
+### `trustpilot_business_latest_reviews`
+
+- **HTTP:** `GET /trustpilot/business/{slug}/latest-reviews`
+- **What:** Get the newest Trustpilot reviews of a business. Returns up to 100 of a business's newest reviews in about a second, with optional star and language filters. Only businesses whose Trustpilot plan includes a review widget publish them; others answer 404 and can be read with the business reviews route. There is no pagination.
+- **Params:** `language` (string, optional) — Comma-separated two-letter lowercase ISO 639-1 review languages; `limit` (integer, optional) — Number of newest reviews, 1 to 100; `slug` (string, **required**) — Trustpilot business slug (the business domain); `stars` (string, optional) — Comma-separated star ratings from 1 to 5
 
 ### `trustpilot_business_related`
 
@@ -187,6 +193,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /trustpilot/business-units/search`
 - **What:** Search Trustpilot business units. Searches Trustpilot for businesses matching a query, for a country (default `US`), with `page` and `page_size` (default 20, max 100). Each result has the display name, identifying name, TrustScore, star rating, review count, categories, website, email, phone, address and Trustpilot URL; `total_hits` gives the full match count.
 - **Params:** `country` (string, optional) — Two-letter country code; defaults to US; `page` (integer, optional) — 1-based page number; defaults to 1; `page_size` (integer, optional) — Results per page; defaults to 20, maximum 100; `q` (string, **required**) — Search query
+
+### `trustpilot_business_summary`
+
+- **HTTP:** `GET /trustpilot/business/{slug}/summary`
+- **What:** Get a fast Trustpilot business summary. Returns a business's TrustScore, star rating, review count, star histogram, review topics and listed locations in about a second. Read from the sources Trustpilot publishes for embedding, so it has fewer fields than the business profile route, and answers 404 for the few businesses that publish no widget data.
+- **Params:** `slug` (string, **required**) — Trustpilot business slug (the business domain)
 
 ### `trustpilot_categories`
 
