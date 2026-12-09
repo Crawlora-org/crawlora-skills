@@ -34,8 +34,12 @@ normalized JSON from the Crawlora API — no scraping review-site pages.
    cover browsing/trending.
 2. **Trustpilot** — `/trustpilot/business-units/search` (`q`) to find a
    business `slug`; `/trustpilot/business/{slug}` for the profile (+
-   `/reviews`, `/related`). `/trustpilot/categories` / `/categories/search`
-   browse by industry.
+   `/reviews`, `/related`). For a quick read, `/trustpilot/business/{slug}/summary`
+   returns the TrustScore, star rating, review count, star histogram and
+   review topics, and `/trustpilot/business/{slug}/latest-reviews` returns the
+   newest reviews (up to 100, no paging) with optional `stars` and `language`
+   filters. `/trustpilot/categories` / `/categories/search` browse by
+   industry.
 3. **TrustMRR** — `/trustmrr/startups` to browse, or `/trustmrr/startup/{slug}`
    for one company's payment-provider-verified revenue profile (see also
    the `crawlora-datasets` skill's `trustmrr` dataset for bulk/aggregate
@@ -69,6 +73,8 @@ scripts/crawlora.sh /producthunt/search query="AI coding assistant" | jq '.'
 # Trustpilot:
 scripts/crawlora.sh /trustpilot/business-units/search q="acmecorp.com" | jq '.'
 scripts/crawlora.sh /trustpilot/business/acmecorp.com/reviews | jq '.'
+scripts/crawlora.sh /trustpilot/business/acmecorp.com/summary | jq '.'
+scripts/crawlora.sh /trustpilot/business/acmecorp.com/latest-reviews stars=1,2 limit=20 | jq '.'
 
 # TrustMRR:
 scripts/crawlora.sh /trustmrr/leaderboard | jq '.'
@@ -119,6 +125,11 @@ skill uses.
 - **Trustpilot's `slug` is usually the business's domain** (e.g.
   `acmecorp.com`), not a display name — resolve via
   `/trustpilot/business-units/search` if unsure.
+- **`/summary` and `/latest-reviews` read the data Trustpilot publishes for
+  embedding.** They are fast but have fewer fields than the profile route, and
+  they answer `404` for a business that publishes no review widget (for
+  example `openai.com` for `/latest-reviews`) — read those with
+  `/trustpilot/business/{slug}` and `/reviews` instead.
 - **Kickstarter's `creator`+`slug` are the two path segments of a project
   URL** (`kickstarter.com/projects/{creator}/{slug}`) — copy them directly
   from a campaign link or a `/kickstarter/discover` result rather than

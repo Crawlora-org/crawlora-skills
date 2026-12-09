@@ -6,7 +6,7 @@ Endpoints this skill uses, grouped by platform. Call them via `scripts/crawlora.
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**49 endpoints across 6 platform group(s).**
+**51 endpoints across 6 platform group(s).**
 
 ## ProductHunt (11)
 
@@ -120,13 +120,19 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** List all TrustMRR startups. Returns a paginated list of every startup in the TrustMRR directory. Each entry is a slug you can pass to /trustmrr/startup/{slug} for the full verified profile — together these two endpoints let you enumerate the entire directory.
 - **Params:** `page` (integer, optional) — 1-based page number (default 1); `page_size` (integer, optional) — Items per page (default 100, max 1000)
 
-## Trustpilot (7)
+## Trustpilot (9)
 
 ### `trustpilot_business`
 
 - **HTTP:** `GET /trustpilot/business/{slug}`
 - **What:** Get Trustpilot business profile. Returns a Trustpilot business profile by `slug`, such as `openai.com`. The profile has the name, `trust_score`, `review_count`, rating histogram, review summary and topics, categories, claimed status, website URL, reply metrics, company activity and verification flags, and an about section with description and contact details.
 - **Params:** `slug` (string, **required**) — Trustpilot business slug
+
+### `trustpilot_business_latest_reviews`
+
+- **HTTP:** `GET /trustpilot/business/{slug}/latest-reviews`
+- **What:** Get the newest Trustpilot reviews of a business. Returns up to 100 of a business's newest reviews in about a second, with optional star and language filters. Only businesses whose Trustpilot plan includes a review widget publish them; others answer 404 and can be read with the business reviews route. There is no pagination.
+- **Params:** `language` (string, optional) — Comma-separated two-letter lowercase ISO 639-1 review languages; `limit` (integer, optional) — Number of newest reviews, 1 to 100; `slug` (string, **required**) — Trustpilot business slug (the business domain); `stars` (string, optional) — Comma-separated star ratings from 1 to 5
 
 ### `trustpilot_business_related`
 
@@ -145,6 +151,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /trustpilot/business-units/search`
 - **What:** Search Trustpilot business units. Searches Trustpilot for businesses matching a query, for a country (default `US`), with `page` and `page_size` (default 20, max 100). Each result has the display name, identifying name, TrustScore, star rating, review count, categories, website, email, phone, address and Trustpilot URL; `total_hits` gives the full match count.
 - **Params:** `country` (string, optional) — Two-letter country code; defaults to US; `page` (integer, optional) — 1-based page number; defaults to 1; `page_size` (integer, optional) — Results per page; defaults to 20, maximum 100; `q` (string, **required**) — Search query
+
+### `trustpilot_business_summary`
+
+- **HTTP:** `GET /trustpilot/business/{slug}/summary`
+- **What:** Get a fast Trustpilot business summary. Returns a business's TrustScore, star rating, review count, star histogram, review topics and listed locations in about a second. Read from the sources Trustpilot publishes for embedding, so it has fewer fields than the business profile route, and answers 404 for the few businesses that publish no widget data.
+- **Params:** `slug` (string, **required**) — Trustpilot business slug (the business domain)
 
 ### `trustpilot_categories`
 
