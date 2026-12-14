@@ -1,6 +1,7 @@
 ---
 name: tiktok-trend-research
 description: Build evidence-backed TikTok trend briefs from current feeds, Creative Center rankings, hashtag data, and Explore categories through Crawlora. Use for trend discovery, country/period comparisons, and topic or hashtag momentum; use tiktok-ad-research for paid-ad analysis.
+allowed-tools: Bash(scripts/crawlora.sh:*)
 ---
 
 # TikTok trend research
