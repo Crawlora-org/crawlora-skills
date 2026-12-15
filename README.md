@@ -48,6 +48,16 @@ see [`crawlora-mcp`](https://github.com/Crawlora-org/crawlora-mcp).)
 | [`podcast-discovery-research`](skills/podcast-discovery-research) | Podcast show, episode, chart, ranking, and related-program discovery. | Apple Podcasts, Spotify Podcasts |
 | [`sports-scores-research`](skills/sports-scores-research) | Live scores, standings, rosters, player/team stats, boxscores, odds, endurance routes. | ESPN, SofaScore, MLB, Strava, DraftKings Sportsbook, Cricinfo, Sportskeeda |
 | [`esports-tournament-research`](skills/esports-tournament-research) | Game-specific tournament schedules, brackets, results, team comparisons, and bounded player statistics. | BO3.gg, LoL Esports |
+| [`fortnite-island-analytics`](skills/fortnite-island-analytics) | Compare public island engagement and genre ranks. | Fortnite |
+| [`pokemon-go-event-planner`](skills/pokemon-go-event-planner) | Build a local Pokémon GO event and raid agenda. | Serebii |
+| [`pokemon-team-research`](skills/pokemon-team-research) | Compare team roles, abilities and learnsets by game edition. | Serebii |
+| [`mtg-card-legality`](skills/mtg-card-legality) | Check Magic card format status and published rulings. | Scryfall |
+| [`valorant-team-analysis`](skills/valorant-team-analysis) | Compare VALORANT team records by map and side. | VLR.gg |
+| [`salary-benchmark-research`](skills/salary-benchmark-research) | Compare reported base pay and total compensation for similar roles. | Levels.fyi |
+| [`flight-price-calendar`](skills/flight-price-calendar) | Find lower-priced travel dates using indicative fares. | Skyscanner |
+| [`f1-race-strategy-analysis`](skills/f1-race-strategy-analysis) | Analyze Formula 1 tyre stints, lap pace and pit stops. | OpenF1 |
+| [`camera-lens-comparison`](skills/camera-lens-comparison) | Compare camera bodies and lenses with source specifications. | DPReview |
+| [`meme-origin-research`](skills/meme-origin-research) | Trace a meme’s earliest documented appearance and later spread. | Know Your Meme |
 | [`steam-achievement-planner`](skills/steam-achievement-planner) | Plan achievement runs with spoiler-light cutoff warnings. | Steam |
 | [`rdr2-completion-tracker`](skills/rdr2-completion-tracker) | Track progress against story-mode completion requirements. | GTABase |
 | [`rdr2-horse-finder`](skills/rdr2-horse-finder) | Compare horse coats and chapter availability. | GTABase |
@@ -220,8 +230,8 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **222 installable skills**. The Claude Code marketplace
-bundle includes **172 skills**; the narrower per-platform alternatives below remain
+The repository contains **232 installable skills**. The Claude Code marketplace
+bundle includes **182 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
 ### Per-platform skills

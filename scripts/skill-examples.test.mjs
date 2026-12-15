@@ -252,3 +252,92 @@ test("RDR2 example preserves unknown progress and distinct bounty IDs", () => {
   assert.deepEqual(JSON.parse(result.stdout), {met:[],remaining:[
     {name:"Stranger missions", needed:3}, {name:"Bounties",needed:3}],unverified:["Chance encounters"]});
 });
+
+test("discovery skills execute their documented GET examples with catalog parameters", () => {
+  const names = ["fortnite-island-analytics", "pokemon-go-event-planner", "pokemon-team-research",
+    "mtg-card-legality", "valorant-team-analysis", "salary-benchmark-research", "flight-price-calendar",
+    "f1-race-strategy-analysis", "camera-lens-comparison", "meme-origin-research"];
+  const selected = JSON.parse(readFileSync(join(root, "scripts/skill-tools.json"), "utf8"));
+  const dir = mkdtempSync(join(tmpdir(), "discovery-skills-"));
+  try {
+    writeFileSync(join(dir, "curl"), '#!/bin/bash\nprintf "%s\\n" "$@"\n', {mode:0o755});
+    const env = {PATH: dir + ":" + process.env.PATH, CRAWLORA_API_KEY:"dummy"};
+    for (const name of names) {
+      const cwd = join(root, "skills", name);
+      const tools = catalog.filter(t => selected[name].includes(t.name));
+      const used = new Set();
+      const examples = readFileSync(join(cwd, "SKILL.md"), "utf8").split("\n")
+        .filter(line => line.startsWith("scripts/crawlora.sh "));
+      for (const line of examples) {
+        const r = spawnSync("/bin/bash", ["-c", line], {cwd, env, encoding:"utf8"});
+        assert.equal(r.status, 0, r.stderr);
+        const args = r.stdout.trim().split("\n");
+        const path = args.at(-1).replace("https://api.crawlora.net/api/v1", "");
+        const tool = tools.find(t => t._http.method === "GET" &&
+          new RegExp("^" + t._http.path.replace(/\{[^}]+\}/g, "[^/]+") + "$").test(path));
+        assert.ok(tool, line);
+        used.add(tool.name);
+        const keys = args.filter((_, i) => args[i-1] === "--data-urlencode").map(pair => pair.split("=")[0]);
+        for (const key of keys) assert.ok(tool._http.query.includes(key), line + " " + key);
+        for (const key of tool.inputSchema.required ?? []) {
+          assert.ok(keys.includes(key) || tool._http.path.includes("{" + key + "}"), line + " missing " + key);
+        }
+      }
+      assert.deepEqual([...used].sort(), [...selected[name]].sort());
+      const denied = spawnSync("scripts/crawlora.sh", ["/steam/achievements", "appid=440"], {cwd, env});
+      assert.notEqual(denied.status, 0);
+      assert.equal(denied.stdout.length, 0);
+    }
+  } finally { rmSync(dir, {recursive:true, force:true}); }
+});
+
+test("calendar helper keeps trip basis, filters weekends and excludes unpriced dates", () => {
+  const data = {origin:"A",destination:"B",market:"UK",currency:"GBP",trip_type:"return",fixed_departure:true,
+    days:[{date:"2027-01-01",price:1},{date:"2027-01-02",price:130},{date:"2027-01-02",price:120},
+      {date:"2027-01-03",price:null},{date:"2027-01-09",price:90}]};
+  const run = () => offlineGameHelper("flight-price-calendar","dates.py",{data},
+    ["2027-01-01","2027-01-09","--weekends"]);
+  const r = run();
+  assert.equal(r.status,0,r.stderr);
+  const summary = JSON.parse(r.stdout);
+  assert.equal(summary.unpriced_days,1);
+  assert.equal(summary.fixed_departure,true);
+  assert.deepEqual(summary.cheapest.map(d=>d.price),[90,120]);
+  data.days[1].currency="USD";
+  assert.notEqual(run().status,0);
+});
+
+test("salary cohort excludes duplicates and mismatched units and suppresses sparse percentiles", () => {
+  const row = {country_id:254,job_family_slug:"engineer",level:"L4",salary_format:"gross",
+    employment_type:"full_time",comp_perspective:"employee",user_currency:"USD",base_salary_currency:"USD"};
+  const rows = [1,2,3,4,5].map(i=>({...row,uuid:"sample-"+i,base_salary:100*i,
+    total_compensation:i===1 ? null : 200*i,is_redacted:i===2}));
+  rows.push(rows[0],{...rows[0],uuid:"foreign",base_salary_currency:"CAD"},
+    {...rows[0],uuid:"private",hidden:true},{...rows[0],uuid:"other",level:"L3"});
+  const r=offlineGameHelper("salary-benchmark-research","benchmark.py",{data:{rows}},
+    ["--family","engineer","--country","254","--level","L4","--currency","USD"]);
+  assert.equal(r.status,0,r.stderr);
+  const result=JSON.parse(r.stdout);
+  assert.deepEqual(result.base_salary,{n:5,p25:200,median:300,p75:400});
+  assert.deepEqual(result.total_compensation,{n:4});
+  assert.equal(result.partially_redacted,1);
+  assert.ok(!r.stdout.includes("sample-"));
+});
+
+test("stint pace excludes start, pit laps, invalid durations and other drivers", () => {
+  const id={session_key:7,driver_number:16};
+  const stints=[{...id,stint_number:1,lap_start:1,lap_end:7},{...id,stint_number:2,lap_start:8,lap_end:null}];
+  const laps=[90,85,120,100,null,87,91].map((lap_duration,i)=>({...id,lap_number:i+1,lap_duration,is_pit_out_lap:i===3}));
+  laps.push({...laps[1],driver_number:4,lap_duration:50});
+  const pit=[{...id,lap_number:3}];
+  const run=()=>offlineGameHelper("f1-race-strategy-analysis","pace.py",
+    [{data:{stints}},{data:{laps}},{data:{pit}}],["7","16"]);
+  const r=run();
+  assert.equal(r.status,0,r.stderr);
+  const result=JSON.parse(r.stdout);
+  assert.deepEqual(result[0].laps_used,[2,6,7]);
+  assert.equal(result[0].median_seconds,87);
+  assert.equal(result[1].median_seconds,null);
+  laps.push({...laps[1],lap_duration:50});
+  assert.notEqual(run().status,0);
+});
