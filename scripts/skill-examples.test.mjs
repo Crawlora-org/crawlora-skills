@@ -81,3 +81,55 @@ test("changed workflow examples use allowed methods, routes, and real contract p
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("game skills keep lookup permissions separate and resolve Map Genie path examples", () => {
+  const cases = {
+    "gta6-map-explorer": ["/gtabase/map"],
+    "gta6-vehicle-research": ["/gtabase/sections", "/gtabase/database", "/gtabase/item"],
+    "game-map-explorer": ["/mapgenie/games", "/mapgenie/games/cyberpunk-2077/maps/night-city",
+      "/mapgenie/maps/115/search", "/mapgenie/maps/115/data"],
+  };
+  const dir = mkdtempSync(join(tmpdir(), "game-examples-"));
+  try {
+    writeFileSync(join(dir, "curl"), '#!/bin/bash\nprintf "%s" "${!#}"\n', { mode: 0o755 });
+    for (const [name, expected] of Object.entries(cases)) {
+      const cwd = join(root, "skills", name);
+      const env = { PATH: dir + ":" + process.env.PATH, CRAWLORA_API_KEY: "dummy", vehicle_path: "/gta-6/vehicles/example" };
+      const examples = readFileSync(join(cwd, "SKILL.md"), "utf8").split("\n")
+        .filter(line => line.startsWith("scripts/crawlora.sh "));
+      assert.deepEqual(examples.map(line => {
+        const r = spawnSync("/bin/bash", ["-c", line], { cwd, env, encoding: "utf8" });
+        assert.equal(r.status, 0, r.stderr);
+        return r.stdout.replace("https://api.crawlora.net/api/v1", "");
+      }), expected);
+      for (const path of [...Object.values(cases).flat(), "/mapgenie/maps/115/heatmaps"]) {
+        if (expected.includes(path)) continue;
+        const r = spawnSync("scripts/crawlora.sh", [path], { cwd, env });
+        assert.notEqual(r.status, 0);
+        assert.equal(r.stdout.length, 0);
+      }
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("GTA VI route skips progress, resolves ties by ID and keeps spoilers local", () => {
+  const dir = mkdtempSync(join(tmpdir(), "gta-stops-"));
+  try {
+    const done = join(dir, "done.txt");
+    writeFileSync(done, "found\nremoved\n");
+    const markers = [["start", 0], ["found", 1], ["b", -2], ["a", 2], ["c", 3], ["missing", null]]
+      .map(([id, x]) => ({id, x, y: 0, category: "card", description: "spoiler"}));
+    const run = category => spawnSync("python3", [join(root, "skills/gta6-map-explorer/scripts/stops.py"),
+      category, "start", "--done", done, "--limit", "2"], {encoding:"utf8",
+      input: JSON.stringify({data:{markers, categories:[{id:"card"}], updated:"today", attribution:"credit"}})});
+    const r = run("card");
+    assert.equal(r.status, 0, r.stderr);
+    const result = JSON.parse(r.stdout);
+    assert.deepEqual(result.stops.map(m => m.id), ["a", "c"]);
+    assert.equal(result.missing_coordinates, 1);
+    assert.deepEqual(result.unknown_done, ["removed"]);
+    assert.equal(result.attribution, "credit");
+    assert.ok(!r.stdout.includes("spoiler"));
+    assert.notEqual(run("unknown").status, 0);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

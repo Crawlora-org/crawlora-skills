@@ -6,7 +6,7 @@ Endpoints this skill uses, grouped by platform. Call them via `scripts/crawlora.
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**254 endpoints across 37 platform group(s).**
+**260 endpoints across 37 platform group(s).**
 
 ## Amazon (5)
 
@@ -542,7 +542,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nike_categories`
 
 - **HTTP:** `GET /nike/categories`
-- **What:** List Nike's category and subcategory taxonomy. Returns Nike's full Men/Women/Kids/Jordan category and subcategory taxonomy tree, sourced directly from Nike.com's own nav mega-menu. Each top-level entry (Men, Women, Kids, Jordan) breaks down into named groups (e.g. Shoes, Clothing, Accessories, Shop By Sport -- Women additionally carries a Shop by Color group, and Jordan is organized by Men/Women/Kids instead of by product type), each with its own subcategory entries. Every subcategory (and most groups) carries a slug usable as a future category-browse endpoint's path/slug input, and is directly browsable today at https://www.nike.com/w/<slug>. This mirrors the live nav exactly, including its seasonal/promotional groups (e.g. Limited Time, New & Featured) alongside the stable structural ones -- Nike's own markup does not distinguish the two.
+- **What:** List Nike's category and subcategory taxonomy. Returns Nike's full Men/Women/Kids/Jordan category and subcategory taxonomy tree, sourced directly from Nike.com's own nav mega-menu. Top-level entries are Men, Women, Kids and Jordan, followed by any campaign tabs in the live nav (for example NikeSKIMS or Sale); each breaks down into named groups (e.g. Shoes, Clothing, Accessories, Shop By Sport -- Women additionally carries a Shop by Color group, and Jordan is organized by Men/Women/Kids instead of by product type), each with its own subcategory entries. Every subcategory (and most groups) carries a slug usable as a future category-browse endpoint's path/slug input, and is directly browsable today at https://www.nike.com/w/<slug>. This mirrors the live nav exactly, including its seasonal/promotional groups (e.g. Limited Time, New & Featured) alongside the stable structural ones -- Nike's own markup does not distinguish the two.
 - **Params:** _none_
 
 ### `nike_product`
@@ -616,7 +616,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `oldnavy_product_availability`
 
 - **HTTP:** `GET /oldnavy/product/availability`
-- **What:** Check in-store pickup stock for an Old Navy, Gap, Banana Republic, or Athleta product. Checks per-size, in-store pickup stock status for one color (pid) at one or more physical stores. pid matches oldnavy-product's own color-level id. Give store location either directly with store_id (one or more comma-separated store ids, e.g. from a prior call to this endpoint or a value you already have) or with zip or both lat and lng, which resolves the nearest stores automatically. Select the storefront with the brand parameter (`on` for Old Navy, `gap` for Gap, `br` for Banana Republic, `at` for Athleta; defaults to `on`). Each returned store lists every offered size's stock status: `in_stock`, `out_of_stock`, or `low_stock`.
+- **What:** Check in-store pickup stock for an Old Navy, Gap, Banana Republic, or Athleta product. Checks per-size, in-store pickup stock status for one color (pid) at one or more physical stores. pid matches oldnavy-product's own color-level id. Give store location either directly with store_id (one or more comma-separated store ids, e.g. from a prior call to this endpoint or a value you already have) or with zip or both lat and lng, which resolves the nearest stores automatically. Select the storefront with the brand parameter (`on` for Old Navy, `gap` for Gap, `br` for Banana Republic, `at` for Athleta; defaults to `on`). Each returned store lists the reported size-level stock statuses (`IN_STOCK`, `OUT_OF_STOCK`, or `LOW_STOCK`). The `inventory_source` field indicates whether `extras` contains style inventory (`style`) or the requested color's SKU inventory (`sku`).
 - **Params:** `brand` (string, optional) — Storefront to check; `lat` (number, optional) — Latitude to resolve the nearest stores from (must be given together with lng); `lng` (number, optional) — Longitude to resolve the nearest stores from (must be given together with lat); `pid` (string, **required**) — Color-level Old Navy/Gap/Banana Republic/Athleta product id; `store_id` (string, optional) — One or more comma-separated numeric store ids; `zip` (string, optional) — Zip code to resolve the nearest stores from
 
 ### `oldnavy_product_reviews`
@@ -739,43 +739,73 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get a Wayfair product's full detail. Returns one Wayfair product's full detail: name, brand, price, stock status, aggregate rating with a 1-5 star breakdown, images, every selectable variant option (e.g. color, finish), and site-selected feature highlights. id is the product's own "W"-prefixed id (e.g. W100794312), taken from a category result's product_id field or a product page's URL. An unrecognized id returns 404.
 - **Params:** `id` (string, **required**) — Wayfair product id, starting with W
 
-## Wish (6)
+## Wish (11)
 
-### `wish_categories`
+### `wishshop_collection_products`
 
-- **HTTP:** `GET /wish/categories`
-- **What:** Get Wish's category and filter navigation tree. Returns Wish's own top navigation/category tree (e.g. "Popular", "Deals Hub", "Fashion", "Gadgets") plus each category's nested filter groups (e.g. Color, Rating) where present. This is a static, site-wide taxonomy -- it takes no input and its result does not vary by search term or category.
+- **HTTP:** `GET /wishshop/collections/{handle}/products`
+- **What:** List Wish collection products. Returns products from one Wish (https://www.wish.shop) collection. The storefront URL is fixed server-side; `handle` is the collection's URL slug.
+- **Params:** `handle` (string, **required**) — Collection handle; `limit` (integer, optional) — Maximum products, defaults to 50 and supports up to 250; `page` (integer, optional) — 1-based page, defaults to 1
+
+### `wishshop_collections`
+
+- **HTTP:** `GET /wishshop/collections`
+- **What:** List Wish collections. Returns collections from Wish (https://www.wish.shop). The storefront URL is fixed server-side. Valid empty result pages return `200` with an empty collections array.
+- **Params:** `limit` (integer, optional) — Maximum collections, defaults to 50 and supports up to 250; `page` (integer, optional) — 1-based page, defaults to 1
+
+### `wishshop_page`
+
+- **HTTP:** `GET /wishshop/pages/{handle}`
+- **What:** Get a Wish static page. Returns one Wish static page by its `handle`: id, title, URL, plain-text content, and created, published and updated times. A missing handle returns 404. When `transport_mode` is `ssr_embedded`, `id` is omitted and the content is plain text taken from the page's rich-text blocks.
+- **Params:** `handle` (string, **required**) — Page handle
+
+### `wishshop_pages`
+
+- **HTTP:** `GET /wishshop/pages`
+- **What:** List Wish static pages. Lists Wish static pages, with `page` (from 1) and `limit` (default 50, max 250). Each page has handle, title, URL, plain-text content and timestamps. If `transport_mode` is `ssr_embedded`, items carry only `handle`, `url` and `updated_at`, so fetch a single page for its content.
+- **Params:** `limit` (integer, optional) — Maximum static pages, defaults to 50 and supports up to 250; `page` (integer, optional) — 1-based page, defaults to 1
+
+### `wishshop_product`
+
+- **HTTP:** `GET /wishshop/products/{handle}`
+- **What:** Get a Wish product. Returns product detail for one Wish (https://www.wish.shop) product handle. The storefront URL is fixed server-side; `handle` is the product's URL slug.
+- **Params:** `handle` (string, **required**) — Product handle
+
+### `wishshop_product_recommendations`
+
+- **HTTP:** `GET /wishshop/products/{handle}/recommendations`
+- **What:** List Wish product recommendations. Returns recommended products for one Wish (https://www.wish.shop) product handle. The storefront URL is fixed server-side.
+- **Params:** `handle` (string, **required**) — Product handle; `intent` (string, optional) — Recommendation intent. Allowed values: related, complementary; `limit` (integer, optional) — Maximum products, defaults to 10 and supports up to 20
+
+### `wishshop_products`
+
+- **HTTP:** `GET /wishshop/products`
+- **What:** List Wish products. Returns products from Wish's (https://www.wish.shop) product catalog. The storefront URL is fixed server-side. Valid empty result pages return `200` with an empty products array.
+- **Params:** `limit` (integer, optional) — Maximum products, defaults to 50 and supports up to 250; `page` (integer, optional) — 1-based page, defaults to 1
+
+### `wishshop_search_suggest`
+
+- **HTTP:** `GET /wishshop/search/suggest`
+- **What:** Get Wish search suggestions. Returns products, collections, and query suggestions from Wish's (https://www.wish.shop) predictive search. The storefront URL is fixed server-side.
+- **Params:** `limit` (integer, optional) — Maximum results per type, defaults to 10 and supports up to 20; `q` (string, **required**) — Search query; `types` (string, optional) — Comma-separated suggestion types. Allowed values: product, collection, query
+
+### `wishshop_sitemap_urls`
+
+- **HTTP:** `GET /wishshop/sitemap/urls`
+- **What:** List Wish sitemap URLs. Returns capped URL entries from Wish's (https://www.wish.shop) child sitemaps matching the requested type. The storefront URL is fixed server-side.
+- **Params:** `limit` (integer, optional) — Maximum URL entries, defaults to 50 and supports up to 250; `type` (string, optional) — Sitemap type. Allowed values: all, products, collections, pages, blogs, agentic_discovery, other
+
+### `wishshop_sitemaps`
+
+- **HTTP:** `GET /wishshop/sitemaps`
+- **What:** List Wish sitemaps. Returns child sitemap URLs from Wish's (https://www.wish.shop) `/sitemap.xml` index with inferred sitemap types. The storefront URL is fixed server-side.
 - **Params:** _none_
 
-### `wish_product`
+### `wishshop_store`
 
-- **HTTP:** `GET /wish/product/{id}`
-- **What:** Get a Wish product's full detail. Returns one Wish product's full detail: name, description, sold-out state, aggregate rating, image URLs, and every purchasable variation with its own price, currency, inventory, and merchant. id is taken from a search result's product_id field or a product page's URL. An unrecognized id returns 404.
-- **Params:** `id` (string, **required**) — Wish product id, a 24-character hex id from a search result's product_id field
-
-### `wish_product_related`
-
-- **HTTP:** `GET /wish/product/{id}/related`
-- **What:** Get a Wish product's related items. Returns a Wish product's related-item rails: shelves of similar products, grouped by rail (e.g. general similar items, a faster-shipping-eligible subset). id is taken from a search result's product_id field or a product page's URL. A faster-shipping rail with no eligible items, or a nonexistent id, returns a normal, empty result rather than an error.
-- **Params:** `count` (integer, optional) — Number of items to return per rail, 1 to 70, defaults to 10; `id` (string, **required**) — Wish product id, a 24-character hex id from a search result's product_id field
-
-### `wish_product_reviews`
-
-- **HTTP:** `GET /wish/product/{id}/reviews`
-- **What:** Get a Wish product's customer reviews. Returns a Wish product's customer reviews. id is taken from a search result's product_id field or a product page's URL. A product with zero reviews returns a normal, empty result rather than an error. A caller wanting more reviews should re-request with a larger count -- this endpoint does not support an offset/cursor parameter.
-- **Params:** `count` (integer, optional) — Number of reviews to return, 1 to 200, defaults to 10; `id` (string, **required**) — Wish product id, a 24-character hex id from a search result's product_id field
-
-### `wish_search`
-
-- **HTTP:** `GET /wish/search`
-- **What:** Search Wish products. Searches Wish's product catalog by keyword, with real offset-based pagination. Returns products with price, currency, rating, review count, and merchant id. A query with no matches returns a normal, empty result rather than an error.
-- **Params:** `count` (integer, optional) — Number of results per page, 1 to 70, defaults to 30; `offset` (integer, optional) — Result offset, 0-based, defaults to 0, must be an exact multiple of count up to 3 * count; `query` (string, **required**) — Search keyword
-
-### `wish_suggest`
-
-- **HTTP:** `GET /wish/suggest`
-- **What:** Get Wish search suggestions. Returns Wish's own search-suggestion (typeahead) result for a partial search term: a flat list of suggested search terms, no product data. A partial term with no matches returns a normal, empty result rather than an error.
-- **Params:** `query` (string, **required**) — Partial search term
+- **HTTP:** `GET /wishshop/store`
+- **What:** Get Wish store metadata. Returns storefront metadata for Wish (https://www.wish.shop). The storefront URL is fixed server-side, so no `url` parameter is accepted.
+- **Params:** _none_
 
 ## Zappos (5)
 
@@ -1053,7 +1083,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Sephora search suggestions. Returns Sephora's own search-box type-ahead suggestions for a partial keyword: keyword-completion terms, matching products, and trending/related categories. Sephora's own upstream never returns a genuine zero-result state for a nonempty query -- a deliberately nonsense query still returns unrelated product suggestions.
 - **Params:** `query` (string, **required**) — Partial search keywords
 
-## SHEIN (16)
+## SHEIN (17)
 
 ### `shein_brands`
 
@@ -1064,32 +1094,38 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `shein_categories`
 
 - **HTTP:** `GET /shein/categories`
-- **What:** SHEIN category tree and global filters. Returns SHEIN's root category tree (11 top-level categories, nested to leaf ids) plus the global attribute filter taxonomy (sizes, colors, materials, …). Use the returned `cat_id` values with `/shein/category/nav`, `/shein/category/filters` and `/shein/category/goods`.
+- **What:** SHEIN category tree and global filters. Returns SHEIN's department category tree (about 19 departments such as Women Clothing, Kids, Electronics and Pet Supplies, each with its sub-category ids) plus, when SHEIN provides it, the global attribute filter taxonomy (sizes, colors, materials, …). Use the returned `cat_id` values with `/shein/category/nav`, `/shein/category/filters` and `/shein/category/goods`.
 - **Params:** _none_
 
 ### `shein_category_filters`
 
 - **HTTP:** `GET /shein/category/filters`
 - **What:** SHEIN category filter facets. Returns the filter facets for a SHEIN category by the required numeric `cat_id`, such as sizes, colours and composition. Each group has a `node_id`, `node_name` and a list of options with their own ids and names. Also returns `min_price`, `max_price` and the `currency`.
-- **Params:** `cat_id` (string, **required**) — Numeric SHEIN category id
+- **Params:** `cat_id` (string, **required**) — Numeric SHEIN category id; `country` (string, optional) — Storefront country, an ISO 3166-1 alpha-2 code listed by GET /shein/countries (case-insensitive). Prices, currency, catalogue and stock follow that country's SHEIN storefront; omit for the default Hong Kong storefront (HKD). Unsupported codes return 400.
 
 ### `shein_category_goods`
 
 - **HTTP:** `GET /shein/category/goods`
 - **What:** SHEIN category product listing. Lists products in a SHEIN category, by the required numeric `cat_id`. `page` starts at 1 and `page_size` is 1-20 (default 20); `sort` is a non-negative integer, `0` by default. Each product has its id, name, images, sale, retail and USD prices, rating, review count, and `on_sale` and `sold_out` flags. `total` is the category's listing count.
-- **Params:** `cat_id` (string, **required**) — Numeric SHEIN category id; `page` (integer, optional) — 1-based page number; `page_size` (integer, optional) — Results per page, 1-20 (default 20); `sort` (string, optional) — SHEIN sort code: a non-negative integer. `0` is the default (recommended). Other codes are accepted and forwarded as-is; the full code-to-meaning mapping has not been live-verified yet (see the endpoint markdown), so callers relying on a specific ordering should confirm behavior empirically.
+- **Params:** `cat_id` (string, **required**) — Numeric SHEIN category id; `country` (string, optional) — Storefront country, an ISO 3166-1 alpha-2 code listed by GET /shein/countries (case-insensitive). Prices, currency, catalogue and stock follow that country's SHEIN storefront; omit for the default Hong Kong storefront (HKD). Unsupported codes return 400.; `page` (integer, optional) — 1-based page number; `page_size` (integer, optional) — Results per page, 1-20 (default 20); `sort` (string, optional) — SHEIN sort code: a non-negative integer. `0` is the default (recommended). Other codes are accepted and forwarded as-is; the full code-to-meaning mapping has not been live-verified yet (see the endpoint markdown), so callers relying on a specific ordering should confirm behavior empirically.
 
 ### `shein_category_nav`
 
 - **HTTP:** `GET /shein/category/nav`
-- **What:** SHEIN category nav tabs. Returns the subcategory navigation tabs for a SHEIN category, by the required numeric `cat_id`. Each tab has its `nav_id`, `nav_name`, `nav_type`, `nav_img` and the `goods_id` of a representative product.
-- **Params:** `cat_id` (string, **required**) — Numeric SHEIN category id
+- **What:** SHEIN category nav tabs. Returns the subcategory navigation tabs for a SHEIN category, by the required numeric `cat_id`. Each tab has its `nav_id`, `nav_name`, `nav_type`, `nav_img` and the `goods_id` of a representative product. `nav_type` 1 and 4 are category ids, 3 brand ids and 5 curated selections. Departments that SHEIN groups under tabs (for example Kids 2031 or Home & Kitchen 2032) list every entry once in `navs` and also return the grouping in `tabs`, each with its `tab_id`, `tab_name` and `navs`.
+- **Params:** `cat_id` (string, **required**) — Numeric SHEIN category id; `country` (string, optional) — Storefront country, an ISO 3166-1 alpha-2 code listed by GET /shein/countries (case-insensitive). Prices, currency, catalogue and stock follow that country's SHEIN storefront; omit for the default Hong Kong storefront (HKD). Unsupported codes return 400.
+
+### `shein_countries`
+
+- **HTTP:** `GET /shein/countries`
+- **What:** SHEIN storefront countries. Lists the SHEIN storefront countries accepted by the optional `country` parameter of the SHEIN product, category, store, deal and search endpoints, with each storefront's name and the currency symbol SHEIN prices it in (for example `SA` Saudi Arabia, `SR`). `default_country` is the storefront used when `country` is omitted (`HK`, priced in HKD). The list is the set verified live against SHEIN's app API on 2026-12-07: codes outside it get a generic fallback storefront upstream, so the API rejects them instead.
+- **Params:** _none_
 
 ### `shein_deals_products`
 
 - **HTTP:** `GET /shein/deals/products`
 - **What:** SHEIN coupon and deal products. Returns one page of SHEIN's coupon/deal product pool (≈3,000 items at the time of writing), with the same normalized product-card fields as product search plus an `is_new_coupon` flag. Paging is 1-based; `page_size` is capped at 20 by the upstream.
-- **Params:** `page` (integer, optional) — 1-based page number (default 1); `page_size` (integer, optional) — Products per page, 1-20 (default 10)
+- **Params:** `country` (string, optional) — Storefront country, an ISO 3166-1 alpha-2 code listed by GET /shein/countries (case-insensitive). Prices, currency, catalogue and stock follow that country's SHEIN storefront; omit for the default Hong Kong storefront (HKD). Unsupported codes return 400.; `page` (integer, optional) — 1-based page number (default 1); `page_size` (integer, optional) — Products per page, 1-20 (default 10)
 
 ### `shein_deals_tabs`
 
@@ -1101,43 +1137,43 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `POST /shein/products/aggregation-filters`
 - **What:** SHEIN search aggregation filters. Returns the filter facets for a SHEIN search, given the required `keyword` and an optional `cat_id` that narrows them. The response has filter groups (id, name, options), a recursive `category` drill-down with `children`, and the `min_price` and `max_price` for the query.
-- **Params:** `cat_id` (string, optional) — Numeric SHEIN category id, narrows the facets; `keyword` (string, **required**) — Free-text search query
+- **Params:** `cat_id` (string, optional) — Numeric SHEIN category id, narrows the facets; `country` (string, optional) — Storefront country, an ISO 3166-1 alpha-2 code listed by GET /shein/countries (case-insensitive). Prices, currency, catalogue and stock follow that country's SHEIN storefront; omit for the default Hong Kong storefront (HKD). Unsupported codes return 400.; `keyword` (string, **required**) — Free-text search query
 
 ### `shein_products_detail`
 
 - **HTTP:** `GET /shein/products/detail`
 - **What:** SHEIN product detail. Returns a SHEIN product by the required numeric `goods_id`; `goods_sn` is accepted but currently ignored. The response has the name, description, category, brand code, sale, retail and USD prices, images, video URL, size options, per-SKU stock and prices, and colour variants.
-- **Params:** `goods_id` (string, **required**) — Numeric SHEIN goods id (from a search result's goods_id); `goods_sn` (string, optional) — SHEIN goods serial number (accepted but currently ignored)
+- **Params:** `country` (string, optional) — Storefront country, an ISO 3166-1 alpha-2 code listed by GET /shein/countries (case-insensitive). Prices, currency, catalogue and stock follow that country's SHEIN storefront; omit for the default Hong Kong storefront (HKD). Unsupported codes return 400.; `goods_id` (string, **required**) — Numeric SHEIN goods id (from a search result's goods_id); `goods_sn` (string, optional) — SHEIN goods serial number (accepted but currently ignored)
 
 ### `shein_products_search`
 
 - **HTTP:** `POST /shein/products/search`
 - **What:** SHEIN product search. Searches SHEIN products for the required `keyword`. `page` starts at 1, `page_size` is 1-20 and defaults to 20, and `sort` is a non-negative integer, `0` by default. A query with no matches returns an empty `products` list with `total` 0. Each product card has its id, name, images, prices, rating, review count and stock flags. Also returns `total` and spelling suggestions in `suggest_words`.
-- **Params:** `keyword` (string, **required**) — Free-text search query; `page` (integer, optional) — 1-based page number; `page_size` (integer, optional) — Results per page, 1-20 (default 20); `sort` (string, optional) — SHEIN sort code: a non-negative integer. `0` is the default (recommended). Other codes are accepted and forwarded as-is; the full code-to-meaning mapping has not been live-verified yet (see the endpoint markdown), so callers relying on a specific ordering should confirm behavior empirically.
+- **Params:** `country` (string, optional) — Storefront country, an ISO 3166-1 alpha-2 code listed by GET /shein/countries (case-insensitive). Prices, currency, catalogue and stock follow that country's SHEIN storefront; omit for the default Hong Kong storefront (HKD). Unsupported codes return 400.; `keyword` (string, **required**) — Free-text search query; `page` (integer, optional) — 1-based page number; `page_size` (integer, optional) — Results per page, 1-20 (default 20); `sort` (string, optional) — SHEIN sort code: a non-negative integer. `0` is the default (recommended). Other codes are accepted and forwarded as-is; the full code-to-meaning mapping has not been live-verified yet (see the endpoint markdown), so callers relying on a specific ordering should confirm behavior empirically.
 
 ### `shein_search_autocomplete`
 
 - **HTTP:** `POST /shein/search/autocomplete`
 - **What:** SHEIN search autocomplete. Returns SHEIN search suggestions for a partial query in the required `word`. Each suggestion has its `word`, `word_id` and `type`. A word with no matching phrase returns an empty list, not an error.
-- **Params:** `word` (string, **required**) — Partial search query
+- **Params:** `country` (string, optional) — Storefront country, an ISO 3166-1 alpha-2 code listed by GET /shein/countries (case-insensitive). Prices, currency, catalogue and stock follow that country's SHEIN storefront; omit for the default Hong Kong storefront (HKD). Unsupported codes return 400.; `word` (string, **required**) — Partial search query
 
 ### `shein_search_keywords`
 
 - **HTTP:** `POST /shein/search/keywords`
 - **What:** SHEIN trending search keywords. Returns the trending search keywords SHEIN shows in its search box. `scene` defaults to `trendStoreChannel` and `word_type` to `1`. Each keyword has its `word`, `word_id`, `type` and `from`.
-- **Params:** `scene` (string, optional) — Keyword scene: 1-64 letters, digits or underscores. Only trendStoreChannel is verified.; `word_type` (string, optional) — Keyword type: a 1-3 digit number. Only 1 is verified.
+- **Params:** `country` (string, optional) — Storefront country, an ISO 3166-1 alpha-2 code listed by GET /shein/countries (case-insensitive). Prices, currency, catalogue and stock follow that country's SHEIN storefront; omit for the default Hong Kong storefront (HKD). Unsupported codes return 400.; `scene` (string, optional) — Keyword scene: 1-64 letters, digits or underscores. Only trendStoreChannel is verified.; `word_type` (string, optional) — Keyword type: a 1-3 digit number. Only 1 is verified.
 
 ### `shein_store`
 
 - **HTTP:** `GET /shein/store`
 - **What:** SHEIN store profile and categories. Returns a SHEIN store/seller profile — name, logo, follower count, seller label, store-type flags — plus the categories the store sells into, by the numeric `store_code` that product search/category/detail results already return. Use the returned `category_id` with `/shein/store/products` to list that category's products.
-- **Params:** `store_code` (string, **required**) — Numeric SHEIN store code, as returned in product cards
+- **Params:** `country` (string, optional) — Storefront country, an ISO 3166-1 alpha-2 code listed by GET /shein/countries (case-insensitive). Prices, currency, catalogue and stock follow that country's SHEIN storefront; omit for the default Hong Kong storefront (HKD). Unsupported codes return 400.; `store_code` (string, **required**) — Numeric SHEIN store code, as returned in product cards
 
 ### `shein_store_products`
 
 - **HTTP:** `GET /shein/store/products`
 - **What:** SHEIN store category products. Returns the product listing for one category of a SHEIN store. `store_code` comes from a product card or `/shein/store`; `category_id` from `/shein/store`. `page_size` is capped at 20 (the upstream limit). Product cards use the same normalized fields as product search.
-- **Params:** `category_id` (string, **required**) — Numeric store category id from /shein/store; `page` (integer, optional) — 1-based page number (default 1); `page_size` (integer, optional) — Products per page, 1-20 (default 20); `store_code` (string, **required**) — Numeric SHEIN store code
+- **Params:** `category_id` (string, **required**) — Numeric store category id from /shein/store; `country` (string, optional) — Storefront country, an ISO 3166-1 alpha-2 code listed by GET /shein/countries (case-insensitive). Prices, currency, catalogue and stock follow that country's SHEIN storefront; omit for the default Hong Kong storefront (HKD). Unsupported codes return 400.; `page` (integer, optional) — 1-based page number (default 1); `page_size` (integer, optional) — Products per page, 1-20 (default 20); `store_code` (string, **required**) — Numeric SHEIN store code
 
 ### `shein_trending_categories`
 
@@ -1238,7 +1274,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `chewy_facets`
 
 - **HTTP:** `GET /chewy/facets`
-- **What:** List a Chewy category or search's refinement options. Returns the full set of refinement options (facets) a Chewy category or keyword search can be narrowed by -- brand, sub-category, lifestage, food form, breed size, special diet, health feature, flavor, ingredient, packaging type, price band, customer rating, and whichever other dimensions that listing exposes -- with each option's product count. No products are returned, so this is a much smaller call than chewy_category/chewy_search when only the option set is wanted. The Brand dimension is effectively Chewy's brand directory for the requested listing: each brand option carries its product count and, where Chewy publishes one, its own chewy.com/brands/<slug>-<id> landing-page slug in seo_hvf_slug. Exactly one of group_id or q is required. Every facets[].value paired with one of that facet's options[].value is a ready-to-use filter key:value pair for this endpoint, chewy_category, and chewy_search alike; passing filter here narrows the listing first, so the returned counts describe the already-narrowed result set. A group_id Chewy does not recognize returns a 404 rather than an empty option set.
+- **What:** List a Chewy category or search's refinement options. Returns the full set of refinement options (facets) a Chewy category or keyword search can be narrowed by -- brand, sub-category, lifestage, food form, breed size, special diet, health feature, flavor, ingredient, packaging type, price band, customer rating, and whichever other dimensions that listing exposes -- with each option's product count. No products are returned, so this is a much smaller call than chewy_category/chewy_search when only the option set is wanted. The Brand dimension is effectively Chewy's brand directory for the requested listing: each brand option carries its product count and, where Chewy publishes one, its own chewy.com/brands/<slug>-<id> landing-page slug in seo_hvf_slug. Exactly one of group_id or q is required. Every facets[].value paired with one of that facet's options[].value is a ready-to-use filter key:value pair for this endpoint, chewy_category, and chewy_search alike; passing filter here narrows the listing first, so the returned counts describe the already-narrowed result set. A q that Chewy redirects to a category or brand returns that listing's options; one it answers with a page that has no product list returns empty facets and redirect_url. A group_id Chewy does not recognize returns a 404 rather than an empty option set.
 - **Params:** `filter` (array, optional) — Repeatable, up to 10. Each value is \; `group_id` (string, optional) — Chewy's numeric category id, e.g. \; `q` (string, optional) — Free-text search keywords to return refinement options for, e.g. \
 
 ### `chewy_gtin_lookup`
@@ -1286,7 +1322,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `chewy_search`
 
 - **HTTP:** `GET /chewy/search`
-- **What:** Search Chewy by keyword. Returns one page of a Chewy keyword search's product listing (price, autoship price/discount, stock, rating, images), plus embedded facets. q is free-text search keywords, e.g. "salmon dog food". A generic query that strongly matches one of Chewy's own categories (e.g. "dog food", "cat litter", "leash") is transparently redirected to that category's listing, the same real results a chewy.com visitor would see -- source_url reflects the actual listing fetched. sort and filter narrow/reorder the listing; every facets[].value paired with one of that facet's options[].value from any prior response is a valid filter key:value pair.
+- **What:** Search Chewy by keyword. Returns one page of a Chewy keyword search's product listing (price, autoship price/discount, stock, rating, images), plus embedded facets. q is free-text search keywords, e.g. "salmon dog food". A category or brand query (e.g. "dog food", "cat litter", "aqueon") returns that category's or brand's listing, as a chewy.com visitor would see it, and source_url reflects the listing fetched. A query Chewy answers with a page that has no product list returns total 0, empty products and redirect_url. sort and filter narrow/reorder the listing; every facets[].value paired with one of that facet's options[].value from any prior response is a valid filter key:value pair.
 - **Params:** `filter` (array, optional) — Repeatable, up to 10. Each value is \; `page` (integer, optional) — Page number, 36 products per page (default 1); `q` (string, **required**) — Free-text search keywords; `sort` (string, optional) — Sort order. One of byRelevance, byNewest, byPopularity, byLowestPrice, byHighestPrice, byRating, byRatingCount. Defaults to Chewy's own relevance ordering when omitted.
 
 ### `chewy_suggest`
@@ -1358,13 +1394,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `cvs_product`
 
 - **HTTP:** `GET /cvs/product/{slug}`
-- **What:** CVS OTC product detail. Returns one CVS.com OTC (over-the-counter) retail product's detail: name, description, brand, category, price, currency, online availability, image gallery, and aggregate rating. Covers the non-prescription retail catalog only -- this does not cover prescription items, pharmacy ordering, or any patient-specific data. slug is the segment of a product page URL after "/shop/", e.g. "safe-home-premium-radon-test-kit-prodid-945948"; a full https://www.cvs.com/shop/... URL is also accepted. CVS.com is only available from US/US-territory egress; a request from an unsupported region returns an upstream error rather than an empty result.
+- **What:** CVS OTC product detail. Returns one CVS.com OTC (over-the-counter) retail product's detail: name, description, brand, category, price, currency, online availability, image gallery, and aggregate rating. Covers the public retail catalog pages; prescription ordering, refills and patient-account flows sit behind a login, so they are not part of this credential-free endpoint. slug is the segment of a product page URL after "/shop/", e.g. "safe-home-premium-radon-test-kit-prodid-945948"; a full https://www.cvs.com/shop/... URL is also accepted. CVS.com is only available from US/US-territory egress; a request from an unsupported region returns an upstream error rather than an empty result.
 - **Params:** `slug` (string, **required**) — CVS product page URL slug, e.g. \
 
 ### `cvs_product_ingredients`
 
 - **HTTP:** `GET /cvs/product-ingredients/{slug}`
-- **What:** CVS OTC product ingredients. Returns one CVS.com OTC (over-the-counter) retail product's ingredient/label statement: active ingredients, inactive ingredients, and the vendor's full free-text ingredient paragraph (which, for OTC drug products, frequently also carries a Drug Facts-style purpose note). This is sourced from the product's own dedicated ingredients page, a separate page from the main product detail endpoint. Covers the non-prescription retail catalog only -- this does not cover prescription items, pharmacy ordering, or any patient-specific data. slug is the segment of a product page URL after "/shop/", e.g. "e-l-f-16hr-camo-concealer-prodid-2370023"; a full https://www.cvs.com/shop/... URL is also accepted. Some products (particularly non-consumable goods) may return empty ingredient fields -- this reflects upstream having no label data for that product, not an error. CVS.com is only available from US/US-territory egress; a request from an unsupported region returns an upstream error rather than an empty result.
+- **What:** CVS OTC product ingredients. Returns one CVS.com OTC (over-the-counter) retail product's ingredient/label statement: active ingredients, inactive ingredients, and the vendor's full free-text ingredient paragraph (which, for OTC drug products, frequently also carries a Drug Facts-style purpose note). This is sourced from the product's own dedicated ingredients page, a separate page from the main product detail endpoint. Covers the public retail catalog pages; prescription ordering, refills and patient-account flows sit behind a login, so they are not part of this credential-free endpoint. slug is the segment of a product page URL after "/shop/", e.g. "e-l-f-16hr-camo-concealer-prodid-2370023"; a full https://www.cvs.com/shop/... URL is also accepted. Some products (particularly non-consumable goods) may return empty ingredient fields -- this reflects upstream having no label data for that product, not an error. CVS.com is only available from US/US-territory egress; a request from an unsupported region returns an upstream error rather than an empty result.
 - **Params:** `slug` (string, **required**) — CVS product page URL slug, e.g. \
 
 ### `cvs_search`
@@ -1376,7 +1412,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `cvs_store_locator`
 
 - **HTTP:** `GET /cvs/store-locator`
-- **What:** CVS store locator. Returns nearby CVS store locations for a ZIP code, a free-text address/city/state, or a latitude/longitude pair: address, phone, fax, distance, and retail store hours, plus a has_pharmacy existence flag and a list of general service indicators (e.g. photo, ATM, same-day delivery). Covers general store info only -- this does not return pharmacy hours, pharmacy phone, prescription data, or any patient-specific information. zip is a 5-digit US ZIP code; alternatively supply address (a free-text location such as a city, state, or street address) or latitude and longitude together. When more than one is supplied, zip wins, then address, then latitude/longitude. Optionally narrow results to stores carrying one specific service via the service param (the same code vocabulary the response's services field uses); only one service value is accepted per request. CVS.com is only available from US/US-territory egress; a request from an unsupported region returns an upstream error rather than an empty result.
+- **What:** CVS store locator. Returns nearby CVS store locations for a ZIP code, a free-text address/city/state, or a latitude/longitude pair: address, every department phone number (retail, pharmacy, photo), fax, distance, and the weekly hours of every department (retail, pharmacy, photo, clinic) with break times and holiday details, plus a has_pharmacy flag, a list of service indicators (e.g. photo, ATM, same-day delivery) and an extras tree carrying every other upstream key. zip is a 5-digit US ZIP code; alternatively supply address (a free-text location such as a city, state, or street address) or latitude and longitude together. When more than one is supplied, zip wins, then address, then latitude/longitude. Optionally narrow results to stores carrying one specific service via the service param (the same code vocabulary the response's services field uses); only one service value is accepted per request. CVS.com is only available from US/US-territory egress; a request from an unsupported region returns an upstream error rather than an empty result.
 - **Params:** `address` (string, optional) — Free-text location -- a city, state, or street address, e.g. \; `latitude` (number, optional) — Latitude, used together with longitude when zip and address are not supplied; `longitude` (number, optional) — Longitude, used together with latitude when zip and address are not supplied; `service` (string, optional) — Narrow results to stores carrying one specific service; `zip` (string, optional) — 5-digit US ZIP code, e.g. \
 
 ## Lazada (5)

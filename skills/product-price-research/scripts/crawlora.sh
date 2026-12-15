@@ -201,6 +201,7 @@ case "$path" in
   /shein/category/filters) route_allowed=true ;;
   /shein/category/goods) route_allowed=true ;;
   /shein/category/nav) route_allowed=true ;;
+  /shein/countries) route_allowed=true ;;
   /shein/deals/products) route_allowed=true ;;
   /shein/deals/tabs) route_allowed=true ;;
   /shein/products/aggregation-filters) route_allowed=true ;;
@@ -254,9 +255,13 @@ case "$path" in
   /walmart/search) route_allowed=true ;;
   /wayfair/categories) route_allowed=true ;;
   /wayfair/category) route_allowed=true ;;
-  /wish/categories) route_allowed=true ;;
-  /wish/search) route_allowed=true ;;
-  /wish/suggest) route_allowed=true ;;
+  /wishshop/collections) route_allowed=true ;;
+  /wishshop/pages) route_allowed=true ;;
+  /wishshop/products) route_allowed=true ;;
+  /wishshop/search/suggest) route_allowed=true ;;
+  /wishshop/sitemap/urls) route_allowed=true ;;
+  /wishshop/sitemaps) route_allowed=true ;;
+  /wishshop/store) route_allowed=true ;;
   /zalando/categories) route_allowed=true ;;
   /zalando/category) route_allowed=true ;;
   /zalando/markets) route_allowed=true ;;
@@ -317,9 +322,10 @@ if [ "$route_allowed" = false ]; then
   '^/walmart/product/[^/]+$'
   '^/walmart/product/[^/]+/reviews$'
   '^/wayfair/product/[^/]+$'
-  '^/wish/product/[^/]+$'
-  '^/wish/product/[^/]+/related$'
-  '^/wish/product/[^/]+/reviews$'
+  '^/wishshop/collections/[^/]+/products$'
+  '^/wishshop/pages/[^/]+$'
+  '^/wishshop/products/[^/]+$'
+  '^/wishshop/products/[^/]+/recommendations$'
   '^/zappos/product/[^/]+$'
   '^/zara/category/[^/]+/products$'
   '^/zara/product/[^/]+$'
@@ -496,6 +502,7 @@ route_method_regexes=(
   '^GET:/shein/category/filters$'
   '^GET:/shein/category/goods$'
   '^GET:/shein/category/nav$'
+  '^GET:/shein/countries$'
   '^GET:/shein/deals/products$'
   '^GET:/shein/deals/tabs$'
   '^GET:/shein/products/detail$'
@@ -565,12 +572,17 @@ route_method_regexes=(
   '^GET:/wayfair/categories$'
   '^GET:/wayfair/category$'
   '^GET:/wayfair/product/[^/]+$'
-  '^GET:/wish/categories$'
-  '^GET:/wish/product/[^/]+$'
-  '^GET:/wish/product/[^/]+/related$'
-  '^GET:/wish/product/[^/]+/reviews$'
-  '^GET:/wish/search$'
-  '^GET:/wish/suggest$'
+  '^GET:/wishshop/collections$'
+  '^GET:/wishshop/collections/[^/]+/products$'
+  '^GET:/wishshop/pages$'
+  '^GET:/wishshop/pages/[^/]+$'
+  '^GET:/wishshop/products$'
+  '^GET:/wishshop/products/[^/]+$'
+  '^GET:/wishshop/products/[^/]+/recommendations$'
+  '^GET:/wishshop/search/suggest$'
+  '^GET:/wishshop/sitemap/urls$'
+  '^GET:/wishshop/sitemaps$'
+  '^GET:/wishshop/store$'
   '^GET:/zalando/categories$'
   '^GET:/zalando/category$'
   '^GET:/zalando/markets$'

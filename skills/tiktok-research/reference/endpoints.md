@@ -97,7 +97,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `tiktok_mobile_hashtag_posts`
 
 - **HTTP:** `GET /tiktok/mobile/hashtag/posts`
-- **What:** Retrieve videos for a TikTok hashtag. Lists videos for one hashtag name as the mobile app returns them (`aweme_list` with author, music and statistics), plus `cursor` and `has_more`. A page holds at most 20 videos, and can hold fewer than `count` while `has_more` is true, so continue with the returned `cursor`. TikTok decides the order: `sort=fresh` and `sort=popular` currently return the same list, and it is not in publication order, so read `create_time` on each video rather than treating the first rows as the newest.
+- **What:** Retrieve videos for a TikTok hashtag. Lists videos for one hashtag name as the mobile app returns them (`aweme_list` with author, music and statistics), plus `cursor` and `has_more`. A page holds at most 20 videos, and can hold fewer than `count` while `has_more` is true, so continue with the returned `cursor`. A page with no videos and `has_more` true carries `empty_window: true`: TikTok served that window empty (deleted, private or hidden videos), so continue with the returned `cursor` rather than stopping. TikTok decides the order: `sort=fresh` and `sort=popular` currently return the same list, and it is not in publication order, so read `create_time` on each video rather than treating the first rows as the newest.
 - **Params:** `count` (integer, optional) — Videos per page. TikTok serves at most 20; values from 21 to 50 are accepted but return no more than 20; `cursor` (integer, optional) — Pagination cursor; `name` (string, **required**) — Hashtag name without the leading #; `sort` (string, optional) — Upstream listing to request. TikTok currently returns the same list, not in publication order, for both values
 
 ### `tiktok_mobile_hashtags`
@@ -314,7 +314,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /tiktok/post/{id}`
 - **What:** Retrieve TikTok video details. Returns TikTok's detail record for one video by video id. `itemInfo.itemStruct` holds the video's description, the author's profile and the author's statistics (such as followers, following and hearts) along with the rest of TikTok's video object; `shareMeta` holds the share title and description.
-- **Params:** `id` (string, **required**) — TikTok video id
+- **Params:** `id` (string, **required**) — TikTok video id: the number after /video/ in the video URL, up to 19 digits. Anything else is a 400.
 
 ### `tiktok_posts`
 

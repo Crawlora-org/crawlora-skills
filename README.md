@@ -24,8 +24,8 @@ see [`crawlora-mcp`](https://github.com/Crawlora-org/crawlora-mcp).)
 
 | Skill | What it does | Platforms |
 |---|---|---|
-| [`crawlora`](skills/crawlora) | Umbrella catalog skill — fetch structured public data from **5,335** Crawlora MCP tools; explains hosted API scope, credit use, and durable crawl/research jobs. | 571 public-data platform groups |
-| [`crawlora-datasets`](skills/crawlora-datasets) | Search/facet/fetch Crawlora's pre-built hosted datasets in bulk (jobs, apps, GitHub/Instagram/X users, housing markets, SEC companies, Steam, TrustMRR, and more) instead of live-crawling one record at a time. | Datasets (136 tools) |
+| [`crawlora`](skills/crawlora) | Umbrella catalog skill — fetch structured public data from **6,081** Crawlora MCP tools; explains hosted API scope, credit use, and durable crawl/research jobs. | 631 public-data platform groups |
+| [`crawlora-datasets`](skills/crawlora-datasets) | Search/facet/fetch Crawlora's pre-built hosted datasets in bulk (jobs, apps, GitHub/Instagram/X users, housing markets, SEC companies, Steam, TrustMRR, and more) instead of live-crawling one record at a time. | Datasets (226 tools) |
 | [`product-price-research`](skills/product-price-research) | Find products, compare prices/sellers, pull marketplace/retailer reviews. | Amazon, eBay, AliExpress, Shopify and DTC brands, BigCommerce, Boots, CVS, Lazada, Jumia, Otto, SparkFun, Tokopedia, Shop.app, Target, Costco, Zalando, Walmart, H&M, Kohl's, Lululemon, Macy's, Nike, Old Navy, Sam's Club, Ulta Beauty, Wayfair, Wish, Zappos, Zara, Adidas, Best Buy, Home Depot, Sephora, SHEIN, Walgreens (stores only), IKEA, Chewy |
 | [`youtube-research`](skills/youtube-research) | Timestamped transcript evidence, comments, video/channel metadata, and search — no `yt-dlp`. | YouTube |
 | [`app-review-mining`](skills/app-review-mining) | App details, reviews, ratings, rankings, similar apps (ASO). | App Store, Google Play |
@@ -48,6 +48,9 @@ see [`crawlora-mcp`](https://github.com/Crawlora-org/crawlora-mcp).)
 | [`podcast-discovery-research`](skills/podcast-discovery-research) | Podcast show, episode, chart, ranking, and related-program discovery. | Apple Podcasts, Spotify Podcasts |
 | [`sports-scores-research`](skills/sports-scores-research) | Live scores, standings, rosters, player/team stats, boxscores, odds, endurance routes. | ESPN, SofaScore, MLB, Strava, DraftKings Sportsbook, Cricinfo, Sportskeeda |
 | [`esports-tournament-research`](skills/esports-tournament-research) | Game-specific tournament schedules, brackets, results, team comparisons, and bounded player statistics. | BO3.gg, LoL Esports |
+| [`gta6-map-explorer`](skills/gta6-map-explorer) | Plan GTA VI collectible stops from a map point and local progress. | GTABase |
+| [`gta6-vehicle-research`](skills/gta6-vehicle-research) | Compare GTA VI garage choices, registration costs and real-world counterparts. | GTABase |
+| [`game-map-explorer`](skills/game-map-explorer) | Find public Map Genie locations by game, map, region and category. | Map Genie |
 | [`speedrun-record-research`](skills/speedrun-record-research) | Compare attributed category and level records with native timing methods and rules preserved. | Speedrun.com |
 | [`magic-metagame-research`](skills/magic-metagame-research) | Format metagames, event placements, and representative decks for personal tournament preparation. | MTGGoldfish |
 | [`short-drama-catalog-research`](skills/short-drama-catalog-research) | Resolve series and language editions, compare episode metadata, and browse platform rankings. | ReelShort, DramaBox |
@@ -204,8 +207,8 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **206 installable skills**. The Claude Code marketplace
-bundle includes **156 skills**; the narrower per-platform alternatives below remain
+The repository contains **209 installable skills**. The Claude Code marketplace
+bundle includes **159 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
 ### Per-platform skills

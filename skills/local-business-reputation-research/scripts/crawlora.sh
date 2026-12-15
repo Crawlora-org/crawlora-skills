@@ -91,6 +91,7 @@ if [ "$route_allowed" = false ]; then
   '^/trustpilot/business/[^/]+/reviews$'
   '^/trustpilot/business/[^/]+/summary$'
   '^/trustpilot/category/[^/]+$'
+  '^/trustpilot/reviews/[^/]+$'
   '^/yelp/business/[^/]+$'
   '^/yelp/business/[^/]+/menu$'
   '^/yelp/business/[^/]+/photos$'
