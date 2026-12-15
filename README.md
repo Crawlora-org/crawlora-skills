@@ -48,6 +48,14 @@ see [`crawlora-mcp`](https://github.com/Crawlora-org/crawlora-mcp).)
 | [`podcast-discovery-research`](skills/podcast-discovery-research) | Podcast show, episode, chart, ranking, and related-program discovery. | Apple Podcasts, Spotify Podcasts |
 | [`sports-scores-research`](skills/sports-scores-research) | Live scores, standings, rosters, player/team stats, boxscores, odds, endurance routes. | ESPN, SofaScore, MLB, Strava, DraftKings Sportsbook, Cricinfo, Sportskeeda |
 | [`esports-tournament-research`](skills/esports-tournament-research) | Game-specific tournament schedules, brackets, results, team comparisons, and bounded player statistics. | BO3.gg, LoL Esports |
+| [`steam-achievement-planner`](skills/steam-achievement-planner) | Plan achievement runs with spoiler-light cutoff warnings. | Steam |
+| [`rdr2-completion-tracker`](skills/rdr2-completion-tracker) | Track progress against story-mode completion requirements. | GTABase |
+| [`rdr2-horse-finder`](skills/rdr2-horse-finder) | Compare horse coats and chapter availability. | GTABase |
+| [`chess-opening-analysis`](skills/chess-opening-analysis) | Compare completed games by opening, color and time class. | Chess.com |
+| [`board-game-recommender`](skills/board-game-recommender) | Match games to player count, session length and complexity. | BoardGameGeek |
+| [`dota2-draft-research`](skills/dota2-draft-research) | Compare historical hero matchups and sample sizes. | OpenDota |
+| [`flight-delay-research`](skills/flight-delay-research) | Compare recent flight delays and current airport conditions. | Flightradar24, FlightAware |
+| [`japan-restaurant-discovery`](skills/japan-restaurant-discovery) | Find restaurants by station, meal and budget in yen. | Tabelog |
 | [`gta6-missables-guide`](skills/gta6-missables-guide) | Check chapter deadlines with minimal spoilers. | GTABase |
 | [`gta6-completion-tracker`](skills/gta6-completion-tracker) | Calculate remaining 100% requirements from a local checklist. | GTABase |
 | [`gta6-radio-discovery`](skills/gta6-radio-discovery) | Find radio tracks by station and match Spotify recordings. | GTABase, Spotify |
@@ -212,8 +220,8 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **214 installable skills**. The Claude Code marketplace
-bundle includes **164 skills**; the narrower per-platform alternatives below remain
+The repository contains **222 installable skills**. The Claude Code marketplace
+bundle includes **172 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
 ### Per-platform skills

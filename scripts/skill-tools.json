@@ -1,4 +1,43 @@
 {
+  "steam-achievement-planner": [
+    "steam_search",
+    "steam_achievements",
+    "steam_guides",
+    "steam_guide"
+  ],
+  "rdr2-completion-tracker": [
+    "gtabase_sections",
+    "gtabase_guide"
+  ],
+  "rdr2-horse-finder": [
+    "gtabase_sections",
+    "gtabase_database",
+    "gtabase_database_item"
+  ],
+  "chess-opening-analysis": [
+    "chesscom_player_game_archives",
+    "chesscom_player_game_month"
+  ],
+  "board-game-recommender": [
+    "boardgamegeek_hotness",
+    "boardgamegeek_game",
+    "boardgamegeek_recommendations"
+  ],
+  "dota2-draft-research": [
+    "opendota_heroes",
+    "opendota_hero_matchups"
+  ],
+  "flight-delay-research": [
+    "flightradar24_flight_history",
+    "flightaware_flight",
+    "flightaware_delays"
+  ],
+  "japan-restaurant-discovery": [
+    "tabelog_areas",
+    "tabelog_search",
+    "tabelog_restaurant",
+    "tabelog_reviews"
+  ],
   "gta6-missables-guide": [
     "gtabase_sections",
     "gtabase_guide",
