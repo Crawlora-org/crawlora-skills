@@ -1,4 +1,18 @@
 {
+  "gta6-map-explorer": [
+    "gtabase_map"
+  ],
+  "gta6-vehicle-research": [
+    "gtabase_sections",
+    "gtabase_database",
+    "gtabase_database_item"
+  ],
+  "game-map-explorer": [
+    "mapgenie_games",
+    "mapgenie_map_page",
+    "mapgenie_map_search",
+    "mapgenie_map_data"
+  ],
   "google-maps-research": [
     "google_map_search",
     "google_map_place",
@@ -428,6 +442,7 @@
     "fotmob_audio_matches",
     "fotmob_fifa_ranking_periods",
     "fotmob_fifa_rankings",
+    "fotmob_fixture_difficulty",
     "fotmob_latest_news",
     "fotmob_league",
     "fotmob_leagues",
@@ -436,11 +451,11 @@
     "fotmob_match",
     "fotmob_match_heatmap",
     "fotmob_match_media",
+    "fotmob_match_news",
     "fotmob_matches",
     "fotmob_news",
     "fotmob_news_article",
     "fotmob_player",
-    "fotmob_player_injuries",
     "fotmob_player_match_stats",
     "fotmob_player_matches",
     "fotmob_player_stats",
@@ -643,6 +658,8 @@
     "greystar_markets",
     "greystar_newsroom",
     "greystar_newsroom_article",
+    "greystar_people",
+    "greystar_person",
     "greystar_property",
     "greystar_search",
     "greystar_unit_locations",
@@ -1510,7 +1527,6 @@
     "motogp_riders",
     "motogp_seasons",
     "motogp_sessions",
-    "motogp_standings",
     "motogp_standings_files",
     "motogp_starting_grid",
     "motogp_team",

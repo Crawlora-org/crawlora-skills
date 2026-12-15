@@ -25,7 +25,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `instagram_profile`
 
 - **HTTP:** `GET /instagram/profile/{username}`
-- **What:** Retrieve an Instagram user profile by username. Returns the public profile of an Instagram account by `username`. The response has the user id, full name, biography, bio links, external URL, category, follower, following and post counts, verified and private flags, location, profile picture, recent posts with captions and like counts, and related profiles.
+- **What:** Retrieve an Instagram user profile by username. Returns the public profile of an Instagram account by `username`. The response has the user id, full name, biography, bio links, external URL, follower, following and post counts, verified and private flags, profile picture and recent posts with captions. `following_count`, `posts_count`, `biography` and the links are omitted when Instagram does not supply them on a request; an omitted count means unknown, not zero. Category, business location, related profiles and post like counts are not currently available.
 - **Params:** `username` (string, **required**) — Instagram username
 
 ### `instagram_reels`
@@ -129,7 +129,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `tiktok_mobile_hashtag_posts`
 
 - **HTTP:** `GET /tiktok/mobile/hashtag/posts`
-- **What:** Retrieve videos for a TikTok hashtag. Lists videos for one hashtag name as the mobile app returns them (`aweme_list` with author, music and statistics), plus `cursor` and `has_more`. A page holds at most 20 videos, and can hold fewer than `count` while `has_more` is true, so continue with the returned `cursor`. TikTok decides the order: `sort=fresh` and `sort=popular` currently return the same list, and it is not in publication order, so read `create_time` on each video rather than treating the first rows as the newest.
+- **What:** Retrieve videos for a TikTok hashtag. Lists videos for one hashtag name as the mobile app returns them (`aweme_list` with author, music and statistics), plus `cursor` and `has_more`. A page holds at most 20 videos, and can hold fewer than `count` while `has_more` is true, so continue with the returned `cursor`. A page with no videos and `has_more` true carries `empty_window: true`: TikTok served that window empty (deleted, private or hidden videos), so continue with the returned `cursor` rather than stopping. TikTok decides the order: `sort=fresh` and `sort=popular` currently return the same list, and it is not in publication order, so read `create_time` on each video rather than treating the first rows as the newest.
 - **Params:** `count` (integer, optional) — Videos per page. TikTok serves at most 20; values from 21 to 50 are accepted but return no more than 20; `cursor` (integer, optional) — Pagination cursor; `name` (string, **required**) — Hashtag name without the leading #; `sort` (string, optional) — Upstream listing to request. TikTok currently returns the same list, not in publication order, for both values
 
 ### `tiktok_mobile_hashtags`
@@ -346,7 +346,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /tiktok/post/{id}`
 - **What:** Retrieve TikTok video details. Returns TikTok's detail record for one video by video id. `itemInfo.itemStruct` holds the video's description, the author's profile and the author's statistics (such as followers, following and hearts) along with the rest of TikTok's video object; `shareMeta` holds the share title and description.
-- **Params:** `id` (string, **required**) — TikTok video id
+- **Params:** `id` (string, **required**) — TikTok video id: the number after /video/ in the video URL, up to 19 digits. Anything else is a 400.
 
 ### `tiktok_posts`
 
@@ -449,61 +449,61 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `threads_post`
 
 - **HTTP:** `GET /threads/post/{username}/{code}`
-- **What:** Retrieve a public Threads post. Returns one public Threads post by `username` (with or without a leading `@`) and the post `code` from its URL. The response includes the text, canonical URL, preview image, and author, plus post ID, timestamp, engagement counts, media, and topic when available. An unavailable post returns 404.
+- **What:** Retrieve a public Threads post. Returns one public Threads post by `username` (with or without a leading `@`) and the post `code` from its URL. The response includes the text, canonical URL, preview image, and author, plus post ID, timestamp, engagement counts, media, and topic when available. An unavailable post returns 404. The post's `extras` object returns every other embedded field in the upstream shape.
 - **Params:** `code` (string, **required**) — Threads post code; `username` (string, **required**) — Threads username
 
 ### `threads_post_replies`
 
 - **HTTP:** `GET /threads/post/{username}/{code}/replies`
-- **What:** Retrieve public replies to a Threads post. Returns the public replies currently exposed to logged-out visitors. The response identifies when Threads reports additional replies but withholds a usable continuation cursor.
+- **What:** Retrieve public replies to a Threads post. Returns the public replies currently exposed to logged-out visitors. The response identifies when Threads reports additional replies but withholds a usable continuation cursor. Each item's `extras` object returns every other field Threads embeds for the post in the upstream shape (media type, every image and video candidate, accessibility caption, author profile fields such as picture and verification, caption details, link previews, text fragments, share info and the rest of the topic tag); a key the typed item models is never repeated.
 - **Params:** `code` (string, **required**) — Threads post code; `username` (string, **required**) — Threads username
 
 ### `threads_profile`
 
 - **HTTP:** `GET /threads/profile/{username}`
-- **What:** Retrieve a public Threads profile. Returns a public Threads profile by `username` (with or without a leading `@`): name, profile URL, biography, avatar URL, `followers_count` and `threads_count`. Counts are derived from the compact figures shown on the profile page. The profile ID, verification state, and bio links are included when available. An unavailable profile returns 404.
+- **What:** Retrieve a public Threads profile. Returns a public Threads profile by `username` (with or without a leading `@`): name, profile URL, biography, avatar URL, `followers_count` and `threads_count`. Counts are derived from the compact figures shown on the profile page. The profile ID, verification state, and bio links are included when available. An unavailable profile returns 404. The `extras` object returns every other field of the matching embedded profile object (exact follower count, picture versions, biography entities and more) when one is present.
 - **Params:** `username` (string, **required**) — Threads username
 
 ### `threads_profile_media`
 
 - **HTTP:** `GET /threads/profile/{username}/media`
-- **What:** Retrieve public media posts from a Threads profile. Returns the first public page shown on a profile's Media tab. Items include image and video URLs, including carousel attachments, plus post and topic metadata. The logged-out page exposes no continuation cursor or media-type filter; `pagination_limited` reports when additional results are gated by login or lack a supported cursor.
+- **What:** Retrieve public media posts from a Threads profile. Returns the first public page shown on a profile's Media tab. Items include image and video URLs, including carousel attachments, plus post and topic metadata. The logged-out page exposes no continuation cursor or media-type filter; `pagination_limited` reports when additional results are gated by login or lack a supported cursor. Each item's `extras` object returns every other field Threads embeds for the post in the upstream shape (media type, every image and video candidate, accessibility caption, author profile fields such as picture and verification, caption details, link previews, text fragments, share info and the rest of the topic tag); a key the typed item models is never repeated.
 - **Params:** `username` (string, **required**) — Threads username
 
 ### `threads_profile_posts`
 
 - **HTTP:** `GET /threads/profile/{username}/posts`
-- **What:** Retrieve public posts from a Threads profile. Lists public posts from the profile's Threads tab by `username`. Each item has its code, URL, text, creation time, image and video URLs, like, reply, repost and quote counts, reply flag and author. When `has_more` is true, pass `next_cursor` unchanged as `cursor` to fetch the next page; `pagination_limited` is true if Threads withholds a usable cursor.
+- **What:** Retrieve public posts from a Threads profile. Lists public posts from the profile's Threads tab by `username`. Each item has its code, URL, text, creation time, image and video URLs, like, reply, repost and quote counts, reply flag and author. When `has_more` is true, pass `next_cursor` unchanged as `cursor` to fetch the next page; `pagination_limited` is true if Threads withholds a usable cursor. Each item's `extras` object returns every other field Threads embeds for the post in the upstream shape (media type, every image and video candidate, accessibility caption, author profile fields such as picture and verification, caption details, link previews, text fragments, share info and the rest of the topic tag); a key the typed item models is never repeated.
 - **Params:** `cursor` (string, optional) — Opaque cursor returned by the previous response; `username` (string, **required**) — Threads username
 
 ### `threads_profile_replies`
 
 - **HTTP:** `GET /threads/profile/{username}/replies`
-- **What:** Retrieve public items from a Threads profile's Replies tab. Returns the first public page shown on a profile's Replies tab. Each item preserves its actual author and public reply metadata. The logged-out page has no continuation cursor; `pagination_limited` is true when Threads reports more items without a cursor or shows a login wall for additional items.
+- **What:** Retrieve public items from a Threads profile's Replies tab. Returns the first public page shown on a profile's Replies tab. Each item preserves its actual author and public reply metadata. The logged-out page has no continuation cursor; `pagination_limited` is true when Threads reports more items without a cursor or shows a login wall for additional items. Each item's `extras` object returns every other field Threads embeds for the post in the upstream shape (media type, every image and video candidate, accessibility caption, author profile fields such as picture and verification, caption details, link previews, text fragments, share info and the rest of the topic tag); a key the typed item models is never repeated.
 - **Params:** `username` (string, **required**) — Threads username
 
 ### `threads_profile_reposts`
 
 - **HTTP:** `GET /threads/profile/{username}/reposts`
-- **What:** Retrieve public posts reposted by a Threads profile. Returns the first public page shown on a profile's Reposts tab. Each item preserves the original post author and metadata. `pagination_limited` is true when Threads gates more items behind login or reports more items without a supported cursor.
+- **What:** Retrieve public posts reposted by a Threads profile. Returns the first public page shown on a profile's Reposts tab. Each item preserves the original post author and metadata. `pagination_limited` is true when Threads gates more items behind login or reports more items without a supported cursor. Each item's `extras` object returns every other field Threads embeds for the post in the upstream shape (media type, every image and video candidate, accessibility caption, author profile fields such as picture and verification, caption details, link previews, text fragments, share info and the rest of the topic tag); a key the typed item models is never repeated.
 - **Params:** `username` (string, **required**) — Threads username
 
 ### `threads_profile_topics`
 
 - **HTTP:** `GET /threads/profile/{username}/topics`
-- **What:** Discover public topic tags on a Threads profile. Returns every topic tag listed on a public profile, including the numeric tag id and canonical `name` to pass as `q` to `/threads/search/topics`. Community topics include their community metadata.
+- **What:** Discover public topic tags on a Threads profile. Returns every topic tag listed on a public profile, including the numeric tag id and canonical `name` to pass as `q` to `/threads/search/topics`. Community topics include their community metadata. Each topic's `extras` object returns the other fields of the topic node.
 - **Params:** `username` (string, **required**) — Threads username
 
 ### `threads_search`
 
 - **HTTP:** `GET /threads/search`
-- **What:** Search public Threads posts. Returns the first public page of Threads search results for a query. Request `top` or `recent`. The response reports `sort: top` and `requested_sort: recent` when Threads redirects a Recent request to its default search page. `pagination_limited` marks the login wall for more results.
+- **What:** Search public Threads posts. Returns the first public page of Threads search results for a query. Request `top` or `recent`. The response reports `sort: top` and `requested_sort: recent` when Threads redirects a Recent request to its default search page. `pagination_limited` marks the login wall for more results. Each item's `extras` object returns every other field Threads embeds for the post in the upstream shape (media type, every image and video candidate, accessibility caption, author profile fields such as picture and verification, caption details, link previews, text fragments, share info and the rest of the topic tag); a key the typed item models is never repeated.
 - **Params:** `q` (string, **required**) — Search query (1-100 characters); `sort` (string, optional) — Result order; defaults to top
 
 ### `threads_topic_search`
 
 - **HTTP:** `GET /threads/search/topics`
-- **What:** Search posts for a public Threads topic tag. Returns the public first page of posts for a topic tag. Discover the required `tag_id` and its canonical query `name` from `/threads/profile/{username}/topics` or a post's `topic` metadata. Topic results have no logged-out continuation cursor; `pagination_limited` marks the login wall for more results.
+- **What:** Search posts for a public Threads topic tag. Returns the public first page of posts for a topic tag. Discover the required `tag_id` and its canonical query `name` from `/threads/profile/{username}/topics` or a post's `topic` metadata. Topic results have no logged-out continuation cursor; `pagination_limited` marks the login wall for more results. Each item's `extras` object returns every other field Threads embeds for the post in the upstream shape (media type, every image and video candidate, accessibility caption, author profile fields such as picture and verification, caption details, link previews, text fragments, share info and the rest of the topic tag); a key the typed item models is never repeated.
 - **Params:** `q` (string, **required**) — Canonical topic query from a profile topic's `name` or a post topic's `search_query`; `tag_id` (string, **required**) — Numeric Threads topic tag id
 
 ## Bluesky (11)
@@ -779,7 +779,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `reddit_comments`
 
 - **HTTP:** `GET /reddit/comments/{id}`
-- **What:** Get Reddit post comments. Returns a Reddit post with its public comments, including post engagement metrics and per-comment public score and award count, in one 3-credit request. Large threads may expose only an initial comment subset. Reddit does not expose per-comment upvote ratios or exact upvote/downvote totals anonymously. A post that exists but has no comments yet returns a 200 response with an empty comments list; a post that does not exist returns 404, and a temporary block or upstream failure returns 503 (retryable) rather than 404. If source.type is app, the data was read through Reddit's authenticated app surface and the public fields and credit weight are preserved.
+- **What:** Get Reddit post comments. Returns a Reddit post with its public comments, including post engagement metrics (score, upvote ratio, comment count and approximate upvote/downvote totals) and each comment's public score, in one 3-credit request. Per-comment award_count is returned when the serving source exposes it. Large threads may expose only an initial comment subset. Reddit does not expose per-comment upvote ratios or exact upvote/downvote totals anonymously. A post that exists but has no comments yet returns a 200 response with an empty comments list; a post that does not exist returns 404, and a temporary block or upstream failure returns 503 (retryable) rather than 404. If source.type is app, the data was read through Reddit's authenticated app surface: comment award counts are omitted, and the post's score and upvote ratio come from a second app lookup that, if it fails, leaves only comment_count. The credit weight is the same for every source.
 - **Params:** `depth` (integer, optional) — Maximum flat comment depth returned.; `id` (string, **required**) — Reddit post id or t3_ id; `limit` (integer, optional) — Maximum comments returned, defaults to 25 and clamps to 100; `sort` (string, optional) — Comment order: confidence, top, new, controversial, old, or qa.
 
 ### `reddit_domain_posts`
@@ -803,7 +803,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `reddit_post`
 
 - **HTTP:** `GET /reddit/post/{id}`
-- **What:** Get Reddit post. Returns a public Reddit post with public engagement metrics (net score, upvote ratio, comment count, award count, and approximate upvote/downvote totals) in one 3-credit request. Reddit fuzzes voting data, so the vote totals are estimates; share, repost/crosspost and view counts are not exposed anonymously. If source.type is app, the data was read through Reddit's authenticated app surface and the public fields and credit weight are preserved.
+- **What:** Get Reddit post. Returns a public Reddit post with public engagement metrics (net score, upvote ratio, comment count, and approximate upvote/downvote totals) in one 3-credit request. Reddit fuzzes voting data, so the vote totals are estimates; share, repost/crosspost and view counts are not exposed anonymously. award_count is returned when the serving source exposes awards (the HTML and Redlib sources do); if source.type is app, the data was read through Reddit's authenticated app surface, which carries no award data, so award_count is omitted. The credit weight is the same for every source.
 - **Params:** `id` (string, **required**) — Reddit post id or t3_ id
 
 ### `reddit_post_awards`
@@ -1011,13 +1011,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `patreon_creator`
 
 - **HTTP:** `GET /patreon/creator`
-- **What:** Get a public Patreon creator profile. Returns public profile metadata from a creator's Patreon page: creator identity, summary, images, membership and creation counts, public earnings snapshot, membership/RSS availability flags, and public external profile links. handle is the creator's page handle, e.g. CachyOS for patreon.com/CachyOS.
+- **What:** Get a public Patreon creator profile. Returns public profile metadata from a creator's Patreon page: creator identity, summary, images, membership and creation counts, public earnings snapshot, membership/RSS availability flags, and public external profile links. Every other campaign field Patreon sends (thanks message, video, goals, image sizes, remaining attributes and included resources) is returned in `extras`. handle is the creator's page handle, e.g. CachyOS for patreon.com/CachyOS.
 - **Params:** `handle` (string, **required**) — Creator page handle
 
 ### `patreon_creator_tiers`
 
 - **HTTP:** `GET /patreon/creator/tiers`
-- **What:** Get a creator's public Patreon membership tiers. Returns published membership tiers and their published benefits from a creator's public Patreon page. It excludes member-only entitlements, tier capacity, and member counts. handle is the creator's page handle, e.g. CachyOS for patreon.com/CachyOS.
+- **What:** Get a creator's public Patreon membership tiers. Returns published membership tiers and their published benefits from a creator's public Patreon page. Every tier field and every reward and reward item Patreon sends beyond the modelled ones (capacity, patron counts, image, publish time, unpublished rewards and benefits) is returned in `extras`. handle is the creator's page handle, e.g. CachyOS for patreon.com/CachyOS.
 - **Params:** `handle` (string, **required**) — Creator page handle
 
 ### `patreon_explore`
