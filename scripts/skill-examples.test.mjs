@@ -173,3 +173,82 @@ test("radio search keeps table boundaries, credits and station filter independen
   assert.equal(run(table("Other")).stdout, "");
   assert.notEqual(run("<p>unavailable</p>").status, 0);
 });
+
+test("game and travel examples exercise exactly the intended GET routes", () => {
+  const workflows = {
+    "steam-achievement-planner": ["/steam/search", "/steam/achievements", "/steam/guides", "/steam/guides/3854146440"],
+    "rdr2-completion-tracker": ["/gtabase/sections", "/gtabase/guide"],
+    "rdr2-horse-finder": ["/gtabase/sections", "/gtabase/database", "/gtabase/item"],
+    "chess-opening-analysis": ["/chesscom/player/erik/games/archives", "/chesscom/player/erik/games/archive/2025/01"],
+    "board-game-recommender": ["/boardgamegeek/game/13", "/boardgamegeek/recommendations/13", "/boardgamegeek/hotness"],
+    "dota2-draft-research": ["/opendota/heroes", "/opendota/hero-matchups"],
+    "flight-delay-research": ["/flightradar24/flights/history", "/flightaware/flight", "/flightaware/delays"],
+    "japan-restaurant-discovery": ["/tabelog/areas", "/tabelog/search", "/tabelog/restaurant", "/tabelog/reviews"],
+  };
+  const dir = mkdtempSync(join(tmpdir(), "games-travel-"));
+  try {
+    writeFileSync(join(dir, "curl"), '#!/bin/bash\nprintf "%s" "${!#}"\n', {mode: 0o755});
+    const env = { PATH: dir + ":" + process.env.PATH, CRAWLORA_API_KEY: "dummy" };
+    for (const [name, expected] of Object.entries(workflows)) {
+      const cwd = join(root, "skills", name);
+      const examples = readFileSync(join(cwd, "SKILL.md"), "utf8").split("\n")
+        .filter(line => line.startsWith("scripts/crawlora.sh "));
+      assert.deepEqual(examples.map(line => {
+        const r = spawnSync("/bin/bash", ["-c", line.split(" | ")[0]], {cwd, env, encoding:"utf8"});
+        assert.equal(r.status, 0, r.stderr);
+        return r.stdout.replace("https://api.crawlora.net/api/v1", "");
+      }), expected, name);
+      const other = name.startsWith("rdr2") ? "/gtabase/map" : "/gtabase/sections";
+      for (const args of [[other], ["-X", "POST", expected[0], "{}"]]) {
+        const denied = spawnSync("scripts/crawlora.sh", args, {cwd, env});
+        assert.notEqual(denied.status, 0);
+        assert.equal(denied.stdout.length, 0);
+      }
+    }
+  } finally { rmSync(dir, {recursive:true, force:true}); }
+});
+
+test("flight history separates actual events, exclusions, estimates and route changes", () => {
+  const leg = { flightNumber:"UA1", origin:{iata:"SFO"}, destination:{iata:"SIN"},
+    scheduledDeparture:1000, actualDeparture:1900, scheduledArrival:5000, estimatedArrival:6500,
+    status:{name:"landed"} };
+  const flights = [leg, leg, {...leg, scheduledDeparture:2000, actualArrival:4940},
+    {...leg, status:{name:"scheduled"}}, {...leg, divertedTo:"XYZ"}, {...leg, origin:{iata:"LAX"}}];
+  const run = rows => offlineGameHelper("flight-delay-research", "delays.py",
+    {data:{props:{flights:rows}}}, ["ua1", "sfo", "sin"]);
+  const result = run(flights);
+  assert.equal(result.status, 0, result.stderr);
+  const summary = JSON.parse(result.stdout);
+  assert.equal(summary.legs.length, 2);
+  assert.equal(summary.departure.at_least_15_min_late, 1);
+  assert.equal(summary.arrival.missing, 1);
+  assert.equal(summary.arrival.median_minutes, -1);
+  assert.equal(JSON.parse(run([leg]).stdout).arrival.median_minutes, null);
+  assert.notEqual(run(null).status, 0);
+});
+
+test("chess archive groups by ECO, color and time class without double counting", () => {
+  const game = {uuid:"1", rules:"chess", time_class:"rapid", pgn:'[ECO "B12"]\r\n',
+    white:{username:"Hero",result:"win"}, black:{username:"Rival",result:"resigned"}};
+  const games = [game, {...game, uuid:"2",white:{...game.white,result:"agreed"},black:{...game.black,result:"agreed"}},
+    {...game, uuid:"3", time_class:"daily",pgn:"",white:{username:"Rival",result:"win"},
+      black:{username:"Hero",result:"timeout"}}, {...game,uuid:"4",rules:"chess960"}];
+  const result = offlineGameHelper("chess-opening-analysis","openings.py",
+    [{data:{data:{games}}},{data:{data:{games:[game]}}}],["hero"]);
+  assert.equal(result.status, 0, result.stderr);
+  const {groups,skipped} = JSON.parse(result.stdout);
+  assert.equal(groups.length,2);
+  assert.deepEqual(groups.map(g => [g.color,g.eco,g.win_pct,g.score_pct]),
+    [["black","unknown",0,0],["white","B12",50,75]]);
+  assert.equal(skipped["other rules"],1);
+  assert.equal(skipped["missing ID or duplicate"],1);
+});
+
+test("RDR2 example preserves unknown progress and distinct bounty IDs", () => {
+  const source = readFileSync(join(root, "skills/rdr2-completion-tracker/SKILL.md"), "utf8");
+  const result = offlineGameHelper("rdr2-completion-tracker","progress.py",
+    JSON.parse(source.split("~~~json")[1].split("~~~")[0]));
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), {met:[],remaining:[
+    {name:"Stranger missions", needed:3}, {name:"Bounties",needed:3}],unverified:["Chance encounters"]});
+});
