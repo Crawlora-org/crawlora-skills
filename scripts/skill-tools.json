@@ -1,4 +1,27 @@
 {
+  "gta6-missables-guide": [
+    "gtabase_sections",
+    "gtabase_guide",
+    "gtabase_guides"
+  ],
+  "gta6-completion-tracker": [
+    "gtabase_sections",
+    "gtabase_guide"
+  ],
+  "gta6-radio-discovery": [
+    "gtabase_sections",
+    "gtabase_guide",
+    "spotify_tracks_search"
+  ],
+  "gta6-mission-guide": [
+    "gtabase_sections",
+    "gtabase_guide",
+    "gtabase_guides"
+  ],
+  "gta6-property-research": [
+    "gtabase_sections",
+    "gtabase_guide"
+  ],
   "gta6-map-explorer": [
     "gtabase_map"
   ],
