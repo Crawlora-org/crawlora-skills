@@ -7,6 +7,9 @@ description: Researches Apple job postings via the Crawlora API — searches job
 
 Search Apple's public careers site and pull full posting detail — all as
 normalized JSON from the Crawlora API, no scraping jobs.apple.com by hand.
+A no-key fallback (direct SSR page fetch) is documented in
+[`reference/ssr-fallback.md`](reference/ssr-fallback.md) for when
+`CRAWLORA_API_KEY` is unset or you're sweeping many pages.
 
 ## When to use this skill
 
@@ -20,6 +23,7 @@ normalized JSON from the Crawlora API, no scraping jobs.apple.com by hand.
 - Get a free Crawlora API key (2,000 credits/mo, no card) at [https://crawlora.net](https://crawlora.net?utm_source=github&utm_medium=referral&utm_campaign=crawlora-skills).
 - Set `CRAWLORA_API_KEY` in the environment before running the helper.
 - The helper reads `CRAWLORA_API_KEY` from the environment and sends requests to `https://api.crawlora.net/api/v1`. Missing/invalid key → `401`.
+- **No key available?** jobs.apple.com is server-side-rendered and embeds its full JSON payload in every page — you can fetch search and detail pages directly with `curl`/`urllib`, no key, no credits. Decode + endpoint map + pitfalls: [`reference/ssr-fallback.md`](reference/ssr-fallback.md).
 
 ## How it works
 
@@ -68,4 +72,5 @@ endpoints this skill uses.
 - **Security:** key lives in `CRAWLORA_API_KEY` only — never hardcode, query-param, or commit it.
 - **Search page size is fixed at 20** by Apple — walk multiple pages via `page` to cover more results.
 - **`location` uses Apple's own slug format** (e.g. `united-states-USA`, `singapore-SGP`), not a free-text city/country string.
+- **Some city slugs silently fail** — a city query can return the full US-wide set or zero results with no error; the response echoes the slug back in `requestUrl` either way. Verify against `totalRecords` and the results' `locations[]` names, or search US-wide and filter client-side (details in [`reference/ssr-fallback.md`](reference/ssr-fallback.md)).
 - **Search results are metadata-only** — call `/apple-jobs/job` for the full description and qualifications of a specific posting.
