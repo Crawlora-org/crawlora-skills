@@ -1,4 +1,62 @@
 {
+  "fortnite-island-analytics": [
+    "fortnite_genres",
+    "fortnite_genre_rankings",
+    "fortnite_island",
+    "fortnite_island_metrics"
+  ],
+  "pokemon-go-event-planner": [
+    "serebii_pokemongo_event_categories",
+    "serebii_pokemongo_events",
+    "serebii_pokemongo_event_detail_global",
+    "serebii_pokemongo_raid_bosses"
+  ],
+  "pokemon-team-research": [
+    "serebii_pokedex_pokemon_list",
+    "serebii_pokedex_pokemon",
+    "serebii_attackdex_move_list",
+    "serebii_attackdex_move",
+    "serebii_abilitydex_ability_list",
+    "serebii_abilitydex_ability"
+  ],
+  "mtg-card-legality": [
+    "scryfall_named",
+    "scryfall_rulings"
+  ],
+  "valorant-team-analysis": [
+    "vlr_rankings",
+    "vlr_team",
+    "vlr_team_maps",
+    "vlr_team_matches"
+  ],
+  "salary-benchmark-research": [
+    "levelsfyi_job_families",
+    "levelsfyi_locations",
+    "levelsfyi_company_search",
+    "levelsfyi_salaries"
+  ],
+  "flight-price-calendar": [
+    "skyscanner_places_autosuggest",
+    "skyscanner_flights_price_calendar",
+    "skyscanner_flights_price_calendar_months",
+    "skyscanner_flights_price_calendar_explore"
+  ],
+  "f1-race-strategy-analysis": [
+    "openf1_sessions",
+    "openf1_drivers",
+    "openf1_stints",
+    "openf1_laps",
+    "openf1_pit"
+  ],
+  "camera-lens-comparison": [
+    "dpreview_products",
+    "dpreview_product",
+    "dpreview_compare"
+  ],
+  "meme-origin-research": [
+    "knowyourmeme_search",
+    "knowyourmeme_meme"
+  ],
   "steam-achievement-planner": [
     "steam_search",
     "steam_achievements",
