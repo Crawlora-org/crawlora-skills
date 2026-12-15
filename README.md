@@ -48,6 +48,11 @@ see [`crawlora-mcp`](https://github.com/Crawlora-org/crawlora-mcp).)
 | [`podcast-discovery-research`](skills/podcast-discovery-research) | Podcast show, episode, chart, ranking, and related-program discovery. | Apple Podcasts, Spotify Podcasts |
 | [`sports-scores-research`](skills/sports-scores-research) | Live scores, standings, rosters, player/team stats, boxscores, odds, endurance routes. | ESPN, SofaScore, MLB, Strava, DraftKings Sportsbook, Cricinfo, Sportskeeda |
 | [`esports-tournament-research`](skills/esports-tournament-research) | Game-specific tournament schedules, brackets, results, team comparisons, and bounded player statistics. | BO3.gg, LoL Esports |
+| [`gta6-missables-guide`](skills/gta6-missables-guide) | Check chapter deadlines with minimal spoilers. | GTABase |
+| [`gta6-completion-tracker`](skills/gta6-completion-tracker) | Calculate remaining 100% requirements from a local checklist. | GTABase |
+| [`gta6-radio-discovery`](skills/gta6-radio-discovery) | Find radio tracks by station and match Spotify recordings. | GTABase, Spotify |
+| [`gta6-mission-guide`](skills/gta6-mission-guide) | Get progressive hints for story and Stranger objectives. | GTABase |
+| [`gta6-property-research`](skills/gta6-property-research) | Compare garage costs, parking spaces and access conditions. | GTABase |
 | [`gta6-map-explorer`](skills/gta6-map-explorer) | Plan GTA VI collectible stops from a map point and local progress. | GTABase |
 | [`gta6-vehicle-research`](skills/gta6-vehicle-research) | Compare GTA VI garage choices, registration costs and real-world counterparts. | GTABase |
 | [`game-map-explorer`](skills/game-map-explorer) | Find public Map Genie locations by game, map, region and category. | Map Genie |
@@ -207,8 +212,8 @@ self-contained and do not require the broader bundles to be installed.
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
 
-The repository contains **209 installable skills**. The Claude Code marketplace
-bundle includes **159 skills**; the narrower per-platform alternatives below remain
+The repository contains **214 installable skills**. The Claude Code marketplace
+bundle includes **164 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
 ### Per-platform skills

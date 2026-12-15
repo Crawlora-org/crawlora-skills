@@ -50,6 +50,11 @@ done
 # Valid slugs (max 3 per skill): integrations, automation, research,
 # development, productivity, communication, creative, knowledge, agents,
 # operations, security, finance, lifestyle, other.
+CATS[gta6-missables-guide]="research,lifestyle,integrations"
+CATS[gta6-completion-tracker]="research,lifestyle,integrations"
+CATS[gta6-radio-discovery]="research,lifestyle,integrations"
+CATS[gta6-mission-guide]="research,lifestyle,integrations"
+CATS[gta6-property-research]="research,lifestyle,integrations"
 CATS[gta6-map-explorer]="research,lifestyle,integrations"
 CATS[gta6-vehicle-research]="research,lifestyle,integrations"
 CATS[game-map-explorer]="research,lifestyle,integrations"

@@ -84,6 +84,11 @@ test("changed workflow examples use allowed methods, routes, and real contract p
 
 test("game skills keep lookup permissions separate and resolve Map Genie path examples", () => {
   const cases = {
+    "gta6-missables-guide": ["/gtabase/sections", "/gtabase/guides", "/gtabase/guide"],
+    "gta6-completion-tracker": ["/gtabase/sections", "/gtabase/guide", "/gtabase/guide"],
+    "gta6-radio-discovery": ["/gtabase/sections", "/gtabase/guide", "/spotify/tracks/search"],
+    "gta6-mission-guide": ["/gtabase/sections", "/gtabase/guide", "/gtabase/guide", "/gtabase/guides"],
+    "gta6-property-research": ["/gtabase/sections", "/gtabase/guide"],
     "gta6-map-explorer": ["/gtabase/map"],
     "gta6-vehicle-research": ["/gtabase/sections", "/gtabase/database", "/gtabase/item"],
     "game-map-explorer": ["/mapgenie/games", "/mapgenie/games/cyberpunk-2077/maps/night-city",
@@ -97,12 +102,13 @@ test("game skills keep lookup permissions separate and resolve Map Genie path ex
       const env = { PATH: dir + ":" + process.env.PATH, CRAWLORA_API_KEY: "dummy", vehicle_path: "/gta-6/vehicles/example" };
       const examples = readFileSync(join(cwd, "SKILL.md"), "utf8").split("\n")
         .filter(line => line.startsWith("scripts/crawlora.sh "));
-      assert.deepEqual(examples.map(line => {
+      assert.deepEqual(examples.map(example => {
+        const [line] = example.split(" | ");
         const r = spawnSync("/bin/bash", ["-c", line], { cwd, env, encoding: "utf8" });
         assert.equal(r.status, 0, r.stderr);
         return r.stdout.replace("https://api.crawlora.net/api/v1", "");
       }), expected);
-      for (const path of [...Object.values(cases).flat(), "/mapgenie/maps/115/heatmaps"]) {
+      for (const path of new Set([...Object.values(cases).flat(), "/mapgenie/maps/115/heatmaps"])) {
         if (expected.includes(path)) continue;
         const r = spawnSync("scripts/crawlora.sh", [path], { cwd, env });
         assert.notEqual(r.status, 0);
@@ -132,4 +138,38 @@ test("GTA VI route skips progress, resolves ties by ID and keeps spoilers local"
     assert.ok(!r.stdout.includes("spoiler"));
     assert.notEqual(run("unknown").status, 0);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+function offlineGameHelper(skill, file, input, args = []) {
+  return spawnSync("python3", [join(root, "skills", skill, "scripts", file), ...args],
+    { input: JSON.stringify(input), encoding: "utf8" });
+}
+
+test("completion example separates thresholds, duplicates and unknown progress", () => {
+  const text = readFileSync(join(root, "skills/gta6-completion-tracker/SKILL.md"), "utf8");
+  const rows = JSON.parse(text.split("~~~json")[1].split("~~~")[0]);
+  const run = data => offlineGameHelper("gta6-completion-tracker", "progress.py", data);
+  const result = run([...rows, { name: "Extra", required: 1, completed: 2 }]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), {
+    met: ["Extra"], remaining: [{name: "Card sets", needed: 2}, {name: "Chapters", needed: 3}],
+    unverified: ["Optional tasks"]
+  });
+  for (const bad of [[...rows, rows[0]], [{...rows[0], ids: []}], [{...rows[0], completed: true}],
+    [{...rows[1], ids: [""]}], [{...rows[0], required: -1}]]) {
+    assert.notEqual(run(bad).status, 0);
+  }
+});
+
+test("radio search keeps table boundaries, credits and station filter independent", () => {
+  const table = station => '<h3 class="contentheading"><a>' + station + '</a></h3>' +
+    '<table><tr><td><strong>A &amp; B</strong><span class="article-info">Artist (2026)</span></td></tr>' +
+    '<tr><td><strong>Missing artist</strong></td></tr></table>';
+  const run = html => offlineGameHelper("gta6-radio-discovery", "tracks.py", {data:{html}},
+    ["--station", "flash", "--query", "artist B"]);
+  const result = run(table("Flash FM") + table("Other"));
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), {station: "Flash FM", title: "A & B", artist: "Artist (2026)"});
+  assert.equal(run(table("Other")).stdout, "");
+  assert.notEqual(run("<p>unavailable</p>").status, 0);
 });
