@@ -30,9 +30,20 @@ no scraping storefront pages.
    for review data, `/steam/players` for the current concurrent player
    count, `/steam/news` for updates, `/steam/achievements` for the
    achievement list. `/steam/charts/most-played`, `/steam/charts/concurrent`,
-   `/steam/charts/top-releases`, `/steam/top-sellers`, and `/steam/featured`
-   cover trending/what's-hot; `/steam/tags` and `/steam/category/{slug}`
-   filter by genre/tag.
+   `/steam/charts/steam-deck` (`period=week|month|year`, Steam Deck play only),
+   `/steam/top-sellers`, and `/steam/featured` cover trending/what's-hot.
+   `/steam/top-sellers?cc=global` is Steam's worldwide weekly chart (country
+   left out; any other `cc` is that country's chart).
+   `/steam/charts/top-releases` is the month index (one page of app ids per
+   month, no names); `/steam/charts/monthly-top-releases` (`month=YYYY-MM`,
+   default last complete month) is one month's top 50 releases by revenue with
+   names, in gold/silver/bronze tiers. A tier is not a rank order: Steam sorts
+   each tier randomly.
+   `/steam/tags` and `/steam/category/{slug}` filter by genre/tag; on
+   `/steam/tags` the `filter` presets `popularwishlist` (most wishlisted,
+   unreleased games), `popularcomingsoon` (popular upcoming) and
+   `weeklongdeals` browse the store's own lists (`topsellers`,
+   `globaltopsellers`, `popularnew` and `comingsoon` are also accepted).
 2. **PlayStation** — `/playstation/search` (`term`) to find a product `id`,
    then `/playstation/product` for detail, `/playstation/concept` for a
    game's overall franchise/concept page, `/playstation/category` to browse
@@ -68,6 +79,9 @@ PlayStation endpoint this skill uses.
   (rating distribution) + `/steam/players` (is it still active) in one pass.
 - **What's hot right now:** `/steam/charts/most-played` + `/steam/top-sellers`
   cross-checked against `/playstation/latest` for console releases.
+- **What's coming and what just launched:** `/steam/tags?filter=popularwishlist`
+  (most wishlisted) + `/steam/charts/monthly-top-releases` (last month's
+  best-earning launches).
 - **Sale-hunting:** `/steam/featured` (specials) + `/playstation/deals` for
   the same title across both storefronts.
 
@@ -77,6 +91,13 @@ PlayStation endpoint this skill uses.
   Key at [https://crawlora.net](https://crawlora.net?utm_source=github&utm_medium=referral&utm_campaign=crawlora-skills).
 - **Public data only** — public store/review pages.
 - **Security:** key lives in `CRAWLORA_API_KEY` only — never hardcode, query-param, or commit it.
+- **Official Steam charts stop at 100** (most played, concurrent, Steam Deck,
+  weekly top sellers). Store-search presets on `/steam/tags` page far deeper
+  but are the store's sort order, not the chart. For a most-played ranking
+  about 1,000 deep, use the `steam-playercounts` dataset
+  (`/datasets/steam-playercounts/search`, `date=<day>&sort=players_desc`) for
+  one day; it is a Crawlora dataset, billed per record and not callable through
+  `scripts/crawlora.sh`.
 - **Steam pricing/availability is region-specific** — pass `cc` (country
   code) and `l` (language) where supported to match a specific storefront.
 - Resolve names to platform ids via `.../search` before calling a detail
