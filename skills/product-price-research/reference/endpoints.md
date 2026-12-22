@@ -6,7 +6,7 @@ Endpoints this skill uses, grouped by platform. Call them via `scripts/crawlora.
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**260 endpoints across 37 platform group(s).**
+**262 endpoints across 37 platform group(s).**
 
 ## Amazon (5)
 
@@ -1083,7 +1083,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Sephora search suggestions. Returns Sephora's own search-box type-ahead suggestions for a partial keyword: keyword-completion terms, matching products, and trending/related categories. Sephora's own upstream never returns a genuine zero-result state for a nonempty query -- a deliberately nonsense query still returns unrelated product suggestions.
 - **Params:** `query` (string, **required**) — Partial search keywords
 
-## SHEIN (17)
+## SHEIN (19)
 
 ### `shein_brands`
 
@@ -1121,6 +1121,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** SHEIN storefront countries. Lists the SHEIN storefront countries accepted by the optional `country` parameter of the SHEIN product, category, store, deal and search endpoints, with each storefront's name and the currency symbol SHEIN prices it in (for example `SA` Saudi Arabia, `SR`). `default_country` is the storefront used when `country` is omitted (`HK`, priced in HKD). The list is the set verified live against SHEIN's app API on 2026-12-07: codes outside it get a generic fallback storefront upstream, so the API rejects them instead.
 - **Params:** _none_
 
+### `shein_deals_categories`
+
+- **HTTP:** `GET /shein/deals/categories`
+- **What:** SHEIN deal categories. Returns the discount/deal landing page's category list (cat_id, name, type) with a page id and optional picks title/link. The ids are accepted by `/shein/category/goods` and `/shein/deals/products`. This is x-gw-auth metadata only: it consumes no armor-pool credential.
+- **Params:** _none_
+
 ### `shein_deals_products`
 
 - **HTTP:** `GET /shein/deals/products`
@@ -1131,6 +1137,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /shein/deals/tabs`
 - **What:** SHEIN deal category tabs. Returns the deal-landing tabs and categories (ids usable with `/shein/category/goods` and `/shein/deals/products`).
+- **Params:** _none_
+
+### `shein_home_channels`
+
+- **HTTP:** `GET /shein/home/channels`
+- **What:** SHEIN home channels. Returns the app home tabs (id, position, channel_id, channel_name, localized title) and the comma-separated category ids each tab opens, as `real_cate_ids` and optional `tsp_node_ids`. The ids are accepted by `/shein/category/goods`. This is x-gw-auth metadata only: it consumes no armor-pool credential.
 - **Params:** _none_
 
 ### `shein_products_aggregation_filters`

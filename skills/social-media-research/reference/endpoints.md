@@ -6,7 +6,7 @@ Endpoints this skill uses, grouped by platform. Call them via `scripts/crawlora.
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**167 endpoints across 11 platform group(s).**
+**171 endpoints across 11 platform group(s).**
 
 ## Instagram (5)
 
@@ -40,7 +40,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Retrieve paginated Instagram user posts. Returns public posts and Reels from the logged-out Posts tab for an Instagram username. Each item exposes the fields available in Instagram's public grid; source-omitted metrics and dimensions are not inferred. Pass `paging_info.max_id` back as `max_id` for the next page.
 - **Params:** `max_id` (string, optional) — Opaque cursor from the previous response's paging_info.max_id; `username` (string, **required**) — Instagram username, optionally prefixed with @
 
-## TikTok (67)
+## TikTok (69)
 
 ### `tiktok_category`
 
@@ -324,6 +324,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Retrieve TikTok trending effects. Returns the effect/sticker discovery feed unmodified: `aweme_list` of full video objects, each additionally carrying `stickers` and `sticker_detail`, plus `feed_session_id`, `cursor` and `has_more`.
 - **Params:** `count` (integer, optional) — Videos per page (max 50); `cursor` (integer, optional) — Pagination cursor
 
+### `tiktok_mobile_user_posts`
+
+- **HTTP:** `GET /tiktok/mobile/user/posts`
+- **What:** Retrieve the videos posted by a TikTok creator. Lists one creator's videos newest-first: `aweme_list` holds the full video objects (author, statistics, music, video renditions, anchors), and the page is positioned by `max_cursor`/`min_cursor` with `has_more`. Paging is by `max_cursor`: pass the `max_cursor` returned by the previous page back as `cursor`. `count` is the requested page size (the app default returned 9 items; 20 and 30 were honoured). When TikTok gates the app route for anonymous traffic, the same posts are served from the web posts source (`extra.fallback` is `web`); that path returns its own page size and its own `max_cursor`, so paging on `count` is not guaranteed there, and each row keeps the web keys while also carrying `aweme_id`, `create_time`, `statistics` and `author.unique_id`/`sec_uid`.
+- **Params:** `count` (integer, optional) — Videos per page (sanity bound: 50; omitted = app default, measured 9); `cursor` (integer, optional) — Page token: the max_cursor returned by the previous page (omitted at 0 = first page); `sec_user_id` (string, optional) — Creator sec_user_id; one of user_id or sec_user_id is required; `sort_type` (integer, optional) — Sort type (0 = the app default; always sent, non-zero values are forwarded as given); `user_id` (string, optional) — Creator user id; one of user_id or sec_user_id is required (user_id wins if both are sent)
+
+### `tiktok_mobile_user_profile`
+
+- **HTTP:** `GET /tiktok/mobile/user/profile`
+- **What:** Retrieve a TikTok creator profile. Returns one creator's profile page: `common` (the identity, account and relation blocks: user_profile_info, user_account_info, user_relation_info, user_statics_info with the follower/following/heart counters), plus the `header`, `nav_bar` and `profile_tab` layout components and the app's status/provenance fields. Address the creator by `user_id` or by `sec_user_id`; at least one is required and `user_id` wins when both are supplied.
+- **Params:** `sec_user_id` (string, optional) — Creator sec_user_id (alternate identifier; use instead of user_id); `user_id` (string, optional) — Creator user id
+
 ### `tiktok_mobile_user_recommendations`
 
 - **HTTP:** `GET /tiktok/mobile/user/recommendations`
@@ -399,7 +411,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `tiktok_top_ads_list`
 
 - **HTTP:** `GET /tiktok/top-ads/list`
-- **What:** Retrieve TikTok Top Ads. Returns high-performing auction ads from TikTok Creative Center. The service defaults `period` to 30, `page` to 1, `limit` to 20, and `order_by` to `for_you`. Use `/tiktok/top-ads/filters` for dynamic enum values and static enums for order, duration, likes, and ad format.
+- **What:** Retrieve TikTok Top Ads. Returns high-performing auction ads from TikTok Creative Center. The service defaults `period` to 30, `page` to 1, `limit` to 20, and `order_by` to `for_you`. Use `/tiktok/top-ads/filters` for dynamic enum values and static enums for order, duration, likes, and ad format. Creative Center lists only the first 500 ads of a query: a page that starts past ad 500 returns 400, and the page that reaches ad 500 has `has_more` false.
 - **Params:** `ad_format` (string, optional) — Ad format id; `ad_language` (string, optional) — Ad language id or comma-separated ids from /tiktok/top-ads/filters; `country_code` (string, optional) — Country code or comma-separated country codes from /tiktok/top-ads/filters; `duration` (string, optional) — Video duration bucket; `industry` (string, optional) — Industry filter id or comma-separated ids from /tiktok/top-ads/filters; `keyword` (string, optional) — Brand or product keyword search; `like` (string, optional) — Like percentile bucket id or comma-separated ids; `limit` (integer, optional) — Maximum number of ads to return; `objective` (string, optional) — Objective filter id or comma-separated ids from /tiktok/top-ads/filters; `order_by` (string, optional) — Sort order; `page` (integer, optional) — Page number; `pattern_label` (string, optional) — Pattern label id or comma-separated ids from /tiktok/top-ads/filters; `period` (integer, optional) — Lookback period in days
 
 ### `tiktok_top_ads_location_info`
@@ -685,7 +697,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `linkedin_product`
 
 - **HTTP:** `GET /linkedin/product/{id}`
-- **What:** Get LinkedIn Product info by ID. Returns a LinkedIn product page by its product `id`. The response has the name, about text, category, owning organization, external link, logo, cover image, media items, featured customers with industry and follower count, and lists of other and similar products.
+- **What:** Get LinkedIn Product info by ID. Returns a LinkedIn product page by its product `id`. The response has the name, about text, category, owning organization, external link, logo, cover image, media items, featured customers with industry and follower count, and lists of other and similar products. A renamed page is followed to its new address, which `link` shows.
 - **Params:** `id` (string, **required**) — LinkedIn Product ID
 
 ### `linkedin_product_categories`
@@ -703,7 +715,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `linkedin_showcase`
 
 - **HTTP:** `GET /linkedin/showcase/{id}`
-- **What:** Get Linkedin Showcase Page Info. Returns a LinkedIn showcase page by its showcase page `id`. The response has the name, headline, about text, industry, follower count, employees on LinkedIn, headquarters, locations, specialties, website, logo, Products section cards when present, affiliated and similar pages, and recent updates with reactions and comment counts.
+- **What:** Get Linkedin Showcase Page Info. Returns a LinkedIn showcase page by its showcase page `id`. The response has the name, headline, about text, industry, follower count, employees on LinkedIn, headquarters, locations, specialties, website, logo, Products section cards when present, affiliated and similar pages, and recent updates with reactions and comment counts. A renamed page is followed to its new address, which `link` shows. A showcase page that LinkedIn moved to a company page returns that company page, so `link` is then a `/company/` URL.
 - **Params:** `id` (string, **required**) — LinkedIn Showcase Page ID
 
 ## Facebook (2)
@@ -717,7 +729,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `facebook_page`
 
 - **HTTP:** `GET /facebook/{page}`
-- **What:** Get Facebook page details. Fetches public data about a Facebook Page given its page ID, vanity name, or full page URL: name, follower/like counts, intro, category, business hours/price range, review count, stable numeric page id, and any public contact details (email, phone, address, website, WhatsApp number) exposed on the Page's About tab. Also returns the Page's most recent public timeline entries (up to 5) with per-post message, publish time, attachment type, image and reaction/comment/share counts, plus its verified badge, when Facebook's public page-embed widget carries them for that Page.
+- **What:** Get Facebook page details. Fetches public data about a Facebook Page given its page ID, vanity name, or full page URL: name, follower/like counts, intro, category, business hours/price range, review count, stable numeric page id, any public contact details (email, phone, address, website, WhatsApp number) and linked social accounts exposed on the Page's About tab, and a personal profile's current city and hometown. Also returns the Page's most recent public timeline entries (up to 5) with per-post message, publish time, attachment type, image and reaction/comment/share counts, plus its verified badge, when Facebook's public page-embed widget carries them for that Page.
 - **Params:** `page` (string, **required**) — Facebook Page reference: vanity name, handle, profile.php id, or full Facebook URL
 
 ## Reddit (39)
@@ -956,7 +968,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get a Reddit user profile. Returns the public profile of a Reddit user: username, karma, post and comment counts, trophy count, avatar, banner, description and account flags. This route reads Reddit's authenticated app surface, so it requires the app source to be enabled; a disabled source returns a retryable 503. An invalid username returns 400, an unknown or deleted user returns 404, and upstream blocks and rate limits return 503 with a `Retry-After` header.
 - **Params:** `username` (string, **required**) — Public Reddit username, without u/
 
-## Bilibili (8)
+## Bilibili (10)
 
 ### `bilibili_anime_home`
 
@@ -969,6 +981,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /bilibili/autocomplete`
 - **What:** Get Bilibili search suggestions. Returns Bilibili search-box suggestions for the partial text in `q`, which is required (up to 100 characters). The response has the `query`, a `count` and deduplicated `suggestions` in Bilibili's order. A query with no matches returns an empty `suggestions` array; invalid input returns 400.
 - **Params:** `q` (string, **required**) — Partial search text
+
+### `bilibili_creator`
+
+- **HTTP:** `GET /bilibili/creator`
+- **What:** Get a Bilibili creator profile. Returns the public profile of one Bilibili creator by numeric `mid`: name, avatar, signature, level, VIP and nameplate, official verification, fans, following, friends, total likes, archive and article counts, plus every other public card key in `extras`. An unknown MID returns 404 and a non-numeric MID returns 400.
+- **Params:** `mid` (string, **required**) — Numeric Bilibili creator MID
+
+### `bilibili_creator_top_video`
+
+- **HTTP:** `GET /bilibili/creator-top-video`
+- **What:** Get a Bilibili creator's pinned (top) video. Returns the pinned/top video of one Bilibili creator by numeric `mid`, with its AID, BVID, canonical URL, title, description, cover, duration, publication and creation timestamps, part count, category, owner and engagement counts; every other public upstream key is in `extras`. A creator without a pinned video returns 404.
+- **Params:** `mid` (string, **required**) — Numeric Bilibili creator MID
 
 ### `bilibili_guochuang_home`
 
