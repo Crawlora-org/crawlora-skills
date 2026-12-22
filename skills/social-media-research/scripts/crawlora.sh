@@ -58,6 +58,8 @@ route_allowed=false
 case "$path" in
   /bilibili/anime-home) route_allowed=true ;;
   /bilibili/autocomplete) route_allowed=true ;;
+  /bilibili/creator) route_allowed=true ;;
+  /bilibili/creator-top-video) route_allowed=true ;;
   /bilibili/guochuang-home) route_allowed=true ;;
   /bilibili/must-watch) route_allowed=true ;;
   /bilibili/popular) route_allowed=true ;;
@@ -152,6 +154,8 @@ case "$path" in
   /tiktok/mobile/search/user) route_allowed=true ;;
   /tiktok/mobile/trending/categories) route_allowed=true ;;
   /tiktok/mobile/trending/effects) route_allowed=true ;;
+  /tiktok/mobile/user/posts) route_allowed=true ;;
+  /tiktok/mobile/user/profile) route_allowed=true ;;
   /tiktok/mobile/user/recommendations) route_allowed=true ;;
   /tiktok/mobile/video/subtitles) route_allowed=true ;;
   /tiktok/popular-trend/country-industry-meta) route_allowed=true ;;

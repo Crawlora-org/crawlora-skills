@@ -6,9 +6,9 @@ Endpoints this skill uses, grouped by platform. Call them via `scripts/crawlora.
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**67 endpoints across 1 platform group(s).**
+**69 endpoints across 1 platform group(s).**
 
-## TikTok (67)
+## TikTok (69)
 
 ### `tiktok_category`
 
@@ -292,6 +292,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Retrieve TikTok trending effects. Returns the effect/sticker discovery feed unmodified: `aweme_list` of full video objects, each additionally carrying `stickers` and `sticker_detail`, plus `feed_session_id`, `cursor` and `has_more`.
 - **Params:** `count` (integer, optional) — Videos per page (max 50); `cursor` (integer, optional) — Pagination cursor
 
+### `tiktok_mobile_user_posts`
+
+- **HTTP:** `GET /tiktok/mobile/user/posts`
+- **What:** Retrieve the videos posted by a TikTok creator. Lists one creator's videos newest-first: `aweme_list` holds the full video objects (author, statistics, music, video renditions, anchors), and the page is positioned by `max_cursor`/`min_cursor` with `has_more`. Paging is by `max_cursor`: pass the `max_cursor` returned by the previous page back as `cursor`. `count` is the requested page size (the app default returned 9 items; 20 and 30 were honoured). When TikTok gates the app route for anonymous traffic, the same posts are served from the web posts source (`extra.fallback` is `web`); that path returns its own page size and its own `max_cursor`, so paging on `count` is not guaranteed there, and each row keeps the web keys while also carrying `aweme_id`, `create_time`, `statistics` and `author.unique_id`/`sec_uid`.
+- **Params:** `count` (integer, optional) — Videos per page (sanity bound: 50; omitted = app default, measured 9); `cursor` (integer, optional) — Page token: the max_cursor returned by the previous page (omitted at 0 = first page); `sec_user_id` (string, optional) — Creator sec_user_id; one of user_id or sec_user_id is required; `sort_type` (integer, optional) — Sort type (0 = the app default; always sent, non-zero values are forwarded as given); `user_id` (string, optional) — Creator user id; one of user_id or sec_user_id is required (user_id wins if both are sent)
+
+### `tiktok_mobile_user_profile`
+
+- **HTTP:** `GET /tiktok/mobile/user/profile`
+- **What:** Retrieve a TikTok creator profile. Returns one creator's profile page: `common` (the identity, account and relation blocks: user_profile_info, user_account_info, user_relation_info, user_statics_info with the follower/following/heart counters), plus the `header`, `nav_bar` and `profile_tab` layout components and the app's status/provenance fields. Address the creator by `user_id` or by `sec_user_id`; at least one is required and `user_id` wins when both are supplied.
+- **Params:** `sec_user_id` (string, optional) — Creator sec_user_id (alternate identifier; use instead of user_id); `user_id` (string, optional) — Creator user id
+
 ### `tiktok_mobile_user_recommendations`
 
 - **HTTP:** `GET /tiktok/mobile/user/recommendations`
@@ -367,7 +379,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `tiktok_top_ads_list`
 
 - **HTTP:** `GET /tiktok/top-ads/list`
-- **What:** Retrieve TikTok Top Ads. Returns high-performing auction ads from TikTok Creative Center. The service defaults `period` to 30, `page` to 1, `limit` to 20, and `order_by` to `for_you`. Use `/tiktok/top-ads/filters` for dynamic enum values and static enums for order, duration, likes, and ad format.
+- **What:** Retrieve TikTok Top Ads. Returns high-performing auction ads from TikTok Creative Center. The service defaults `period` to 30, `page` to 1, `limit` to 20, and `order_by` to `for_you`. Use `/tiktok/top-ads/filters` for dynamic enum values and static enums for order, duration, likes, and ad format. Creative Center lists only the first 500 ads of a query: a page that starts past ad 500 returns 400, and the page that reaches ad 500 has `has_more` false.
 - **Params:** `ad_format` (string, optional) — Ad format id; `ad_language` (string, optional) — Ad language id or comma-separated ids from /tiktok/top-ads/filters; `country_code` (string, optional) — Country code or comma-separated country codes from /tiktok/top-ads/filters; `duration` (string, optional) — Video duration bucket; `industry` (string, optional) — Industry filter id or comma-separated ids from /tiktok/top-ads/filters; `keyword` (string, optional) — Brand or product keyword search; `like` (string, optional) — Like percentile bucket id or comma-separated ids; `limit` (integer, optional) — Maximum number of ads to return; `objective` (string, optional) — Objective filter id or comma-separated ids from /tiktok/top-ads/filters; `order_by` (string, optional) — Sort order; `page` (integer, optional) — Page number; `pattern_label` (string, optional) — Pattern label id or comma-separated ids from /tiktok/top-ads/filters; `period` (integer, optional) — Lookback period in days
 
 ### `tiktok_top_ads_location_info`

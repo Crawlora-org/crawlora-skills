@@ -202,8 +202,10 @@ case "$path" in
   /shein/category/goods) route_allowed=true ;;
   /shein/category/nav) route_allowed=true ;;
   /shein/countries) route_allowed=true ;;
+  /shein/deals/categories) route_allowed=true ;;
   /shein/deals/products) route_allowed=true ;;
   /shein/deals/tabs) route_allowed=true ;;
+  /shein/home/channels) route_allowed=true ;;
   /shein/products/aggregation-filters) route_allowed=true ;;
   /shein/products/detail) route_allowed=true ;;
   /shein/products/search) route_allowed=true ;;
@@ -503,8 +505,10 @@ route_method_regexes=(
   '^GET:/shein/category/goods$'
   '^GET:/shein/category/nav$'
   '^GET:/shein/countries$'
+  '^GET:/shein/deals/categories$'
   '^GET:/shein/deals/products$'
   '^GET:/shein/deals/tabs$'
+  '^GET:/shein/home/channels$'
   '^GET:/shein/products/detail$'
   '^GET:/shein/store$'
   '^GET:/shein/store/products$'

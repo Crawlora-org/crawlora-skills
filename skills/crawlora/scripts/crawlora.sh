@@ -260,6 +260,9 @@ case "$path" in
   /arbys/location) route_allowed=true ;;
   /arbys/locations) route_allowed=true ;;
   /arbys/menu) route_allowed=true ;;
+  /arenaclub/auction-wins) route_allowed=true ;;
+  /arenaclub/marketplace/facets) route_allowed=true ;;
+  /arenaclub/marketplace/search) route_allowed=true ;;
   /arstechnica/article) route_allowed=true ;;
   /arstechnica/author) route_allowed=true ;;
   /arstechnica/headlines) route_allowed=true ;;
@@ -291,6 +294,11 @@ case "$path" in
   /axios/article) route_allowed=true ;;
   /axios/categories) route_allowed=true ;;
   /axios/headlines) route_allowed=true ;;
+  /backmarket/categories) route_allowed=true ;;
+  /backmarket/filters) route_allowed=true ;;
+  /backmarket/markets) route_allowed=true ;;
+  /backmarket/popular-searches) route_allowed=true ;;
+  /backmarket/search) route_allowed=true ;;
   /baidu/search) route_allowed=true ;;
   /baidu/suggest) route_allowed=true ;;
   /balenciaga/categories) route_allowed=true ;;
@@ -331,6 +339,9 @@ case "$path" in
   /bbc/headlines) route_allowed=true ;;
   /bbc/live) route_allowed=true ;;
   /bbc/search) route_allowed=true ;;
+  /beckett/pop-report/card) route_allowed=true ;;
+  /beckett/pop-report/cards) route_allowed=true ;;
+  /beckett/pop-report/search) route_allowed=true ;;
   /benzinga/article) route_allowed=true ;;
   /benzinga/headlines) route_allowed=true ;;
   /benzinga/news) route_allowed=true ;;
@@ -352,6 +363,8 @@ case "$path" in
   /bigcommerce/search) route_allowed=true ;;
   /bilibili/anime-home) route_allowed=true ;;
   /bilibili/autocomplete) route_allowed=true ;;
+  /bilibili/creator) route_allowed=true ;;
+  /bilibili/creator-top-video) route_allowed=true ;;
   /bilibili/guochuang-home) route_allowed=true ;;
   /bilibili/must-watch) route_allowed=true ;;
   /bilibili/popular) route_allowed=true ;;
@@ -503,6 +516,14 @@ case "$path" in
   /brooklinen/sitemap/urls) route_allowed=true ;;
   /brooklinen/sitemaps) route_allowed=true ;;
   /brooklinen/store) route_allowed=true ;;
+  /bunjang/categories) route_allowed=true ;;
+  /bunjang/home) route_allowed=true ;;
+  /bunjang/search) route_allowed=true ;;
+  /bunjang/search/count) route_allowed=true ;;
+  /bunjang/search/filters) route_allowed=true ;;
+  /bunjang/shops/search) route_allowed=true ;;
+  /bunjang/suggest) route_allowed=true ;;
+  /bunjang/trending) route_allowed=true ;;
   /burberry/categories) route_allowed=true ;;
   /burberry/category) route_allowed=true ;;
   /burberry/product) route_allowed=true ;;
@@ -534,6 +555,14 @@ case "$path" in
   /cardmarket/games) route_allowed=true ;;
   /cardmarket/price-guide) route_allowed=true ;;
   /cardmarket/price-guide/categories) route_allowed=true ;;
+  /cardtrader/blueprint) route_allowed=true ;;
+  /cardtrader/categories) route_allowed=true ;;
+  /cardtrader/expansions) route_allowed=true ;;
+  /cardtrader/games) route_allowed=true ;;
+  /cardtrader/lookup) route_allowed=true ;;
+  /cardtrader/price-history) route_allowed=true ;;
+  /cardtrader/search) route_allowed=true ;;
+  /cardtrader/sellers) route_allowed=true ;;
   /carmax/search) route_allowed=true ;;
   /carmax/search/suggestions) route_allowed=true ;;
   /carmax/shop-by-brand) route_allowed=true ;;
@@ -709,6 +738,17 @@ case "$path" in
   /colehaan/sitemap/urls) route_allowed=true ;;
   /colehaan/sitemaps) route_allowed=true ;;
   /colehaan/store) route_allowed=true ;;
+  /collectr/filters) route_allowed=true ;;
+  /collectr/product) route_allowed=true ;;
+  /collectr/search) route_allowed=true ;;
+  /collectr/set-analytics) route_allowed=true ;;
+  /collectr/sets) route_allowed=true ;;
+  /collectr/showcase) route_allowed=true ;;
+  /collectr/showcase-banners) route_allowed=true ;;
+  /collectr/showcase-categories) route_allowed=true ;;
+  /collectr/showcases) route_allowed=true ;;
+  /collectr/suggest) route_allowed=true ;;
+  /collectr/trending) route_allowed=true ;;
   /collider/article) route_allowed=true ;;
   /collider/author) route_allowed=true ;;
   /collider/headlines) route_allowed=true ;;
@@ -997,6 +1037,11 @@ case "$path" in
   /discord/servers) route_allowed=true ;;
   /discord/template) route_allowed=true ;;
   /discord/widget) route_allowed=true ;;
+  /dlsite/genres) route_allowed=true ;;
+  /dlsite/ranking) route_allowed=true ;;
+  /dlsite/ranking/options) route_allowed=true ;;
+  /dlsite/search) route_allowed=true ;;
+  /dlsite/search/options) route_allowed=true ;;
   /dollartree/blog/article) route_allowed=true ;;
   /dollartree/categories) route_allowed=true ;;
   /dollartree/price) route_allowed=true ;;
@@ -1071,10 +1116,13 @@ case "$path" in
   /draftkings/sportsbook/quick-links) route_allowed=true ;;
   /draftkings/sportsbook/team) route_allowed=true ;;
   /draftkings/sportsbook/teams) route_allowed=true ;;
+  /dramabox/book-comments) route_allowed=true ;;
   /dramabox/browse) route_allowed=true ;;
   /dramabox/categories) route_allowed=true ;;
   /dramabox/category-books) route_allowed=true ;;
   /dramabox/channels) route_allowed=true ;;
+  /dramabox/chapter-comments) route_allowed=true ;;
+  /dramabox/comment-replies) route_allowed=true ;;
   /dramabox/drama) route_allowed=true ;;
   /dramabox/genres) route_allowed=true ;;
   /dramabox/home) route_allowed=true ;;
@@ -1121,10 +1169,24 @@ case "$path" in
   /eonline/headlines) route_allowed=true ;;
   /eonline/news) route_allowed=true ;;
   /eonline/sections) route_allowed=true ;;
+  /epicgames/achievements) route_allowed=true ;;
   /epicgames/addons) route_allowed=true ;;
+  /epicgames/bundles) route_allowed=true ;;
+  /epicgames/catalog-item) route_allowed=true ;;
+  /epicgames/categories) route_allowed=true ;;
+  /epicgames/country) route_allowed=true ;;
+  /epicgames/events) route_allowed=true ;;
+  /epicgames/external-search) route_allowed=true ;;
   /epicgames/free-promotions) route_allowed=true ;;
+  /epicgames/namespace) route_allowed=true ;;
+  /epicgames/news) route_allowed=true ;;
   /epicgames/offer) route_allowed=true ;;
+  /epicgames/product-config) route_allowed=true ;;
+  /epicgames/ratings) route_allowed=true ;;
+  /epicgames/sales) route_allowed=true ;;
   /epicgames/search) route_allowed=true ;;
+  /epicgames/sub-items) route_allowed=true ;;
+  /epicgames/tags) route_allowed=true ;;
   /espn/athlete) route_allowed=true ;;
   /espn/athlete-gamelog) route_allowed=true ;;
   /espn/athlete-splits) route_allowed=true ;;
@@ -1244,6 +1306,7 @@ case "$path" in
   /fanaticslive/browse) route_allowed=true ;;
   /fanaticslive/leagues) route_allowed=true ;;
   /fanaticslive/shops) route_allowed=true ;;
+  /fanaticslive/spots/search) route_allowed=true ;;
   /fanduel/casino/categories) route_allowed=true ;;
   /fanduel/casino/category) route_allowed=true ;;
   /fanduel/casino/game) route_allowed=true ;;
@@ -1561,12 +1624,19 @@ case "$path" in
   /fortune/ranking/lists) route_allowed=true ;;
   /fortune/ranking/years) route_allowed=true ;;
   /fortune/sections) route_allowed=true ;;
+  /fotmob/audio-coverage) route_allowed=true ;;
   /fotmob/audio-matches) route_allowed=true ;;
+  /fotmob/commentary) route_allowed=true ;;
   /fotmob/fifa-ranking-periods) route_allowed=true ;;
   /fotmob/fifa-rankings) route_allowed=true ;;
+  /fotmob/fifa-rankings-current) route_allowed=true ;;
   /fotmob/fixture-difficulty) route_allowed=true ;;
+  /fotmob/head-to-head) route_allowed=true ;;
   /fotmob/latest-news) route_allowed=true ;;
-  /fotmob/league) route_allowed=true ;;
+  /fotmob/league-fixtures) route_allowed=true ;;
+  /fotmob/league-profile) route_allowed=true ;;
+  /fotmob/league-table) route_allowed=true ;;
+  /fotmob/league-top-stats) route_allowed=true ;;
   /fotmob/leagues) route_allowed=true ;;
   /fotmob/lineup-builder-players) route_allowed=true ;;
   /fotmob/lineup-builder-team) route_allowed=true ;;
@@ -1574,24 +1644,25 @@ case "$path" in
   /fotmob/match-heatmap) route_allowed=true ;;
   /fotmob/match-media) route_allowed=true ;;
   /fotmob/match-news) route_allowed=true ;;
+  /fotmob/match-odds) route_allowed=true ;;
   /fotmob/matches) route_allowed=true ;;
   /fotmob/news) route_allowed=true ;;
   /fotmob/news-article) route_allowed=true ;;
+  /fotmob/odds) route_allowed=true ;;
+  /fotmob/odds-countries) route_allowed=true ;;
   /fotmob/player) route_allowed=true ;;
-  /fotmob/player-match-stats) route_allowed=true ;;
   /fotmob/player-matches) route_allowed=true ;;
-  /fotmob/player-stats) route_allowed=true ;;
+  /fotmob/player-vs-player) route_allowed=true ;;
+  /fotmob/referee-profile) route_allowed=true ;;
+  /fotmob/rumours) route_allowed=true ;;
   /fotmob/search) route_allowed=true ;;
-  /fotmob/seasons) route_allowed=true ;;
-  /fotmob/stats) route_allowed=true ;;
-  /fotmob/stats-categories) route_allowed=true ;;
   /fotmob/table) route_allowed=true ;;
   /fotmob/team) route_allowed=true ;;
   /fotmob/team-fixtures) route_allowed=true ;;
   /fotmob/team-news) route_allowed=true ;;
+  /fotmob/transfer-feed) route_allowed=true ;;
   /fotmob/transfers) route_allowed=true ;;
   /fotmob/trending-news) route_allowed=true ;;
-  /fotmob/trending-searches) route_allowed=true ;;
   /fotmob/tv-guide) route_allowed=true ;;
   /fotmob/tv-guide-channels) route_allowed=true ;;
   /fotmob/tv-guide-countries) route_allowed=true ;;
@@ -1845,6 +1916,12 @@ case "$path" in
   /goodrx/pet-medications) route_allowed=true ;;
   /google-jobs/job) route_allowed=true ;;
   /google-jobs/search) route_allowed=true ;;
+  /google/ads-transparency/ads) route_allowed=true ;;
+  /google/ads-transparency/advertisers/search) route_allowed=true ;;
+  /google/ads-transparency/enums) route_allowed=true ;;
+  /google/arts/search) route_allowed=true ;;
+  /google/books/search) route_allowed=true ;;
+  /google/discussions) route_allowed=true ;;
   /google/finance/context) route_allowed=true ;;
   /google/finance/markets/earnings) route_allowed=true ;;
   /google/finance/markets/featured) route_allowed=true ;;
@@ -1854,10 +1931,31 @@ case "$path" in
   /google/finance/markets/top) route_allowed=true ;;
   /google/finance/markets/trending) route_allowed=true ;;
   /google/finance/search) route_allowed=true ;;
+  /google/flights/search) route_allowed=true ;;
+  /google/hotels) route_allowed=true ;;
+  /google/image) route_allowed=true ;;
+  /google/images/about) route_allowed=true ;;
   /google/jobs) route_allowed=true ;;
+  /google/lens/ai-mode) route_allowed=true ;;
+  /google/lens/exact) route_allowed=true ;;
+  /google/lens/languages) route_allowed=true ;;
+  /google/lens/ocr) route_allowed=true ;;
+  /google/lens/translate) route_allowed=true ;;
+  /google/lens/visual) route_allowed=true ;;
   /google/map/search) route_allowed=true ;;
   /google/news) route_allowed=true ;;
+  /google/news/topics) route_allowed=true ;;
+  /google/ngrams) route_allowed=true ;;
+  /google/ngrams/corpora) route_allowed=true ;;
+  /google/scholar/search) route_allowed=true ;;
+  /google/search) route_allowed=true ;;
+  /google/shopping) route_allowed=true ;;
+  /google/shopping/product) route_allowed=true ;;
   /google/suggest) route_allowed=true ;;
+  /google/translate) route_allowed=true ;;
+  /google/translate/batch) route_allowed=true ;;
+  /google/translate/languages) route_allowed=true ;;
+  /google/translate/tts) route_allowed=true ;;
   /google/trends/categories) route_allowed=true ;;
   /google/trends/enums) route_allowed=true ;;
   /google/trends/explore) route_allowed=true ;;
@@ -1960,13 +2058,24 @@ case "$path" in
   /grubhub/restaurant/reviews) route_allowed=true ;;
   /grubhub/search) route_allowed=true ;;
   /grubhub/timepicker) route_allowed=true ;;
+  /gtabase/comparison-options) route_allowed=true ;;
   /gtabase/database) route_allowed=true ;;
+  /gtabase/gallery) route_allowed=true ;;
+  /gtabase/game) route_allowed=true ;;
+  /gtabase/games) route_allowed=true ;;
   /gtabase/guide) route_allowed=true ;;
   /gtabase/guides) route_allowed=true ;;
   /gtabase/item) route_allowed=true ;;
   /gtabase/map) route_allowed=true ;;
   /gtabase/map-guide) route_allowed=true ;;
+  /gtabase/media) route_allowed=true ;;
+  /gtabase/mybase-ranking) route_allowed=true ;;
+  /gtabase/news) route_allowed=true ;;
   /gtabase/sections) route_allowed=true ;;
+  /gtabase/sitemap) route_allowed=true ;;
+  /gtabase/tags) route_allowed=true ;;
+  /gtabase/team) route_allowed=true ;;
+  /gtabase/team/member) route_allowed=true ;;
   /guardian/article) route_allowed=true ;;
   /guardian/author) route_allowed=true ;;
   /guardian/headlines) route_allowed=true ;;
@@ -2065,9 +2174,14 @@ case "$path" in
   /hkies/job-titles) route_allowed=true ;;
   /hkies/search) route_allowed=true ;;
   /hltb/filters) route_allowed=true ;;
+  /hltb/game-reviews) route_allowed=true ;;
+  /hltb/lists) route_allowed=true ;;
   /hltb/popular) route_allowed=true ;;
   /hltb/search) route_allowed=true ;;
   /hltb/stats) route_allowed=true ;;
+  /hltb/user-reviews) route_allowed=true ;;
+  /hltb/user-stats) route_allowed=true ;;
+  /hltb/users) route_allowed=true ;;
   /hltv/coach) route_allowed=true ;;
   /hltv/event) route_allowed=true ;;
   /hltv/events) route_allowed=true ;;
@@ -2405,6 +2519,7 @@ case "$path" in
   /kick/channel-chatroom) route_allowed=true ;;
   /kick/channel-clips) route_allowed=true ;;
   /kick/channel-emotes) route_allowed=true ;;
+  /kick/channel-gift-leaderboard) route_allowed=true ;;
   /kick/channel-links) route_allowed=true ;;
   /kick/channel-streams) route_allowed=true ;;
   /kick/channel-videos) route_allowed=true ;;
@@ -2443,6 +2558,7 @@ case "$path" in
   /klook/suggest) route_allowed=true ;;
   /klook/verticals) route_allowed=true ;;
   /knowyourmeme/articles) route_allowed=true ;;
+  /knowyourmeme/comments) route_allowed=true ;;
   /knowyourmeme/entries) route_allowed=true ;;
   /knowyourmeme/photos) route_allowed=true ;;
   /knowyourmeme/popular) route_allowed=true ;;
@@ -2458,6 +2574,19 @@ case "$path" in
   /kotaku/headlines) route_allowed=true ;;
   /kotaku/news) route_allowed=true ;;
   /kotaku/sections) route_allowed=true ;;
+  /kream/brand/products) route_allowed=true ;;
+  /kream/brands) route_allowed=true ;;
+  /kream/categories) route_allowed=true ;;
+  /kream/category/products) route_allowed=true ;;
+  /kream/filters) route_allowed=true ;;
+  /kream/product) route_allowed=true ;;
+  /kream/product/chart) route_allowed=true ;;
+  /kream/product/market) route_allowed=true ;;
+  /kream/product/options) route_allowed=true ;;
+  /kream/product/related) route_allowed=true ;;
+  /kream/search) route_allowed=true ;;
+  /kream/suggest) route_allowed=true ;;
+  /kream/trending) route_allowed=true ;;
   /kroger/categories) route_allowed=true ;;
   /kroger/category) route_allowed=true ;;
   /kroger/coupons) route_allowed=true ;;
@@ -4002,8 +4131,10 @@ case "$path" in
   /shein/category/goods) route_allowed=true ;;
   /shein/category/nav) route_allowed=true ;;
   /shein/countries) route_allowed=true ;;
+  /shein/deals/categories) route_allowed=true ;;
   /shein/deals/products) route_allowed=true ;;
   /shein/deals/tabs) route_allowed=true ;;
+  /shein/home/channels) route_allowed=true ;;
   /shein/products/aggregation-filters) route_allowed=true ;;
   /shein/products/detail) route_allowed=true ;;
   /shein/products/search) route_allowed=true ;;
@@ -4429,16 +4560,27 @@ case "$path" in
   /startribune/news) route_allowed=true ;;
   /steam/achievements) route_allowed=true ;;
   /steam/app) route_allowed=true ;;
+  /steam/app/dlc) route_allowed=true ;;
+  /steam/charts/best-of-year) route_allowed=true ;;
   /steam/charts/concurrent) route_allowed=true ;;
+  /steam/charts/monthly-top-releases) route_allowed=true ;;
   /steam/charts/most-played) route_allowed=true ;;
+  /steam/charts/steam-deck) route_allowed=true ;;
   /steam/charts/top-releases) route_allowed=true ;;
+  /steam/charts/yearly-top-releases) route_allowed=true ;;
   /steam/community-recommendations) route_allowed=true ;;
+  /steam/discussions/boards) route_allowed=true ;;
+  /steam/discussions/search) route_allowed=true ;;
   /steam/featured) route_allowed=true ;;
   /steam/featured-categories) route_allowed=true ;;
   /steam/guides) route_allowed=true ;;
   /steam/guides/discovery) route_allowed=true ;;
   /steam/guides/featured) route_allowed=true ;;
+  /steam/hardware-survey) route_allowed=true ;;
   /steam/items) route_allowed=true ;;
+  /steam/market/listing) route_allowed=true ;;
+  /steam/market/price) route_allowed=true ;;
+  /steam/market/search) route_allowed=true ;;
   /steam/news) route_allowed=true ;;
   /steam/package) route_allowed=true ;;
   /steam/players) route_allowed=true ;;
@@ -4450,6 +4592,9 @@ case "$path" in
   /steam/tags) route_allowed=true ;;
   /steam/tags/list) route_allowed=true ;;
   /steam/top-sellers) route_allowed=true ;;
+  /steam/top-sellers/countries) route_allowed=true ;;
+  /steam/workshop) route_allowed=true ;;
+  /steam/workshop/discovery) route_allowed=true ;;
   /stevemadden/collections) route_allowed=true ;;
   /stevemadden/pages) route_allowed=true ;;
   /stevemadden/products) route_allowed=true ;;
@@ -4523,6 +4668,7 @@ case "$path" in
   /sun/headlines) route_allowed=true ;;
   /sun/news) route_allowed=true ;;
   /sun/sections) route_allowed=true ;;
+  /suno/comments) route_allowed=true ;;
   /suno/contest) route_allowed=true ;;
   /suno/contests) route_allowed=true ;;
   /suno/explore) route_allowed=true ;;
@@ -4773,6 +4919,8 @@ case "$path" in
   /tiktok/mobile/search/user) route_allowed=true ;;
   /tiktok/mobile/trending/categories) route_allowed=true ;;
   /tiktok/mobile/trending/effects) route_allowed=true ;;
+  /tiktok/mobile/user/posts) route_allowed=true ;;
+  /tiktok/mobile/user/profile) route_allowed=true ;;
   /tiktok/mobile/user/recommendations) route_allowed=true ;;
   /tiktok/mobile/video/subtitles) route_allowed=true ;;
   /tiktok/popular-trend/country-industry-meta) route_allowed=true ;;
@@ -5031,6 +5179,15 @@ case "$path" in
   /vinted/category) route_allowed=true ;;
   /vinted/item) route_allowed=true ;;
   /vinted/member) route_allowed=true ;;
+  /vividseats/categories) route_allowed=true ;;
+  /vividseats/events) route_allowed=true ;;
+  /vividseats/events/onsale) route_allowed=true ;;
+  /vividseats/events/related) route_allowed=true ;;
+  /vividseats/performer-directory) route_allowed=true ;;
+  /vividseats/performers) route_allowed=true ;;
+  /vividseats/search) route_allowed=true ;;
+  /vividseats/trending) route_allowed=true ;;
+  /vividseats/venues) route_allowed=true ;;
   /vk/apps) route_allowed=true ;;
   /vk/articles) route_allowed=true ;;
   /vk/board/comments) route_allowed=true ;;
@@ -5359,6 +5516,21 @@ case "$path" in
   /yahoo-tech/article) route_allowed=true ;;
   /yahoo-tech/category) route_allowed=true ;;
   /yahoo-tech/home) route_allowed=true ;;
+  /yahooauctions/categories) route_allowed=true ;;
+  /yahooauctions/closed-search) route_allowed=true ;;
+  /yahooauctions/filters) route_allowed=true ;;
+  /yahooauctions/products) route_allowed=true ;;
+  /yahooauctions/search) route_allowed=true ;;
+  /yahooauctions/suggest) route_allowed=true ;;
+  /yahooflea/barter-fan-favorites) route_allowed=true ;;
+  /yahooflea/barter-payment-amounts) route_allowed=true ;;
+  /yahooflea/brands) route_allowed=true ;;
+  /yahooflea/catalogs) route_allowed=true ;;
+  /yahooflea/categories) route_allowed=true ;;
+  /yahooflea/filters) route_allowed=true ;;
+  /yahooflea/ranking) route_allowed=true ;;
+  /yahooflea/search) route_allowed=true ;;
+  /yahooflea/suggest) route_allowed=true ;;
   /yandex/search) route_allowed=true ;;
   /yandex/suggest) route_allowed=true ;;
   /yardbarker/article) route_allowed=true ;;
@@ -5374,6 +5546,16 @@ case "$path" in
   /yoox/search) route_allowed=true ;;
   /youtube/search) route_allowed=true ;;
   /youtube/suggest) route_allowed=true ;;
+  /yuyutei/card) route_allowed=true ;;
+  /yuyutei/filters) route_allowed=true ;;
+  /yuyutei/games) route_allowed=true ;;
+  /yuyutei/sealed) route_allowed=true ;;
+  /yuyutei/sealed-genres) route_allowed=true ;;
+  /yuyutei/sealed-item) route_allowed=true ;;
+  /yuyutei/sealed-search) route_allowed=true ;;
+  /yuyutei/search) route_allowed=true ;;
+  /yuyutei/set) route_allowed=true ;;
+  /yuyutei/sets) route_allowed=true ;;
   /zalando/categories) route_allowed=true ;;
   /zalando/category) route_allowed=true ;;
   /zalando/markets) route_allowed=true ;;
@@ -5411,6 +5593,7 @@ case "$path" in
   /zomato/collections) route_allowed=true ;;
   /zomato/restaurant) route_allowed=true ;;
   /zomato/restaurant/menu) route_allowed=true ;;
+  /zomato/restaurant/reviews) route_allowed=true ;;
   /zomato/search) route_allowed=true ;;
 esac
 if [ "$route_allowed" = false ]; then
@@ -5450,6 +5633,12 @@ if [ "$route_allowed" = false ]; then
   '^/appstore/privacy/[^/]+$'
   '^/appstore/suggest/[^/]+$'
   '^/appstore/version-history/[^/]+$'
+  '^/arenaclub/auctions/[^/]+$'
+  '^/arenaclub/items/[^/]+$'
+  '^/arenaclub/items/[^/]+/card-ladder-value$'
+  '^/arenaclub/items/[^/]+/comps$'
+  '^/arenaclub/items/[^/]+/pop-report$'
+  '^/arenaclub/items/by-cert/[^/]+$'
   '^/asos/category/[^/]+$'
   '^/asos/product/[^/]+$'
   '^/asos/reviews/[^/]+$'
@@ -5462,6 +5651,8 @@ if [ "$route_allowed" = false ]; then
   '^/audible/series/[^/]+$'
   '^/autotrader/dealer/[^/]+$'
   '^/autotrader/vehicle/[^/]+$'
+  '^/backmarket/category/[^/]+$'
+  '^/backmarket/product/[^/]+$'
   '^/bbb/scamtracker/[^/]+$'
   '^/boardgamegeek/blog/[^/]+$'
   '^/boardgamegeek/blogpost/[^/]+$'
@@ -5482,6 +5673,18 @@ if [ "$route_allowed" = false ]; then
   '^/brooklinen/pages/[^/]+$'
   '^/brooklinen/products/[^/]+$'
   '^/brooklinen/products/[^/]+/recommendations$'
+  '^/bunjang/category/[^/]+/products$'
+  '^/bunjang/product/[^/]+$'
+  '^/bunjang/product/[^/]+/related$'
+  '^/bunjang/product/[^/]+/similar$'
+  '^/bunjang/shop/[^/]+$'
+  '^/bunjang/shop/[^/]+/cached-profile$'
+  '^/bunjang/shop/[^/]+/followers$'
+  '^/bunjang/shop/[^/]+/followings$'
+  '^/bunjang/shop/[^/]+/info$'
+  '^/bunjang/shop/[^/]+/products$'
+  '^/bunjang/shop/[^/]+/review-stats$'
+  '^/bunjang/shop/[^/]+/reviews$'
   '^/carmax/store/[^/]+$'
   '^/carmax/vehicle/[^/]+$'
   '^/carmax/vehicle/[^/]+/recommendations$'
@@ -5550,6 +5753,9 @@ if [ "$route_allowed" = false ]; then
   '^/discogs/master/[^/]+$'
   '^/discogs/master/[^/]+/versions$'
   '^/discogs/release/[^/]+$'
+  '^/dlsite/makers/[^/]+$'
+  '^/dlsite/products/[^/]+$'
+  '^/dlsite/products/[^/]+/reviews$'
   '^/domain/rdap/domain/[^/]+$'
   '^/domain/robots/[^/]+$'
   '^/domain/site/[^/]+$'
@@ -5571,7 +5777,11 @@ if [ "$route_allowed" = false ]; then
   '^/ebay/seller/[^/]+/about$'
   '^/ebay/seller/[^/]+/feedback$'
   '^/ebay/seller/[^/]+/shop$'
+  '^/epicgames/bundle/[^/]+$'
+  '^/epicgames/category/[^/]+$'
+  '^/epicgames/event/[^/]+$'
   '^/epicgames/product/[^/]+$'
+  '^/epicgames/sale/[^/]+$'
   '^/etsy/listing/[^/]+$'
   '^/etsy/listing/[^/]+/reviews$'
   '^/etsy/shop/[^/]+$'
@@ -5583,11 +5793,13 @@ if [ "$route_allowed" = false ]; then
   '^/everlane/products/[^/]+/recommendations$'
   '^/facebook/[^/]+$'
   '^/fanaticscollect/listing/[^/]+$'
+  '^/fanaticslive/break/[^/]+$'
   '^/fanaticslive/channel/[^/]+$'
   '^/fanaticslive/shop/[^/]+$'
   '^/fanaticslive/shop/[^/]+/shows$'
   '^/fanaticslive/show/[^/]+$'
   '^/fanaticslive/show/[^/]+/instant-rips$'
+  '^/fanaticslive/show/[^/]+/spots$'
   '^/fashionnova/collections/[^/]+/products$'
   '^/fashionnova/pages/[^/]+$'
   '^/fashionnova/products/[^/]+$'
@@ -5635,6 +5847,11 @@ if [ "$route_allowed" = false ]; then
   '^/goodreads/book/[^/]+/reviews$'
   '^/goodreads/genre/[^/]+$'
   '^/goodreads/list/[^/]+$'
+  '^/google/ads-transparency/ad/[^/]+/[^/]+$'
+  '^/google/ads-transparency/advertisers/[^/]+$'
+  '^/google/arts/asset/[^/]+$'
+  '^/google/arts/story/[^/]+$'
+  '^/google/books/volume/[^/]+$'
   '^/google/finance/analyst-articles/[^/]+$'
   '^/google/finance/chart/[^/]+$'
   '^/google/finance/classification/[^/]+$'
@@ -5646,9 +5863,13 @@ if [ "$route_allowed" = false ]; then
   '^/google/finance/quote/[^/]+$'
   '^/google/finance/related/[^/]+$'
   '^/google/finance/ticker/[^/]+$'
+  '^/google/hotels/entity/[^/]+$'
+  '^/google/hotels/entity/[^/]+/reviews$'
   '^/google/map/place/[^/]+$'
   '^/google/map/place/[^/]+/photos$'
   '^/google/map/place/[^/]+/reviews$'
+  '^/google/news/topic/[^/]+$'
+  '^/google/scholar/author/[^/]+$'
   '^/googleplay/developer/[^/]+$'
   '^/googleplay/suggest/[^/]+$'
   '^/greystar/articles/[^/]+/[^/]+$'
@@ -5685,12 +5906,17 @@ if [ "$route_allowed" = false ]; then
   '^/klook/activities/[^/]+$'
   '^/knowyourmeme/article/[^/]+/[^/]+$'
   '^/knowyourmeme/category/[^/]+$'
+  '^/knowyourmeme/comment/[^/]+$'
   '^/knowyourmeme/feed/[^/]+$'
   '^/knowyourmeme/meme/[^/]+$'
   '^/knowyourmeme/meme/[^/]+/[^/]+$'
   '^/knowyourmeme/photo/[^/]+$'
   '^/knowyourmeme/sitemap/[^/]+$'
   '^/knowyourmeme/type/[^/]+$'
+  '^/knowyourmeme/user/[^/]+$'
+  '^/knowyourmeme/user/[^/]+/activity$'
+  '^/knowyourmeme/user/[^/]+/comments$'
+  '^/knowyourmeme/user/[^/]+/editorships$'
   '^/knowyourmeme/video/[^/]+$'
   '^/kyliecosmetics/collections/[^/]+/products$'
   '^/kyliecosmetics/pages/[^/]+$'
@@ -5987,11 +6213,22 @@ if [ "$route_allowed" = false ]; then
   '^/spothero/performers/[^/]+$'
   '^/starbucks/product/[^/]+/[^/]+$'
   '^/starbucks/product/[^/]+/[^/]+/nutrition$'
+  '^/steam/apps/[^/]+/media$'
+  '^/steam/apps/[^/]+/media/discovery$'
   '^/steam/category/[^/]+$'
+  '^/steam/creators/[^/]+$'
+  '^/steam/creators/[^/]+/media$'
+  '^/steam/creators/[^/]+/media/discovery$'
+  '^/steam/creators/[^/]+/workshop$'
+  '^/steam/creators/[^/]+/workshop/discovery$'
+  '^/steam/discussions/boards/[^/]+/topics$'
+  '^/steam/discussions/threads/[^/]+$'
   '^/steam/guides/[^/]+$'
   '^/steam/guides/[^/]+/comments$'
   '^/steam/guides/authors/[^/]+$'
   '^/steam/guides/authors/[^/]+/discovery$'
+  '^/steam/workshop/items/[^/]+$'
+  '^/steam/workshop/items/[^/]+/comments$'
   '^/stevemadden/collections/[^/]+/products$'
   '^/stevemadden/pages/[^/]+$'
   '^/stevemadden/products/[^/]+$'
@@ -6003,6 +6240,7 @@ if [ "$route_allowed" = false ]; then
   '^/streeteasy/units/[^/]+/[^/]+$'
   '^/taptap/app/[^/]+$'
   '^/taptap/app/[^/]+/reviews$'
+  '^/taptap/post/[^/]+$'
   '^/taptap/tag/[^/]+$'
   '^/thebodyshop/collections/[^/]+/products$'
   '^/thebodyshop/pages/[^/]+$'
@@ -6051,6 +6289,10 @@ if [ "$route_allowed" = false ]; then
   '^/ulta/product/[^/]+$'
   '^/upwork/freelancer/[^/]+$'
   '^/upwork/job/[^/]+$'
+  '^/vividseats/event/[^/]+$'
+  '^/vividseats/event/[^/]+/listing/[^/]+$'
+  '^/vividseats/event/[^/]+/listings$'
+  '^/vividseats/event/[^/]+/top-deals$'
   '^/vrbo/properties/[^/]+$'
   '^/vrbo/properties/[^/]+/rate-calendar$'
   '^/vrbo/properties/[^/]+/reviews$'
@@ -6125,6 +6367,18 @@ if [ "$route_allowed" = false ]; then
   '^/yahoo-finance/ticker/[^/]+/sustainability$'
   '^/yahoo-finance/ticker/[^/]+/valuation$'
   '^/yahoo-finance/trending/[^/]+$'
+  '^/yahooauctions/item/[^/]+$'
+  '^/yahooauctions/item/[^/]+/bids$'
+  '^/yahooauctions/product/[^/]+$'
+  '^/yahooflea/barter/[^/]+$'
+  '^/yahooflea/barter/[^/]+/recommend$'
+  '^/yahooflea/catalog/[^/]+$'
+  '^/yahooflea/catalog/[^/]+/related-catalogs$'
+  '^/yahooflea/item/[^/]+$'
+  '^/yahooflea/seller/[^/]+$'
+  '^/yahooflea/seller/[^/]+/barters$'
+  '^/yahooflea/seller/[^/]+/items$'
+  '^/yahooflea/seller/[^/]+/ratings$'
   '^/yelp/business/[^/]+$'
   '^/yelp/business/[^/]+/menu$'
   '^/yelp/business/[^/]+/photos$'
@@ -6391,6 +6645,15 @@ route_method_regexes=(
   '^GET:/arbys/location$'
   '^GET:/arbys/locations$'
   '^GET:/arbys/menu$'
+  '^GET:/arenaclub/auction-wins$'
+  '^GET:/arenaclub/auctions/[^/]+$'
+  '^GET:/arenaclub/items/[^/]+$'
+  '^GET:/arenaclub/items/[^/]+/card-ladder-value$'
+  '^GET:/arenaclub/items/[^/]+/comps$'
+  '^GET:/arenaclub/items/[^/]+/pop-report$'
+  '^GET:/arenaclub/items/by-cert/[^/]+$'
+  '^GET:/arenaclub/marketplace/facets$'
+  '^GET:/arenaclub/marketplace/search$'
   '^GET:/arstechnica/article$'
   '^GET:/arstechnica/author$'
   '^GET:/arstechnica/headlines$'
@@ -6434,6 +6697,13 @@ route_method_regexes=(
   '^GET:/axios/article$'
   '^GET:/axios/categories$'
   '^GET:/axios/headlines$'
+  '^GET:/backmarket/categories$'
+  '^GET:/backmarket/category/[^/]+$'
+  '^GET:/backmarket/filters$'
+  '^GET:/backmarket/markets$'
+  '^GET:/backmarket/popular-searches$'
+  '^GET:/backmarket/product/[^/]+$'
+  '^GET:/backmarket/search$'
   '^GET:/baidu/search$'
   '^GET:/baidu/suggest$'
   '^GET:/balenciaga/categories$'
@@ -6475,6 +6745,9 @@ route_method_regexes=(
   '^GET:/bbc/headlines$'
   '^GET:/bbc/live$'
   '^GET:/bbc/search$'
+  '^GET:/beckett/pop-report/card$'
+  '^GET:/beckett/pop-report/cards$'
+  '^GET:/beckett/pop-report/search$'
   '^GET:/benzinga/article$'
   '^GET:/benzinga/headlines$'
   '^GET:/benzinga/news$'
@@ -6496,6 +6769,8 @@ route_method_regexes=(
   '^GET:/bigcommerce/search$'
   '^GET:/bilibili/anime-home$'
   '^GET:/bilibili/autocomplete$'
+  '^GET:/bilibili/creator$'
+  '^GET:/bilibili/creator-top-video$'
   '^GET:/bilibili/guochuang-home$'
   '^GET:/bilibili/must-watch$'
   '^GET:/bilibili/popular$'
@@ -6666,6 +6941,26 @@ route_method_regexes=(
   '^GET:/brooklinen/sitemap/urls$'
   '^GET:/brooklinen/sitemaps$'
   '^GET:/brooklinen/store$'
+  '^GET:/bunjang/categories$'
+  '^GET:/bunjang/category/[^/]+/products$'
+  '^GET:/bunjang/home$'
+  '^GET:/bunjang/product/[^/]+$'
+  '^GET:/bunjang/product/[^/]+/related$'
+  '^GET:/bunjang/product/[^/]+/similar$'
+  '^GET:/bunjang/search$'
+  '^GET:/bunjang/search/count$'
+  '^GET:/bunjang/search/filters$'
+  '^GET:/bunjang/shop/[^/]+$'
+  '^GET:/bunjang/shop/[^/]+/cached-profile$'
+  '^GET:/bunjang/shop/[^/]+/followers$'
+  '^GET:/bunjang/shop/[^/]+/followings$'
+  '^GET:/bunjang/shop/[^/]+/info$'
+  '^GET:/bunjang/shop/[^/]+/products$'
+  '^GET:/bunjang/shop/[^/]+/review-stats$'
+  '^GET:/bunjang/shop/[^/]+/reviews$'
+  '^GET:/bunjang/shops/search$'
+  '^GET:/bunjang/suggest$'
+  '^GET:/bunjang/trending$'
   '^GET:/burberry/categories$'
   '^GET:/burberry/category$'
   '^GET:/burberry/product$'
@@ -6697,6 +6992,14 @@ route_method_regexes=(
   '^GET:/cardmarket/games$'
   '^GET:/cardmarket/price-guide$'
   '^GET:/cardmarket/price-guide/categories$'
+  '^GET:/cardtrader/blueprint$'
+  '^GET:/cardtrader/categories$'
+  '^GET:/cardtrader/expansions$'
+  '^GET:/cardtrader/games$'
+  '^GET:/cardtrader/lookup$'
+  '^GET:/cardtrader/price-history$'
+  '^GET:/cardtrader/search$'
+  '^GET:/cardtrader/sellers$'
   '^GET:/carmax/search$'
   '^GET:/carmax/search/suggestions$'
   '^GET:/carmax/shop-by-brand$'
@@ -6911,6 +7214,17 @@ route_method_regexes=(
   '^GET:/colehaan/sitemap/urls$'
   '^GET:/colehaan/sitemaps$'
   '^GET:/colehaan/store$'
+  '^GET:/collectr/filters$'
+  '^GET:/collectr/product$'
+  '^GET:/collectr/search$'
+  '^GET:/collectr/set-analytics$'
+  '^GET:/collectr/sets$'
+  '^GET:/collectr/showcase$'
+  '^GET:/collectr/showcase-banners$'
+  '^GET:/collectr/showcase-categories$'
+  '^GET:/collectr/showcases$'
+  '^GET:/collectr/suggest$'
+  '^GET:/collectr/trending$'
   '^GET:/collider/article$'
   '^GET:/collider/author$'
   '^GET:/collider/headlines$'
@@ -7224,6 +7538,14 @@ route_method_regexes=(
   '^GET:/discord/servers$'
   '^GET:/discord/template$'
   '^GET:/discord/widget$'
+  '^GET:/dlsite/genres$'
+  '^GET:/dlsite/makers/[^/]+$'
+  '^GET:/dlsite/products/[^/]+$'
+  '^GET:/dlsite/products/[^/]+/reviews$'
+  '^GET:/dlsite/ranking$'
+  '^GET:/dlsite/ranking/options$'
+  '^GET:/dlsite/search$'
+  '^GET:/dlsite/search/options$'
   '^GET:/dollartree/blog/article$'
   '^GET:/dollartree/categories$'
   '^GET:/dollartree/price$'
@@ -7312,10 +7634,13 @@ route_method_regexes=(
   '^GET:/draftkings/sportsbook/quick-links$'
   '^GET:/draftkings/sportsbook/team$'
   '^GET:/draftkings/sportsbook/teams$'
+  '^GET:/dramabox/book-comments$'
   '^GET:/dramabox/browse$'
   '^GET:/dramabox/categories$'
   '^GET:/dramabox/category-books$'
   '^GET:/dramabox/channels$'
+  '^GET:/dramabox/chapter-comments$'
+  '^GET:/dramabox/comment-replies$'
   '^GET:/dramabox/drama$'
   '^GET:/dramabox/genres$'
   '^GET:/dramabox/home$'
@@ -7368,11 +7693,29 @@ route_method_regexes=(
   '^GET:/eonline/headlines$'
   '^GET:/eonline/news$'
   '^GET:/eonline/sections$'
+  '^GET:/epicgames/achievements$'
   '^GET:/epicgames/addons$'
+  '^GET:/epicgames/bundle/[^/]+$'
+  '^GET:/epicgames/bundles$'
+  '^GET:/epicgames/catalog-item$'
+  '^GET:/epicgames/categories$'
+  '^GET:/epicgames/category/[^/]+$'
+  '^GET:/epicgames/country$'
+  '^GET:/epicgames/event/[^/]+$'
+  '^GET:/epicgames/events$'
+  '^GET:/epicgames/external-search$'
   '^GET:/epicgames/free-promotions$'
+  '^GET:/epicgames/namespace$'
+  '^GET:/epicgames/news$'
   '^GET:/epicgames/offer$'
+  '^GET:/epicgames/product-config$'
   '^GET:/epicgames/product/[^/]+$'
+  '^GET:/epicgames/ratings$'
+  '^GET:/epicgames/sale/[^/]+$'
+  '^GET:/epicgames/sales$'
   '^GET:/epicgames/search$'
+  '^GET:/epicgames/sub-items$'
+  '^GET:/epicgames/tags$'
   '^GET:/espn/athlete$'
   '^GET:/espn/athlete-gamelog$'
   '^GET:/espn/athlete-splits$'
@@ -7493,6 +7836,7 @@ route_method_regexes=(
   '^GET:/fanaticscollect/search$'
   '^GET:/fanaticscollect/sold-items$'
   '^GET:/fanaticscollect/trending-searches$'
+  '^GET:/fanaticslive/break/[^/]+$'
   '^GET:/fanaticslive/browse$'
   '^GET:/fanaticslive/channel/[^/]+$'
   '^GET:/fanaticslive/leagues$'
@@ -7501,6 +7845,8 @@ route_method_regexes=(
   '^GET:/fanaticslive/shops$'
   '^GET:/fanaticslive/show/[^/]+$'
   '^GET:/fanaticslive/show/[^/]+/instant-rips$'
+  '^GET:/fanaticslive/show/[^/]+/spots$'
+  '^GET:/fanaticslive/spots/search$'
   '^GET:/fanduel/casino/categories$'
   '^GET:/fanduel/casino/category$'
   '^GET:/fanduel/casino/game$'
@@ -7829,12 +8175,19 @@ route_method_regexes=(
   '^GET:/fortune/ranking/lists$'
   '^GET:/fortune/ranking/years$'
   '^GET:/fortune/sections$'
+  '^GET:/fotmob/audio-coverage$'
   '^GET:/fotmob/audio-matches$'
+  '^GET:/fotmob/commentary$'
   '^GET:/fotmob/fifa-ranking-periods$'
   '^GET:/fotmob/fifa-rankings$'
+  '^GET:/fotmob/fifa-rankings-current$'
   '^GET:/fotmob/fixture-difficulty$'
+  '^GET:/fotmob/head-to-head$'
   '^GET:/fotmob/latest-news$'
-  '^GET:/fotmob/league$'
+  '^GET:/fotmob/league-fixtures$'
+  '^GET:/fotmob/league-profile$'
+  '^GET:/fotmob/league-table$'
+  '^GET:/fotmob/league-top-stats$'
   '^GET:/fotmob/leagues$'
   '^GET:/fotmob/lineup-builder-players$'
   '^GET:/fotmob/lineup-builder-team$'
@@ -7842,24 +8195,25 @@ route_method_regexes=(
   '^GET:/fotmob/match-heatmap$'
   '^GET:/fotmob/match-media$'
   '^GET:/fotmob/match-news$'
+  '^GET:/fotmob/match-odds$'
   '^GET:/fotmob/matches$'
   '^GET:/fotmob/news$'
   '^GET:/fotmob/news-article$'
+  '^GET:/fotmob/odds$'
+  '^GET:/fotmob/odds-countries$'
   '^GET:/fotmob/player$'
-  '^GET:/fotmob/player-match-stats$'
   '^GET:/fotmob/player-matches$'
-  '^GET:/fotmob/player-stats$'
+  '^GET:/fotmob/player-vs-player$'
+  '^GET:/fotmob/referee-profile$'
+  '^GET:/fotmob/rumours$'
   '^GET:/fotmob/search$'
-  '^GET:/fotmob/seasons$'
-  '^GET:/fotmob/stats$'
-  '^GET:/fotmob/stats-categories$'
   '^GET:/fotmob/table$'
   '^GET:/fotmob/team$'
   '^GET:/fotmob/team-fixtures$'
   '^GET:/fotmob/team-news$'
+  '^GET:/fotmob/transfer-feed$'
   '^GET:/fotmob/transfers$'
   '^GET:/fotmob/trending-news$'
-  '^GET:/fotmob/trending-searches$'
   '^GET:/fotmob/tv-guide$'
   '^GET:/fotmob/tv-guide-channels$'
   '^GET:/fotmob/tv-guide-countries$'
@@ -8149,6 +8503,15 @@ route_method_regexes=(
   '^GET:/goodrx/pet-medications$'
   '^GET:/google-jobs/job$'
   '^GET:/google-jobs/search$'
+  '^GET:/google/ads-transparency/ad/[^/]+/[^/]+$'
+  '^GET:/google/ads-transparency/ads$'
+  '^GET:/google/ads-transparency/advertisers/[^/]+$'
+  '^GET:/google/ads-transparency/advertisers/search$'
+  '^GET:/google/ads-transparency/enums$'
+  '^GET:/google/arts/asset/[^/]+$'
+  '^GET:/google/arts/search$'
+  '^GET:/google/arts/story/[^/]+$'
+  '^GET:/google/books/volume/[^/]+$'
   '^GET:/google/finance/analyst-articles/[^/]+$'
   '^GET:/google/finance/chart/[^/]+$'
   '^GET:/google/finance/classification/[^/]+$'
@@ -8169,11 +8532,30 @@ route_method_regexes=(
   '^GET:/google/finance/related/[^/]+$'
   '^GET:/google/finance/search$'
   '^GET:/google/finance/ticker/[^/]+$'
+  '^GET:/google/flights/search$'
+  '^GET:/google/hotels/entity/[^/]+$'
+  '^GET:/google/hotels/entity/[^/]+/reviews$'
+  '^GET:/google/images/about$'
+  '^GET:/google/lens/ai-mode$'
+  '^GET:/google/lens/exact$'
+  '^GET:/google/lens/languages$'
+  '^GET:/google/lens/ocr$'
+  '^GET:/google/lens/translate$'
+  '^GET:/google/lens/visual$'
   '^GET:/google/map/place/[^/]+$'
   '^GET:/google/map/place/[^/]+/photos$'
   '^GET:/google/map/place/[^/]+/reviews$'
   '^GET:/google/news$'
+  '^GET:/google/news/topic/[^/]+$'
+  '^GET:/google/news/topics$'
+  '^GET:/google/ngrams$'
+  '^GET:/google/ngrams/corpora$'
+  '^GET:/google/scholar/author/[^/]+$'
+  '^GET:/google/scholar/search$'
+  '^GET:/google/shopping/product$'
   '^GET:/google/suggest$'
+  '^GET:/google/translate/languages$'
+  '^GET:/google/translate/tts$'
   '^GET:/google/trends/categories$'
   '^GET:/google/trends/enums$'
   '^GET:/google/trends/locations$'
@@ -8274,13 +8656,24 @@ route_method_regexes=(
   '^GET:/grubhub/restaurant/reviews$'
   '^GET:/grubhub/search$'
   '^GET:/grubhub/timepicker$'
+  '^GET:/gtabase/comparison-options$'
   '^GET:/gtabase/database$'
+  '^GET:/gtabase/gallery$'
+  '^GET:/gtabase/game$'
+  '^GET:/gtabase/games$'
   '^GET:/gtabase/guide$'
   '^GET:/gtabase/guides$'
   '^GET:/gtabase/item$'
   '^GET:/gtabase/map$'
   '^GET:/gtabase/map-guide$'
+  '^GET:/gtabase/media$'
+  '^GET:/gtabase/mybase-ranking$'
+  '^GET:/gtabase/news$'
   '^GET:/gtabase/sections$'
+  '^GET:/gtabase/sitemap$'
+  '^GET:/gtabase/tags$'
+  '^GET:/gtabase/team$'
+  '^GET:/gtabase/team/member$'
   '^GET:/guardian/article$'
   '^GET:/guardian/author$'
   '^GET:/guardian/headlines$'
@@ -8383,10 +8776,15 @@ route_method_regexes=(
   '^GET:/hkies/job-titles$'
   '^GET:/hkies/search$'
   '^GET:/hltb/filters$'
+  '^GET:/hltb/game-reviews$'
   '^GET:/hltb/game/[^/]+$'
+  '^GET:/hltb/lists$'
   '^GET:/hltb/popular$'
   '^GET:/hltb/search$'
   '^GET:/hltb/stats$'
+  '^GET:/hltb/user-reviews$'
+  '^GET:/hltb/user-stats$'
+  '^GET:/hltb/users$'
   '^GET:/hltv/coach$'
   '^GET:/hltv/event$'
   '^GET:/hltv/events$'
@@ -8741,6 +9139,7 @@ route_method_regexes=(
   '^GET:/kick/channel-chatroom$'
   '^GET:/kick/channel-clips$'
   '^GET:/kick/channel-emotes$'
+  '^GET:/kick/channel-gift-leaderboard$'
   '^GET:/kick/channel-links$'
   '^GET:/kick/channel-streams$'
   '^GET:/kick/channel-videos$'
@@ -8782,6 +9181,8 @@ route_method_regexes=(
   '^GET:/knowyourmeme/article/[^/]+/[^/]+$'
   '^GET:/knowyourmeme/articles$'
   '^GET:/knowyourmeme/category/[^/]+$'
+  '^GET:/knowyourmeme/comment/[^/]+$'
+  '^GET:/knowyourmeme/comments$'
   '^GET:/knowyourmeme/entries$'
   '^GET:/knowyourmeme/feed/[^/]+$'
   '^GET:/knowyourmeme/meme/[^/]+$'
@@ -8793,6 +9194,10 @@ route_method_regexes=(
   '^GET:/knowyourmeme/sitemap/[^/]+$'
   '^GET:/knowyourmeme/sitemaps$'
   '^GET:/knowyourmeme/type/[^/]+$'
+  '^GET:/knowyourmeme/user/[^/]+$'
+  '^GET:/knowyourmeme/user/[^/]+/activity$'
+  '^GET:/knowyourmeme/user/[^/]+/comments$'
+  '^GET:/knowyourmeme/user/[^/]+/editorships$'
   '^GET:/knowyourmeme/video/[^/]+$'
   '^GET:/knowyourmeme/videos$'
   '^GET:/kohls/category$'
@@ -8804,6 +9209,19 @@ route_method_regexes=(
   '^GET:/kotaku/headlines$'
   '^GET:/kotaku/news$'
   '^GET:/kotaku/sections$'
+  '^GET:/kream/brand/products$'
+  '^GET:/kream/brands$'
+  '^GET:/kream/categories$'
+  '^GET:/kream/category/products$'
+  '^GET:/kream/filters$'
+  '^GET:/kream/product$'
+  '^GET:/kream/product/chart$'
+  '^GET:/kream/product/market$'
+  '^GET:/kream/product/options$'
+  '^GET:/kream/product/related$'
+  '^GET:/kream/search$'
+  '^GET:/kream/suggest$'
+  '^GET:/kream/trending$'
   '^GET:/kroger/categories$'
   '^GET:/kroger/category$'
   '^GET:/kroger/coupons$'
@@ -10573,8 +10991,10 @@ route_method_regexes=(
   '^GET:/shein/category/goods$'
   '^GET:/shein/category/nav$'
   '^GET:/shein/countries$'
+  '^GET:/shein/deals/categories$'
   '^GET:/shein/deals/products$'
   '^GET:/shein/deals/tabs$'
+  '^GET:/shein/home/channels$'
   '^GET:/shein/products/detail$'
   '^GET:/shein/store$'
   '^GET:/shein/store/products$'
@@ -11050,11 +11470,27 @@ route_method_regexes=(
   '^GET:/startribune/news$'
   '^GET:/steam/achievements$'
   '^GET:/steam/app$'
+  '^GET:/steam/app/dlc$'
+  '^GET:/steam/apps/[^/]+/media$'
+  '^GET:/steam/apps/[^/]+/media/discovery$'
   '^GET:/steam/category/[^/]+$'
+  '^GET:/steam/charts/best-of-year$'
   '^GET:/steam/charts/concurrent$'
+  '^GET:/steam/charts/monthly-top-releases$'
   '^GET:/steam/charts/most-played$'
+  '^GET:/steam/charts/steam-deck$'
   '^GET:/steam/charts/top-releases$'
+  '^GET:/steam/charts/yearly-top-releases$'
   '^GET:/steam/community-recommendations$'
+  '^GET:/steam/creators/[^/]+$'
+  '^GET:/steam/creators/[^/]+/media$'
+  '^GET:/steam/creators/[^/]+/media/discovery$'
+  '^GET:/steam/creators/[^/]+/workshop$'
+  '^GET:/steam/creators/[^/]+/workshop/discovery$'
+  '^GET:/steam/discussions/boards$'
+  '^GET:/steam/discussions/boards/[^/]+/topics$'
+  '^GET:/steam/discussions/search$'
+  '^GET:/steam/discussions/threads/[^/]+$'
   '^GET:/steam/featured$'
   '^GET:/steam/featured-categories$'
   '^GET:/steam/guides$'
@@ -11064,7 +11500,11 @@ route_method_regexes=(
   '^GET:/steam/guides/authors/[^/]+/discovery$'
   '^GET:/steam/guides/discovery$'
   '^GET:/steam/guides/featured$'
+  '^GET:/steam/hardware-survey$'
   '^GET:/steam/items$'
+  '^GET:/steam/market/listing$'
+  '^GET:/steam/market/price$'
+  '^GET:/steam/market/search$'
   '^GET:/steam/news$'
   '^GET:/steam/package$'
   '^GET:/steam/players$'
@@ -11076,6 +11516,11 @@ route_method_regexes=(
   '^GET:/steam/tags$'
   '^GET:/steam/tags/list$'
   '^GET:/steam/top-sellers$'
+  '^GET:/steam/top-sellers/countries$'
+  '^GET:/steam/workshop$'
+  '^GET:/steam/workshop/discovery$'
+  '^GET:/steam/workshop/items/[^/]+$'
+  '^GET:/steam/workshop/items/[^/]+/comments$'
   '^GET:/stevemadden/collections$'
   '^GET:/stevemadden/collections/[^/]+/products$'
   '^GET:/stevemadden/pages$'
@@ -11158,6 +11603,7 @@ route_method_regexes=(
   '^GET:/sun/headlines$'
   '^GET:/sun/news$'
   '^GET:/sun/sections$'
+  '^GET:/suno/comments$'
   '^GET:/suno/contest$'
   '^GET:/suno/contests$'
   '^GET:/suno/explore$'
@@ -11191,6 +11637,7 @@ route_method_regexes=(
   '^GET:/taptap/app/[^/]+/reviews$'
   '^GET:/taptap/genres$'
   '^GET:/taptap/home$'
+  '^GET:/taptap/post/[^/]+$'
   '^GET:/taptap/tag/[^/]+$'
   '^GET:/taptap/top-charts$'
   '^GET:/target/categories$'
@@ -11426,6 +11873,8 @@ route_method_regexes=(
   '^GET:/tiktok/mobile/search/user$'
   '^GET:/tiktok/mobile/trending/categories$'
   '^GET:/tiktok/mobile/trending/effects$'
+  '^GET:/tiktok/mobile/user/posts$'
+  '^GET:/tiktok/mobile/user/profile$'
   '^GET:/tiktok/mobile/user/recommendations$'
   '^GET:/tiktok/mobile/video/subtitles$'
   '^GET:/tiktok/popular-trend/country-industry-meta$'
@@ -11716,6 +12165,19 @@ route_method_regexes=(
   '^GET:/vinted/category$'
   '^GET:/vinted/item$'
   '^GET:/vinted/member$'
+  '^GET:/vividseats/categories$'
+  '^GET:/vividseats/event/[^/]+$'
+  '^GET:/vividseats/event/[^/]+/listing/[^/]+$'
+  '^GET:/vividseats/event/[^/]+/listings$'
+  '^GET:/vividseats/event/[^/]+/top-deals$'
+  '^GET:/vividseats/events$'
+  '^GET:/vividseats/events/onsale$'
+  '^GET:/vividseats/events/related$'
+  '^GET:/vividseats/performer-directory$'
+  '^GET:/vividseats/performers$'
+  '^GET:/vividseats/search$'
+  '^GET:/vividseats/trending$'
+  '^GET:/vividseats/venues$'
   '^GET:/vk/apps$'
   '^GET:/vk/articles$'
   '^GET:/vk/board/comments$'
@@ -12111,6 +12573,33 @@ route_method_regexes=(
   '^GET:/yahoo-tech/article$'
   '^GET:/yahoo-tech/category$'
   '^GET:/yahoo-tech/home$'
+  '^GET:/yahooauctions/categories$'
+  '^GET:/yahooauctions/closed-search$'
+  '^GET:/yahooauctions/filters$'
+  '^GET:/yahooauctions/item/[^/]+$'
+  '^GET:/yahooauctions/item/[^/]+/bids$'
+  '^GET:/yahooauctions/product/[^/]+$'
+  '^GET:/yahooauctions/products$'
+  '^GET:/yahooauctions/search$'
+  '^GET:/yahooauctions/suggest$'
+  '^GET:/yahooflea/barter-fan-favorites$'
+  '^GET:/yahooflea/barter-payment-amounts$'
+  '^GET:/yahooflea/barter/[^/]+$'
+  '^GET:/yahooflea/barter/[^/]+/recommend$'
+  '^GET:/yahooflea/brands$'
+  '^GET:/yahooflea/catalog/[^/]+$'
+  '^GET:/yahooflea/catalog/[^/]+/related-catalogs$'
+  '^GET:/yahooflea/catalogs$'
+  '^GET:/yahooflea/categories$'
+  '^GET:/yahooflea/filters$'
+  '^GET:/yahooflea/item/[^/]+$'
+  '^GET:/yahooflea/ranking$'
+  '^GET:/yahooflea/search$'
+  '^GET:/yahooflea/seller/[^/]+$'
+  '^GET:/yahooflea/seller/[^/]+/barters$'
+  '^GET:/yahooflea/seller/[^/]+/items$'
+  '^GET:/yahooflea/seller/[^/]+/ratings$'
+  '^GET:/yahooflea/suggest$'
   '^GET:/yandex/search$'
   '^GET:/yandex/suggest$'
   '^GET:/yardbarker/article$'
@@ -12145,6 +12634,16 @@ route_method_regexes=(
   '^GET:/youtube/transcript/[^/]+$'
   '^GET:/youtube/transcript/[^/]+/languages$'
   '^GET:/youtube/video/[^/]+$'
+  '^GET:/yuyutei/card$'
+  '^GET:/yuyutei/filters$'
+  '^GET:/yuyutei/games$'
+  '^GET:/yuyutei/sealed$'
+  '^GET:/yuyutei/sealed-genres$'
+  '^GET:/yuyutei/sealed-item$'
+  '^GET:/yuyutei/sealed-search$'
+  '^GET:/yuyutei/search$'
+  '^GET:/yuyutei/set$'
+  '^GET:/yuyutei/sets$'
   '^GET:/zalando/categories$'
   '^GET:/zalando/category$'
   '^GET:/zalando/markets$'
@@ -12186,6 +12685,7 @@ route_method_regexes=(
   '^GET:/zomato/collections$'
   '^GET:/zomato/restaurant$'
   '^GET:/zomato/restaurant/menu$'
+  '^GET:/zomato/restaurant/reviews$'
   '^GET:/zomato/search$'
   '^POST:/agoda/flights/itinerary-amenities$'
   '^POST:/aptoide/updates$'
@@ -12201,9 +12701,17 @@ route_method_regexes=(
   '^POST:/expedia/properties/filters$'
   '^POST:/expedia/properties/reviews$'
   '^POST:/expedia/properties/search$'
+  '^POST:/google/books/search$'
+  '^POST:/google/discussions$'
+  '^POST:/google/hotels$'
+  '^POST:/google/image$'
   '^POST:/google/jobs$'
   '^POST:/google/map/search$'
   '^POST:/google/news$'
+  '^POST:/google/search$'
+  '^POST:/google/shopping$'
+  '^POST:/google/translate$'
+  '^POST:/google/translate/batch$'
   '^POST:/google/trends/explore$'
   '^POST:/google/trends/explore/interest-by-region$'
   '^POST:/google/trends/explore/interest-over-time$'

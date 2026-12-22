@@ -101,6 +101,8 @@ case "$path" in
   /tiktok/mobile/search/user) route_allowed=true ;;
   /tiktok/mobile/trending/categories) route_allowed=true ;;
   /tiktok/mobile/trending/effects) route_allowed=true ;;
+  /tiktok/mobile/user/posts) route_allowed=true ;;
+  /tiktok/mobile/user/profile) route_allowed=true ;;
   /tiktok/mobile/user/recommendations) route_allowed=true ;;
   /tiktok/mobile/video/subtitles) route_allowed=true ;;
   /tiktok/popular-trend/country-industry-meta) route_allowed=true ;;
