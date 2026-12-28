@@ -29,8 +29,12 @@ platform-specific filters and ID shapes.
    | Platform | Dataset search | Non-obvious differences |
    |---|---|---|
    | TikTok | `/datasets/creators/search` | `country`, `niche`, `min_followers`; no `max_followers` filter, so enforce the upper bound locally |
-   | Instagram | `/datasets/instagram-users/search` | `min_followers`, `max_followers`, `category_name`, `crawled_after`; no country filter |
+   | Instagram | `/datasets/instagram-users/search` | `country`, `state`, `city`, `min_followers`, `max_followers`, `category_name`, `crawled_after`; location is where the account posted, not a verified residence, and many accounts have none |
    | YouTube | `/datasets/youtube-creators/search` | `region`, `min_followers`, `max_followers`, `hydrated_after`; followers mean subscribers |
+
+   For Instagram, send `country` (two letters) with `state`, and both with `city`,
+   because city names repeat. `/datasets/instagram-users/facets` with `facet=state`
+   or `facet=city` lists the stored names.
 
    Use `page_size` up to 100; `page * page_size` must not exceed 10,000.
    Dataset results are periodically refreshed, not live. If the candidate pool
@@ -74,7 +78,7 @@ plan descriptions are listed offers, not evidence of paid conversion or revenue.
 scripts/crawlora.sh /datasets/creators/search \
   q=fitness min_followers=50000 page_size=10
 scripts/crawlora.sh /datasets/instagram-users/search \
-  q=fitness min_followers=50000 max_followers=500000 page_size=10
+  q=fitness country=us state=California min_followers=50000 max_followers=500000 page_size=10
 scripts/crawlora.sh /datasets/youtube-creators/search \
   q=fitness min_followers=50000 max_followers=500000 page_size=10
 scripts/crawlora.sh /substack/search query="climate technology" page=1 | jq '.'
