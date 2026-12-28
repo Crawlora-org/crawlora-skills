@@ -2211,12 +2211,33 @@
     "klook_search_filters",
     "klook_search",
     "klook_attractions_search",
-    "klook_activity"
+    "klook_activity",
+    "klook_attractions_highlights",
+    "klook_recommendations",
+    "klook_search_unified",
+    "klook_reviews"
   ],
   "epic-games-offer-research": [
     "epicgames_free_promotions",
     "epicgames_country",
     "epicgames_search",
+    "epicgames_offer"
+  ],
+  "epic-games-edition-research": [
+    "epicgames_search",
+    "epicgames_offer",
+    "epicgames_addons",
+    "epicgames_catalog_item",
+    "epicgames_sub_items",
+    "epicgames_country"
+  ],
+  "epic-games-sale-research": [
+    "epicgames_search",
+    "epicgames_country",
+    "epicgames_categories",
+    "epicgames_tags",
+    "epicgames_sales",
+    "epicgames_sale",
     "epicgames_offer"
   ]
 }

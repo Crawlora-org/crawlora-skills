@@ -6,15 +6,21 @@ Only the endpoints used by this workflow. Call them via `scripts/crawlora.sh` (s
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**8 endpoints across 1 platform group(s).**
+**12 endpoints across 1 platform group(s).**
 
-## Klook (8)
+## Klook (12)
 
 ### `klook_activity`
 
 - **HTTP:** `GET /klook/activities/{activity_id}`
 - **What:** Get a Klook activity card. Returns the public card-level record for one Klook activity: title, destination, price, rating, review count, image, coordinates and tags. Use an activity_id from /klook/search. This is Klook's card surface; the full detail page payload is behind Klook's bot defense and is not served.
 - **Params:** `activity_id` (integer, **required**) — Klook activity id from /klook/search
+
+### `klook_attractions_highlights`
+
+- **HTTP:** `GET /klook/attractions/highlights`
+- **What:** List curated Klook attraction highlight sections. Returns Klook's curated attraction highlight sections (Bestsellers, Book for today or tomorrow, New experiences, deals, date ideas, great for kids) for a city or a country, each with its top activity cards, plus the section-list button text and URL. A scope is required: type defaults to city when city_id is supplied and country otherwise, and the id must match the requested type. Unscoped highlights are rejected upstream.
+- **Params:** `city_id` (integer, optional) — Klook city id; required when type is city; `country_id` (integer, optional) — Klook country id; required when type is country; `type` (string, optional) — Highlight scope
 
 ### `klook_attractions_search`
 
@@ -40,6 +46,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** List Klook countries and destination areas. Returns Klook's bookable country list and its destination-guide tree: the popular areas and the full country groups with their leaf cities, with city ids and listing URLs. Use a city_id with /klook/search to browse that destination.
 - **Params:** _none_
 
+### `klook_recommendations`
+
+- **HTTP:** `GET /klook/recommendations`
+- **What:** Get Klook curated category recommendations. Returns Klook's curated "unmissable experiences" sections for a destination (or its default global selection): named category sections with their activity cards, plus the call-to-action button. Use city_id from /klook/destinations or /klook/suggest to scope the sections; use /klook/search or /klook/attractions/search for a full result page instead.
+- **Params:** `city_id` (integer, optional) — Klook city id to scope the curated sections to
+
+### `klook_reviews`
+
+- **HTTP:** `GET /klook/reviews`
+- **What:** List recent Klook reviews for a city. Returns recent review cards from Klook's city-level review feed for one product vertical: the reviewer display name as Klook serves it (usually masked), the reviewed activity title and URL, the review score, the review text and its timestamp. Vertical experiences (the default) reads Klook's experiences review feed and attractions reads its attractions review feed; the two feeds are separate inventories. Use a city_id from /klook/destinations.
+- **Params:** `city_id` (integer, **required**) — Klook city id from /klook/destinations; `vertical` (string, optional) — Review feed to read
+
 ### `klook_search`
 
 - **HTTP:** `GET /klook/search`
@@ -51,6 +69,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /klook/search/filters`
 - **What:** Get Klook search filter metadata. Returns the filter metadata Klook publishes for a search context: the category tree, price bounds, the bookable dates, the destination tree and the accepted sort values. vertical selects the product vertical. experiences (the default) returns the activity category tree, the price slider bounds, the accepted sort values and the resolved destination, but no destination tree and no enumerated dates: use /klook/destinations for the experiences destination tree and /klook/search for the date-range input. attractions returns the attraction category tree with Klook's own enabled flags, the attraction price bounds, the exact bookable start dates and the region -> country -> city destination tree. Use a returned category id with /klook/search (experiences) or /klook/attractions/search (attractions), and a returned city id with either listing.
 - **Params:** `category_id` (integer, optional) — Category id from /klook/categories (experiences) or /klook/attractions/categories (attractions) to scope the metadata; `city_id` (integer, optional) — Klook city id from /klook/destinations to scope the metadata; `vertical` (string, optional) — Product vertical whose filters to return
+
+### `klook_search_unified`
+
+- **HTTP:** `GET /klook/search/unified`
+- **What:** Search Klook across product verticals. Returns Klook's platform search-box suggestions for a partial query: destination cities, keyword suggestions, vertical-service shortcuts (airport transfers, hotels, rail passes and similar) and matching activities in one list. Each suggestion carries a normalized type (destination, keyword, vertical_service, activity or other), Klook's raw upstream type code in upstream_type, and an absolute landing url. Vertical-service entries can carry Klook's own template placeholders such as {dest_city_id} in their url; they are served as-is, so substitute a real id only if you know that vertical's own parameter shape. A query with no matches returns an empty suggestions list. Use a destination suggestion's id with /klook/search (city_id), or an activity suggestion's id with /klook/activities/{activity_id}.
+- **Params:** `query` (string, **required**) — Partial text to suggest for, 1-80 characters
 
 ### `klook_suggest`
 

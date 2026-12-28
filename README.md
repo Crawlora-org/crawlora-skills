@@ -229,11 +229,13 @@ self-contained and do not require the broader bundles to be installed.
 | [`consumer-product-opportunity`](skills/consumer-product-opportunity) | Public demand, marketplace-supply, and customer-feedback signals for physical product launch hypotheses. | Amazon, AliExpress, Jumia, Google Trends, Reddit |
 | [`company-fundamentals-comparison`](skills/company-fundamentals-comparison) | Period-matched public-company financial statements and source-qualified peer metrics, without valuation recommendations. | SEC EDGAR, Yahoo Finance |
 | [`business-location-screening`](skills/business-location-screening) | Early comparisons of user-supplied candidate sites using competitor supply, map access, and explicit real-estate/regulatory gaps. | Google Maps, Apple Maps, Yelp, housing and Numbeo datasets |
-| [`klook-activity-discovery`(skills/klook-activity-discovery) | Compare public destination activity cards and check current terms on the source page. | Klook |
+| [`klook-activity-discovery`(skills/klook-activity-discovery) | Compare destination activity cards, curated highlights and sampled reviews. | Klook |
 | [`epic-games-offer-research`](skills/epic-games-offer-research) | Identify active and upcoming regional free-promotion windows. | Epic Games Store |
+| [`epic-games-edition-research`](skills/epic-games-edition-research) | Compare public base-game, edition and DLC offers with explicit catalog evidence. | Epic Games Store |
+| [`epic-games-sale-research`](skills/epic-games-sale-research) | Find regional paid markdowns and compare current prices. | Epic Games Store |
 
-The repository contains **234 installable skills**. The Claude Code marketplace
-bundle includes **184 skills**; the narrower per-platform alternatives below remain
+The repository contains **236 installable skills**. The Claude Code marketplace
+bundle includes **186 skills**; the narrower per-platform alternatives below remain
 individually installable through the `skills` CLI.
 
 ### Per-platform skills
