@@ -2202,5 +2202,21 @@
     "webtoon_canvas",
     "webtoon_series",
     "webtoon_episodes_feed"
+  ],
+  "klook-activity-discovery": [
+    "klook_cities",
+    "klook_destinations",
+    "klook_suggest",
+    "klook_categories",
+    "klook_search_filters",
+    "klook_search",
+    "klook_attractions_search",
+    "klook_activity"
+  ],
+  "epic-games-offer-research": [
+    "epicgames_free_promotions",
+    "epicgames_country",
+    "epicgames_search",
+    "epicgames_offer"
   ]
 }
