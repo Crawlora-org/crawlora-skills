@@ -1067,11 +1067,7 @@
     "gdelt_tv_stationdetails",
     "gdelt_tv_search",
     "gdelt_tv_stationchart",
-    "gdelt_tv_showchart",
-    "gdelt_tv_timeline",
-    "gdelt_tv_concept_entities",
-    "gdelt_tv_visual_entities",
-    "gdelt_tv_wordcloud"
+    "gdelt_tv_timeline"
   ],
   "business-complaint-pattern-analysis": [
     "datasets_bbb_businesses_facets",

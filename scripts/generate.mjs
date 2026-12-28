@@ -502,20 +502,42 @@ for (const list of byGroup.values()) list.sort((a, b) => a.name.localeCompare(b.
 // A broad catalog group can contain routes owned by another dedicated skill.
 // Keep those routes out of the focused skill's generated reference and helper
 // instead of relying on the prose description to narrow the capability.
+// Routes the API removed on 2026-12-28 (GDELT retired their source).
+const RETIRED_GDELT_TV_ROUTES = [
+  /^\/gdelt\/tv-(?:showchart|wordcloud|concept-entities|visual-entities)$/,
+];
+
 const SKILL_ROUTE_EXCLUDES = {
   "serp-keyword-research": [
     /^\/google\/finance(?:\/|$)/,
     /^\/google\/jobs$/,
     /^\/google\/map(?:\/|$)/,
   ],
+  "gdelt-research": RETIRED_GDELT_TV_ROUTES,
+  "news-briefing-research": RETIRED_GDELT_TV_ROUTES,
 };
+
+// scripts/tools.json must equal the published crawlora-mcp catalog, which is
+// refreshed in batches. When an API release changes a tool before the next
+// batch, scripts/tool-overrides.json holds the released definition so a skill
+// does not document parameters the API now rejects. Overrides stop applying as
+// soon as the catalog drops the tool named in `whileCatalogHas`; delete the
+// file's entries then.
+const overrideFile = JSON.parse(readFileSync(join(ROOT, "scripts/tool-overrides.json"), "utf8"));
+const toolOverrides = new Map(
+  all.some((tool) => tool.name === overrideFile.whileCatalogHas)
+    ? overrideFile.tools.map((tool) => [tool.name, tool])
+    : []
+);
+const released = (tool) => toolOverrides.get(tool.name) || tool;
 
 const skillToolsFor = (skill) => {
   const groups = SKILLS[skill] || [];
   const excludes = SKILL_ROUTE_EXCLUDES[skill] || [];
   return groups
     .flatMap((group) => byGroup.get(group) || [])
-    .filter((tool) => !excludes.some((pattern) => pattern.test(String(tool._http?.path || ""))));
+    .filter((tool) => !excludes.some((pattern) => pattern.test(String(tool._http?.path || ""))))
+    .map(released);
 };
 
 const catalogForTools = (skillTools) => {
@@ -624,7 +646,7 @@ for (const [skill, groups] of Object.entries(SKILLS)) {
 // and Datasets. Fail on removed/renamed tools instead of silently losing coverage.
 for (const [skill, names] of Object.entries(focusedSkills)) {
   if (skill in SKILLS) throw new Error(`Skill has both group and tool selections: ${skill}`);
-  const selected = selectTools(all, names);
+  const selected = selectTools(all.map(released), names);
   outputs.push(...endpointReferenceFiles({
     skill,
     groupNames: [...selected.keys()],

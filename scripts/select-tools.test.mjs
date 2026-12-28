@@ -131,3 +131,19 @@ test("TikTok mobile trend feeds and sound surfaces are routed to trend research"
   assert.ok(!trendTools.includes("tiktok_mobile_live_search"),
     "LIVE stream discovery belongs to the broader TikTok research skill");
 });
+
+test("GDELT skills document only the TV routes and filters the API still serves", () => {
+  for (const skill of ["gdelt-research", "broadcast-coverage-comparison", "news-briefing-research"]) {
+    const dir = new URL(`../skills/${skill}/`, import.meta.url);
+    const read = (path) => readFileSync(new URL(path, dir), "utf8");
+    const reference = read("reference/endpoints.md");
+    const text = [read("SKILL.md"), reference, read("scripts/crawlora.sh")].join("\n");
+    assert.doesNotMatch(text, /tv[-_](?:showchart|wordcloud|concept[-_]entities|visual[-_]entities)/, skill);
+    assert.doesNotMatch(text, /Television 2\.0/, skill);
+    const tv = reference.split("\n### ").filter((section) => section.startsWith("`gdelt_tv_"));
+    assert.equal(tv.length, 4, skill);
+    for (const section of tv) {
+      assert.doesNotMatch(section, /`(?:exclude_)?(?:concept|visual)`|`show`|`day_of_week`/, skill);
+    }
+  }
+});
