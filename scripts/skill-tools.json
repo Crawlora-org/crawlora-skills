@@ -137,7 +137,8 @@
     "google_map_search",
     "google_map_place",
     "google_map_place_reviews",
-    "google_map_place_photos"
+    "google_map_place_photos",
+    "google_map_autocomplete"
   ],
   "local-business-prospecting": [
     "datasets_google_map_search",

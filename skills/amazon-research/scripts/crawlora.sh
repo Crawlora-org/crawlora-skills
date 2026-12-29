@@ -58,11 +58,17 @@ route_allowed=false
 case "$path" in
   /amazon/charts) route_allowed=true ;;
   /amazon/charts/categories) route_allowed=true ;;
+  /amazon/deals) route_allowed=true ;;
   /amazon/search) route_allowed=true ;;
+  /amazon/search/departments) route_allowed=true ;;
+  /amazon/search/filters) route_allowed=true ;;
 esac
 if [ "$route_allowed" = false ]; then
   route_regexes=(
   '^/amazon/product/[^/]+$'
+  '^/amazon/product/[^/]+/offers$'
+  '^/amazon/seller/[^/]+$'
+  '^/amazon/seller/[^/]+/feedback$'
   '^/amazon/suggest/[^/]+$'
   )
   for route_regex in ${route_regexes[@]+"${route_regexes[@]}"}; do

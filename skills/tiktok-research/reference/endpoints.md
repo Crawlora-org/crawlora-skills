@@ -6,9 +6,9 @@ Endpoints this skill uses, grouped by platform. Call them via `scripts/crawlora.
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**69 endpoints across 1 platform group(s).**
+**77 endpoints across 1 platform group(s).**
 
-## TikTok (69)
+## TikTok (77)
 
 ### `tiktok_category`
 
@@ -57,6 +57,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /tiktok/explore/{id}`
 - **What:** Retrieve the TikTok explore feed for a category. Returns the TikTok explore feed for a category, given its category type `id` from the category endpoint. The response has `itemList` with the videos, `hasMore` and a `cursor`. A feed that comes back empty is reported as an upstream error, not as an empty list.
 - **Params:** `id` (integer, **required**) — Category type id returned by the category endpoint
+
+### `tiktok_live_categories`
+
+- **HTTP:** `GET /tiktok/live/categories`
+- **What:** List the TikTok LIVE category drawer. Returns the category drawer of www.tiktok.com/live as the page loads it. scene 0 (default) returns every top tab (Gaming, Lifestyle and the hidden setting section) with its sub_tabs; scene 1 returns the flat Recommended categories strip. Each sub-tab carries tab_name, tab_type, rank_type, viewer_count, position and a cover_url. A sub-tab's tab_type is the tag tiktok-live-feed takes: a Gaming sub-tab with tab=gaming, a Lifestyle sub-tab with tab=lifestyle, a section sub-tab with tab=section. The games, sub-tabs and viewer counts change as streams start and end, so read them rather than hard-coding them.
+- **Params:** `scene` (integer, optional) — 0 the full category drawer, 1 the Recommended categories strip
+
+### `tiktok_live_feed`
+
+- **HTTP:** `GET /tiktok/live/feed`
+- **What:** List rooms live now on one TikTok LIVE tab. Returns one batch of live rooms for a www.tiktok.com/live tab: for_you (the default, about 20 rooms), recommended, gaming, lifestyle or section. Each data entry is passed through as TikTok's webcast feed returns it, with the room in data: id and id_str, title, owner (id, nickname, avatar, bio), user_count, stats, like_count, cover, stream_url and the room's tags; extra carries has_more and total. tag narrows a tab to one sub-tab from tiktok-live-categories: a game for gaming (omit it for all games), a lifestyle sub-tab such as chatting or fashion for lifestyle (default lifestyle) and a section such as Esports for section, where it is required. A sub-tab with nobody live returns an empty data list; a tab without a tag always has rooms. This is a refresh feed with no cursor: each call returns a fresh batch, so call again for more rooms. Use tiktok-mobile-live-room with a room id for full room detail. The Following tab is the signed-in viewer's own feed and is not offered.
+- **Params:** `tab` (string, optional) — LIVE tab; `tag` (string, optional) — Sub-tab tab_type from tiktok-live-categories (gaming, lifestyle, section)
 
 ### `tiktok_mobile_anchor_list`
 
@@ -357,6 +369,42 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /tiktok/search/user`
 - **What:** Search TikTok users. Searches TikTok users for `keyword`, with `cursor` (default 0) for paging. The response has `user_list` with the matching accounts, plus a `cursor` and `has_more` to continue. Pass the returned `cursor` back to fetch the next page.
 - **Params:** `cursor` (integer, optional) — Pagination cursor; `keyword` (string, **required**) — Search keyword
+
+### `tiktok_shortdrama_categories`
+
+- **HTTP:** `GET /tiktok/shortdrama/categories`
+- **What:** List the TikTok short-drama filter taxonomy. Returns the filter rows of www.tiktok.com/shortdrama exactly as the page loads them: four rows (setting/genre, characters, stories, releases), each led by its "all" option. Every value carries categoryFilterType (1 the row's all-option, 2 a tag, 3 a release window), name and starlingKey; tags carry the categoryID to pass as genre (row 1), character (row 2) or story (row 3) to tiktok-shortdrama-list, and release values carry recentDays (7 or 30) for its released parameter. This is the discovery endpoint for those filters; the set is served by TikTok and can change, so read it rather than hard-coding ids.
+- **Params:** _none_
+
+### `tiktok_shortdrama_creator`
+
+- **HTTP:** `GET /tiktok/shortdrama/creator`
+- **What:** List one page of a TikTok creator's short dramas. Returns one page of the short dramas a creator publishes, as their profile's short-drama tab loads them: a dramaList of cards (dramaID, dramaName, description, cover and zoomCover, numVideos, numWatched, totalDuration, themes, isLimitedFree, metadataLanguageCode) with a cursor and hasMore. Take sec_uid from author.user.secUid on any short-drama card, or from tiktok-profile. A creator with no short dramas returns an empty page.
+- **Params:** `count` (integer, optional) — Titles per page, 1-100; `cursor` (string, optional) — cursor from the previous page; omit for the first page; `sec_uid` (string, **required**) — Creator secUid
+
+### `tiktok_shortdrama_detail`
+
+- **HTTP:** `GET /tiktok/shortdrama/detail`
+- **What:** Get one TikTok short drama. Returns one short drama's detail card as the www.tiktok.com drama page loads it: dramaID, dramaName, description, cover and zoomCover image links, numVideos, numWatched, totalDuration, themes, isLimitedFree, metadataLanguageCode, authorUID and the creator's author object (user and stats). Take drama_id from any short-drama list. An id TikTok does not know is answered upstream with a card that echoes only the id, which is returned as not found.
+- **Params:** `drama_id` (string, **required**) — dramaID from any short-drama list
+
+### `tiktok_shortdrama_episodes`
+
+- **HTTP:** `GET /tiktok/shortdrama/episodes`
+- **What:** List one page of a TikTok short drama's episodes. Returns one page of a short drama's episodes in order, as the drama page's player loads them, with totalEpisodeCount. Each episode is the full TikTok video item passed through: id, desc, createTime, video (cover image links and duration), stats, author and a dramaInfo block with the episode's position. TikTok sends no play or download address for short-drama episodes, and width and height are 0. Image links expire after about two days. Pass cursor back unchanged to read the next page while hasMore is true. A title with no episodes (or an unknown drama_id) is returned as not found.
+- **Params:** `count` (integer, optional) — Episodes per page, 1-100; `cursor` (string, optional) — cursor from the previous page; omit for the first page; `drama_id` (string, **required**) — dramaID from any short-drama list
+
+### `tiktok_shortdrama_list`
+
+- **HTTP:** `GET /tiktok/shortdrama/list`
+- **What:** List one page of TikTok short dramas. Returns one page of the www.tiktok.com/shortdrama catalogue for one of the page's tabs: all (themeType 10, the default), trending and new (the Rankings tab's two toggles, themeType 7 and 8, which also return rankingUpdateTsp) or latest (themeType 9). Each title in dramaList is passed through as TikTok returns it: dramaID, dramaName, description, cover and zoomCover image links, numVideos, numWatched, totalDuration, themes, the isLimitedFree/labelHot/labelNew badges, authorUID and the creator's author object. genre, character and story take categoryIDs from tiktok-shortdrama-categories and narrow the all and latest tabs (an id TikTok does not know returns an empty page); released (7 or 30) narrows the all tab. The ranking tabs ignore every filter upstream, so a filter sent with them is rejected. Pass cursor back unchanged to read the next page while hasMore is true. Take a dramaID to tiktok-shortdrama-detail or tiktok-shortdrama-episodes.
+- **Params:** `character` (string, optional) — Character categoryID from tiktok-shortdrama-categories row 2 (all and latest tabs); `count` (integer, optional) — Titles per page, 1-100; `cursor` (string, optional) — cursor from the previous page; omit for the first page; `genre` (string, optional) — Setting/genre categoryID from tiktok-shortdrama-categories row 1 (all and latest tabs); `released` (integer, optional) — Release window in days (all tab); `story` (string, optional) — Story categoryID from tiktok-shortdrama-categories row 3 (all and latest tabs); `tab` (string, optional) — Catalogue tab
+
+### `tiktok_shortdrama_recommendations`
+
+- **HTTP:** `GET /tiktok/shortdrama/recommendations`
+- **What:** List the short dramas TikTok recommends next to one title. Returns the "more like this" list the drama page shows beside one title: a dramaList of cards in the same shape as tiktok-shortdrama-list. TikTok requires both the title's dramaID and its creator's authorUID (both are on every card), so pass the pair from the same card. There is no cursor: the upstream returns one list.
+- **Params:** `author_uid` (string, **required**) — authorUID from the same card; `drama_id` (string, **required**) — dramaID from any short-drama list
 
 ### `tiktok_top_ads_analysis`
 

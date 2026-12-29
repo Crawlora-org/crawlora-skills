@@ -62,6 +62,8 @@ case "$path" in
   /tiktok/creative-center/hashtags) route_allowed=true ;;
   /tiktok/creative-center/videos) route_allowed=true ;;
   /tiktok/hashtags) route_allowed=true ;;
+  /tiktok/live/categories) route_allowed=true ;;
+  /tiktok/live/feed) route_allowed=true ;;
   /tiktok/mobile/anchor/list) route_allowed=true ;;
   /tiktok/mobile/comment/replies) route_allowed=true ;;
   /tiktok/mobile/comments) route_allowed=true ;;
@@ -110,6 +112,12 @@ case "$path" in
   /tiktok/search) route_allowed=true ;;
   /tiktok/search/hashtag) route_allowed=true ;;
   /tiktok/search/user) route_allowed=true ;;
+  /tiktok/shortdrama/categories) route_allowed=true ;;
+  /tiktok/shortdrama/creator) route_allowed=true ;;
+  /tiktok/shortdrama/detail) route_allowed=true ;;
+  /tiktok/shortdrama/episodes) route_allowed=true ;;
+  /tiktok/shortdrama/list) route_allowed=true ;;
+  /tiktok/shortdrama/recommendations) route_allowed=true ;;
   /tiktok/top-ads/analysis) route_allowed=true ;;
   /tiktok/top-ads/detail) route_allowed=true ;;
   /tiktok/top-ads/filters) route_allowed=true ;;
