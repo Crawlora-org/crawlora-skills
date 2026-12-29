@@ -513,6 +513,8 @@ const SKILL_ROUTE_EXCLUDES = {
     /^\/google\/jobs$/,
     /^\/google\/map(?:\/|$)/,
   ],
+  // The sports workflow needs public wiki articles and aggregate activity counts.
+  "sports-scores-research": [/^\/sportskeeda\/wiki-(?:contributors|issues)$/],
   "gdelt-research": RETIRED_GDELT_TV_ROUTES,
   "news-briefing-research": RETIRED_GDELT_TV_ROUTES,
 };

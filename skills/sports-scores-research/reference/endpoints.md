@@ -4,7 +4,7 @@
 
 Endpoints this skill uses, grouped by platform. Call them via `scripts/crawlora.sh` (see SKILL.md).
 
-**293 endpoints across 7 platform group(s).**
+**291 endpoints across 7 platform group(s).**
 
 The endpoint details are split into per-platform references:
 
@@ -14,4 +14,4 @@ The endpoint details are split into per-platform references:
 - [Strava (4)](endpoints/04-strava.md)
 - [DraftKings Sportsbook (12)](endpoints/05-draftkings-sportsbook.md)
 - [Cricinfo (25)](endpoints/06-cricinfo.md)
-- [Sportskeeda (48)](endpoints/07-sportskeeda.md)
+- [Sportskeeda (46)](endpoints/07-sportskeeda.md)

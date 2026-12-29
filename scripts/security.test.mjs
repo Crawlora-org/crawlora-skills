@@ -161,7 +161,7 @@ test("ClawHub sync invokes the intended CLI and fails closed on old Node", () =>
 });
 
 test("flagged marketplace skills declare their helper scope and explain data flow", () => {
-  for (const name of ["luxury-resale-research", "shopify-research", "linkedin-research", "prescription-price-research", "reddit-research", "social-media-research", "sports-scores-research"]) {
+  for (const name of ["luxury-resale-research", "shopify-research", "linkedin-research", "prescription-price-research", "reddit-research", "social-media-research", "sports-scores-research", "consumer-product-opportunity", "topic-demand-validation"]) {
     const skill = readFileSync(join(SKILLS_DIR, name, "SKILL.md"), "utf8");
     const normalized = skill.replace(/\s+/g, " ");
     const frontmatter = skill.match(/^---\n([\s\S]*?)\n---/);
@@ -230,6 +230,8 @@ test("scan-corrected research helpers reject routes outside their declared scope
     ["movie-tv-research", "/metacritic/game/elden-ring"],
     ["movie-tv-research", "/letterboxd/member/sample-member"],
     ["multi-sport-match-research", "/livescore/news-publishers"],
+    ["sports-scores-research", "/sportskeeda/wiki-contributors"],
+    ["sports-scores-research", "/sportskeeda/wiki-issues"],
   ];
   for (const [name, route] of cases) {
     const helper = join(SKILLS_DIR, name, "scripts/crawlora.sh");
@@ -245,4 +247,11 @@ test("business-location-screening discloses sensitive location data before map c
   const skill = readFileSync(join(SKILLS_DIR, "business-location-screening", "SKILL.md"), "utf8");
   assert.match(skill, /Before using Google or Apple Maps, explain that candidate locations, exact coordinates, and route anchors are sent/);
   assert.match(skill, /Ask for explicit consent before submitting a home address, unpublished business site, or confidential expansion location/);
+});
+
+test("Sportskeeda contributor and issue routes are excluded from the sports skill reference", () => {
+  const reference = readFileSync(join(SKILLS_DIR, "sports-scores-research", "reference/endpoints/07-sportskeeda.md"), "utf8");
+  assert.doesNotMatch(reference, /wiki-(?:contributors|issues)/);
+  assert.match(reference, /wiki-article/);
+  assert.match(reference, /wiki-summary/);
 });
