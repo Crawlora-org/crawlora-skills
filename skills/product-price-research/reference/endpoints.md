@@ -6,41 +6,113 @@ Endpoints this skill uses, grouped by platform. Call them via `scripts/crawlora.
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**262 endpoints across 37 platform group(s).**
+**274 endpoints across 37 platform group(s).**
 
-## Amazon (5)
+## Amazon (11)
 
 ### `amazon_charts`
 
 - **HTTP:** `GET /amazon/charts`
-- **What:** Amazon product charts. Returns one page of a ranked Amazon chart (Best Sellers, New Releases, or Most Wished For) for a department or department subcategory on `amazon.com`. Discover valid department/node values with amazon-charts-categories.
-- **Params:** `chart` (string, **required**) — Chart type; `department` (string, **required**) — Amazon department slug; `node` (string, optional) — Numeric browse node id; `page` (integer, optional) — 1-based page number
+- **What:** Amazon product charts. Returns one page of a ranked Amazon chart (Best Sellers, New Releases, or Most Wished For) for a department or department subcategory. Discover valid department/node values with amazon-charts-categories. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites.
+- **Params:** `chart` (string, **required**) — Chart type; `department` (string, **required**) — Amazon department slug; `marketplace` (string, optional) — Amazon country site; `node` (string, optional) — Numeric browse node id; `page` (integer, optional) — 1-based page number
 
 ### `amazon_charts_categories`
 
 - **HTTP:** `GET /amazon/charts/categories`
-- **What:** Amazon chart categories. Returns the department and subcategory values amazon-charts accepts for a given chart. Omit department to list a chart's top-level departments; pass a department (and optionally a node) to get that category's own name plus its immediate child categories.
-- **Params:** `chart` (string, **required**) — Chart type; `department` (string, optional) — Amazon department slug; `node` (string, optional) — Numeric browse node id (requires department)
+- **What:** Amazon chart categories. Returns the department and subcategory values amazon-charts accepts for a given chart. Omit department to list a chart's top-level departments; pass a department (and optionally a node) to get that category's own name plus its immediate child categories. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites, each with its own departments.
+- **Params:** `chart` (string, **required**) — Chart type; `department` (string, optional) — Amazon department slug; `marketplace` (string, optional) — Amazon country site; `node` (string, optional) — Numeric browse node id (requires department)
+
+### `amazon_deals`
+
+- **HTTP:** `GET /amazon/deals`
+- **What:** List Amazon deals. Returns the products on the deals page, thirty per page: deal price, list price, discount, deal label and state, rating, brand and departments. Filter by department, brand, price, discount, rating and Prime program; the response lists the department and brand ids it accepts. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites.
+- **Params:** `brands` (string, optional) — Numeric brand ids from filters.brands, comma-separated; `department` (string, optional) — Numeric department id from filters.departments; `marketplace` (string, optional) — Amazon country site; `max_discount` (integer, optional) — Highest discount in percent; `max_price` (number, optional) — Highest price in the marketplace's currency; `min_discount` (integer, optional) — Lowest discount in percent; `min_price` (number, optional) — Lowest price in the marketplace's currency; `min_rating` (integer, optional) — 4 keeps products rated 4 stars and up; `page` (integer, optional) — 1-based page number; `prime` (string, optional) — Prime program
 
 ### `amazon_product`
 
 - **HTTP:** `GET /amazon/product/{asin}`
-- **What:** Retrieve Amazon product details. Returns product details for an Amazon ASIN on `amazon.com`, including pricing, availability, overview data, inline review samples, and descriptive content.
-- **Params:** `asin` (string, **required**) — Amazon ASIN; `currency` (string, optional) — Amazon currency; `language` (string, optional) — Amazon language
+- **What:** Retrieve Amazon product details. Returns product details for an Amazon ASIN, including price and list price, stock message, seller, delivery, category path, variants, labels, best seller ranks, competing offers, overview data, inline review samples, and descriptive content. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites, in English where Amazon offers it.
+- **Params:** `asin` (string, **required**) — Amazon ASIN; `currency` (string, optional) — Currency of the prices. Each marketplace has one, so it can be left out; `language` (string, optional) — Page language. Each marketplace has one, so it can be left out; `marketplace` (string, optional) — Amazon country site
+
+### `amazon_product_offers`
+
+- **HTTP:** `GET /amazon/product/{asin}/offers`
+- **What:** List Amazon product offers. Returns every seller's offer for an Amazon ASIN, ten per page and cheapest first: price, condition and condition note, delivery terms, who ships and who sells it, and the seller's rating. The featured offer behind the buy button comes separately. Filter by condition, Prime delivery and free shipping. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites.
+- **Params:** `asin` (string, **required**) — Amazon ASIN; `condition` (string, optional) — Condition; join several with commas; `free_shipping` (boolean, optional) — Only offers with free shipping; `marketplace` (string, optional) — Amazon country site; `page` (integer, optional) — 1-based page number; `prime` (boolean, optional) — Only offers with Prime delivery
 
 ### `amazon_search`
 
 - **HTTP:** `GET /amazon/search`
-- **What:** Search Amazon products. Searches `amazon.com` by keyword, with optional sort order and page. Each result card has the ASIN, title, link, image, price and list price, rating and review count, the bought-in-last-month figure, and flags for sponsored placement and free delivery.
-- **Params:** `k` (string, **required**) — Search keyword; `page` (integer, optional) — 1-based page number; `s` (string, optional) — Sort order
+- **What:** Search Amazon products. Searches Amazon by keyword, department, category, seller, price range and any filter Amazon shows beside its results, with optional sort order and page. Each result card has the ASIN, title, link, image, price, list price and unit price, rating and review count, labels, coupon, delivery promise, the bought-in-last-month figure, and flags for sponsored placement and free delivery. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites, with prices in that site's currency.
+- **Params:** `department` (string, optional) — Department id from amazon-search-departments; `k` (string, optional) — Search keyword. Required unless department, node, refinements or seller_id is given; `marketplace` (string, optional) — Amazon country site; `max_price` (number, optional) — Highest price in the marketplace's currency; `min_price` (number, optional) — Lowest price in the marketplace's currency; `node` (string, optional) — Numeric browse node (category) id from amazon-search-filters; `page` (integer, optional) — 1-based page number; `refinements` (string, optional) — Comma-separated group:value filters from amazon-search-filters. Join values of one group with a pipe; `s` (string, optional) — Sort order; `seller_id` (string, optional) — Merchant id: only this seller's products
+
+### `amazon_search_departments`
+
+- **HTTP:** `GET /amazon/search/departments`
+- **What:** List Amazon search departments. Returns the departments in the search menu, read live, each with the id that amazon-search, amazon-search-filters and amazon-suggest accept as `department`. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites, each with its own departments.
+- **Params:** `marketplace` (string, optional) — Amazon country site
+
+### `amazon_search_filters`
+
+- **HTTP:** `GET /amazon/search/filters`
+- **What:** List Amazon search filters. Returns what Amazon offers to narrow a search: the number of matches, sort orders, the category list, every filter group with its options (brand, rating, delivery, condition, seller and category-specific ones) and the price range. Each value can be passed to amazon-search. Takes the same parameters as amazon-search, so filters can be added step by step. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites, each with its own filters.
+- **Params:** `department` (string, optional) — Department id from amazon-search-departments; `k` (string, optional) — Search keyword. Required unless department, node, refinements or seller_id is given; `marketplace` (string, optional) — Amazon country site; `max_price` (number, optional) — Highest price in the marketplace's currency; `min_price` (number, optional) — Lowest price in the marketplace's currency; `node` (string, optional) — Numeric browse node (category) id from amazon-search-filters; `refinements` (string, optional) — Comma-separated group:value filters from amazon-search-filters. Join values of one group with a pipe; `s` (string, optional) — Sort order; `seller_id` (string, optional) — Merchant id: only this seller's products
+
+### `amazon_seller`
+
+- **HTTP:** `GET /amazon/seller/{seller_id}`
+- **What:** Retrieve an Amazon seller profile. Returns the public profile of a third-party seller: name, logo, description, phone, registered business name and address, star breakdowns for 30, 90 and 365 days and all time, and the return and shipping policies. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites.
+- **Params:** `marketplace` (string, optional) — Amazon country site; `seller_id` (string, **required**) — Amazon merchant id
+
+### `amazon_seller_feedback`
+
+- **HTTP:** `GET /amazon/seller/{seller_id}/feedback`
+- **What:** List Amazon seller feedback. Returns the feedback buyers left for a third-party seller, newest first and five per page: buyer, stars, text, date, the seller's reply, and whether Amazon struck the entry through. Filter by stars and period. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites.
+- **Params:** `marketplace` (string, optional) — Amazon country site; `page` (integer, optional) — 1-based page number; `period` (string, optional) — Period; `rating` (string, optional) — Rating filter. positive is 4 and 5 stars, critical is 1 to 3; `seller_id` (string, **required**) — Amazon merchant id
 
 ### `amazon_suggest`
 
 - **HTTP:** `GET /amazon/suggest/{keyword}`
-- **What:** Retrieve Amazon search suggestions. Returns Amazon's search-box autocomplete suggestions for a keyword prefix on `amazon.com`, as a plain list of suggested search phrases such as `apple watch bands`.
-- **Params:** `keyword` (string, **required**) — Suggestion prefix
+- **What:** Retrieve Amazon search suggestions. Returns Amazon's search-box autocomplete suggestions for a keyword prefix, for the whole store or one department, as a plain list of suggested search phrases such as `apple watch bands`. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites.
+- **Params:** `department` (string, optional) — Department id from amazon-search-departments: suggest within it; `keyword` (string, **required**) — Suggestion prefix; `marketplace` (string, optional) — Amazon country site
 
-## eBay (10)
+## eBay (16)
+
+### `ebay_app_deals`
+
+- **HTTP:** `GET /ebay/app/deals`
+- **What:** Get native eBay deal sections and cards. Returns the native app Deals hub as ordered sections (title/subtitle, deal type, category, see-all) with normalized deal cards (listing id, title, URL, image, price, quantity, hotness). Use raw=true for the unmodified upstream document.
+- **Params:** `raw` (boolean, optional) — Return the unmodified upstream document
+
+### `ebay_app_item_media`
+
+- **HTTP:** `GET /ebay/app/item-media`
+- **What:** Get native eBay item media. Returns up to ten listing ids' secondary images from the native app item-media endpoint, normalized to URL/id/dimensions. Listing ids are numeric eBay listing ids; comma-separated or repeated `listing_ids` values are accepted.
+- **Params:** `listing_ids` (array, **required**) — Numeric eBay listing ids (max 10)
+
+### `ebay_app_search`
+
+- **HTTP:** `GET /ebay/app/search`
+- **What:** Search eBay listings through the native app API. Returns native eBay app search results with normalized listing cards, minted and refreshed through the provisioned app identity. Use `raw=true` to return the unmodified upstream module map. Pagination uses the app's 60/120/240 page sizes; page 1 is the first page.
+- **Params:** `keyword` (string, **required**) — Search keyword, 1-200 characters; `page` (integer, optional) — Page number, starting at 1; `page_size` (integer, optional) — Listings per page; `raw` (boolean, optional) — Return the unmodified upstream module map
+
+### `ebay_app_status`
+
+- **HTTP:** `GET /ebay/app/status`
+- **What:** Get the native app identity status. Reports whether the registration-issued app identity is configured, its HMAC algorithm and 15-day key expiry window, rotation-due flag and cached token expiry. It never exposes the device id, HMAC key or app identifiers.
+- **Params:** _none_
+
+### `ebay_app_taxonomy`
+
+- **HTTP:** `GET /ebay/app/taxonomy`
+- **What:** Get eBay category taxonomy. With node_id omitted or 0, returns the top-level native category tree (eBay Motors, Electronics, Collectibles, ...). With a positive node_id, returns that node's category relationship hub. Use the returned category_node_id values with ebay-app-search.
+- **Params:** `node_id` (integer, optional) — Category node id; omit or use 0 for the top-level tree; `raw` (boolean, optional) — Return the unmodified upstream document
+
+### `ebay_autosuggest`
+
+- **HTTP:** `GET /ebay/autosuggest`
+- **What:** Suggest eBay search keywords. Returns eBay's search-box keyword completions for a partial keyword, plus the marketplace categories those completions match. Use this before `ebay-search` to refine a keyword or to discover a numeric eBay category id. The `site` code selects the marketplace, so suggestions come back in that marketplace's language and category tree. An empty `suggestions` array is a normal answer when nothing matches.
+- **Params:** `keyword` (string, **required**) — Partial search keyword to complete, 1-200 characters; `site` (string, optional) — eBay marketplace code, defaults to us
 
 ### `ebay_item`
 
@@ -57,14 +129,14 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `ebay_live_stream_items`
 
 - **HTTP:** `GET /ebay/live/streams/{id}/items`
-- **What:** List an eBay Live stream's featured items. Lists the items currently featured in an eBay Live stream, identified by the required event `id`. Each item has its listing id, title, price and currency, bid count, sale type, leader and winner usernames, and `auction_status` (`READY`, `LIVE` or `ENDED`). A stream with no featured items, or an unknown id, returns an empty `items` array.
+- **What:** List an eBay Live stream's featured items. Lists the items currently featured in an eBay Live stream, identified by the required event `id`. Each item has its listing id, title, price and currency, bid count, sale type, leader and winner usernames, and `auction_status` (`READY`, `ONGOING` or `ENDED`). Items that are spots in a break also have `break_spot`, with the team or player name and the break. A stream with no featured items, or an unknown id, returns an empty `items` array.
 - **Params:** `id` (string, **required**) — eBay Live stream/event id
 
 ### `ebay_live_streams`
 
 - **HTTP:** `GET /ebay/live/streams`
-- **What:** List eBay Live streams. Lists live and upcoming eBay Live streams for one category channel, set with `category` (default `explore`; other values are channel ids such as `IPqZx79LNuwFcSVt` for Sports Singles). Each stream has its title, state, start time, watch count, hosts, tags and preview media. Host feedback is not included. Page on with `next_request_number` and `session_id`, passed back as `request_number` and `session_id`.
-- **Params:** `category` (string, optional) — eBay Live category channel, defaults to explore; `request_number` (integer, optional) — Pagination cursor from a previous response's next_request_number, defaults to 0; `session_id` (string, optional) — Pagination session id from a previous response's session_id
+- **What:** List eBay Live streams. Lists live and upcoming eBay Live streams for one category channel. Set `site` to `us` (default) or `uk`, and the channel with `category` (default `explore`; other values are channel ids such as `IPqZx79LNuwFcSVt` for Sports Singles). Each stream has its title, state, start time, watch count, hosts, tags and preview media. Host feedback is not included. Page on with `next_request_number` and `session_id`, passed back as `request_number` and `session_id`.
+- **Params:** `category` (string, optional) — eBay Live category channel for the chosen site, defaults to explore. Each site has its own ids.; `request_number` (integer, optional) — Pagination cursor from a previous response's next_request_number, defaults to 0; `session_id` (string, optional) — Pagination session id from a previous response's session_id; `site` (string, optional) — eBay Live marketplace, defaults to us
 
 ### `ebay_live_streams_batch`
 

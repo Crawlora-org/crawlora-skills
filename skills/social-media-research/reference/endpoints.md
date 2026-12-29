@@ -6,7 +6,7 @@ Endpoints this skill uses, grouped by platform. Call them via `scripts/crawlora.
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**171 endpoints across 11 platform group(s).**
+**231 endpoints across 11 platform group(s).**
 
 ## Instagram (5)
 
@@ -40,7 +40,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Retrieve paginated Instagram user posts. Returns public posts and Reels from the logged-out Posts tab for an Instagram username. Each item exposes the fields available in Instagram's public grid; source-omitted metrics and dimensions are not inferred. Pass `paging_info.max_id` back as `max_id` for the next page.
 - **Params:** `max_id` (string, optional) — Opaque cursor from the previous response's paging_info.max_id; `username` (string, **required**) — Instagram username, optionally prefixed with @
 
-## TikTok (69)
+## TikTok (77)
 
 ### `tiktok_category`
 
@@ -89,6 +89,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /tiktok/explore/{id}`
 - **What:** Retrieve the TikTok explore feed for a category. Returns the TikTok explore feed for a category, given its category type `id` from the category endpoint. The response has `itemList` with the videos, `hasMore` and a `cursor`. A feed that comes back empty is reported as an upstream error, not as an empty list.
 - **Params:** `id` (integer, **required**) — Category type id returned by the category endpoint
+
+### `tiktok_live_categories`
+
+- **HTTP:** `GET /tiktok/live/categories`
+- **What:** List the TikTok LIVE category drawer. Returns the category drawer of www.tiktok.com/live as the page loads it. scene 0 (default) returns every top tab (Gaming, Lifestyle and the hidden setting section) with its sub_tabs; scene 1 returns the flat Recommended categories strip. Each sub-tab carries tab_name, tab_type, rank_type, viewer_count, position and a cover_url. A sub-tab's tab_type is the tag tiktok-live-feed takes: a Gaming sub-tab with tab=gaming, a Lifestyle sub-tab with tab=lifestyle, a section sub-tab with tab=section. The games, sub-tabs and viewer counts change as streams start and end, so read them rather than hard-coding them.
+- **Params:** `scene` (integer, optional) — 0 the full category drawer, 1 the Recommended categories strip
+
+### `tiktok_live_feed`
+
+- **HTTP:** `GET /tiktok/live/feed`
+- **What:** List rooms live now on one TikTok LIVE tab. Returns one batch of live rooms for a www.tiktok.com/live tab: for_you (the default, about 20 rooms), recommended, gaming, lifestyle or section. Each data entry is passed through as TikTok's webcast feed returns it, with the room in data: id and id_str, title, owner (id, nickname, avatar, bio), user_count, stats, like_count, cover, stream_url and the room's tags; extra carries has_more and total. tag narrows a tab to one sub-tab from tiktok-live-categories: a game for gaming (omit it for all games), a lifestyle sub-tab such as chatting or fashion for lifestyle (default lifestyle) and a section such as Esports for section, where it is required. A sub-tab with nobody live returns an empty data list; a tab without a tag always has rooms. This is a refresh feed with no cursor: each call returns a fresh batch, so call again for more rooms. Use tiktok-mobile-live-room with a room id for full room detail. The Following tab is the signed-in viewer's own feed and is not offered.
+- **Params:** `tab` (string, optional) — LIVE tab; `tag` (string, optional) — Sub-tab tab_type from tiktok-live-categories (gaming, lifestyle, section)
 
 ### `tiktok_mobile_anchor_list`
 
@@ -389,6 +401,42 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /tiktok/search/user`
 - **What:** Search TikTok users. Searches TikTok users for `keyword`, with `cursor` (default 0) for paging. The response has `user_list` with the matching accounts, plus a `cursor` and `has_more` to continue. Pass the returned `cursor` back to fetch the next page.
 - **Params:** `cursor` (integer, optional) — Pagination cursor; `keyword` (string, **required**) — Search keyword
+
+### `tiktok_shortdrama_categories`
+
+- **HTTP:** `GET /tiktok/shortdrama/categories`
+- **What:** List the TikTok short-drama filter taxonomy. Returns the filter rows of www.tiktok.com/shortdrama exactly as the page loads them: four rows (setting/genre, characters, stories, releases), each led by its "all" option. Every value carries categoryFilterType (1 the row's all-option, 2 a tag, 3 a release window), name and starlingKey; tags carry the categoryID to pass as genre (row 1), character (row 2) or story (row 3) to tiktok-shortdrama-list, and release values carry recentDays (7 or 30) for its released parameter. This is the discovery endpoint for those filters; the set is served by TikTok and can change, so read it rather than hard-coding ids.
+- **Params:** _none_
+
+### `tiktok_shortdrama_creator`
+
+- **HTTP:** `GET /tiktok/shortdrama/creator`
+- **What:** List one page of a TikTok creator's short dramas. Returns one page of the short dramas a creator publishes, as their profile's short-drama tab loads them: a dramaList of cards (dramaID, dramaName, description, cover and zoomCover, numVideos, numWatched, totalDuration, themes, isLimitedFree, metadataLanguageCode) with a cursor and hasMore. Take sec_uid from author.user.secUid on any short-drama card, or from tiktok-profile. A creator with no short dramas returns an empty page.
+- **Params:** `count` (integer, optional) — Titles per page, 1-100; `cursor` (string, optional) — cursor from the previous page; omit for the first page; `sec_uid` (string, **required**) — Creator secUid
+
+### `tiktok_shortdrama_detail`
+
+- **HTTP:** `GET /tiktok/shortdrama/detail`
+- **What:** Get one TikTok short drama. Returns one short drama's detail card as the www.tiktok.com drama page loads it: dramaID, dramaName, description, cover and zoomCover image links, numVideos, numWatched, totalDuration, themes, isLimitedFree, metadataLanguageCode, authorUID and the creator's author object (user and stats). Take drama_id from any short-drama list. An id TikTok does not know is answered upstream with a card that echoes only the id, which is returned as not found.
+- **Params:** `drama_id` (string, **required**) — dramaID from any short-drama list
+
+### `tiktok_shortdrama_episodes`
+
+- **HTTP:** `GET /tiktok/shortdrama/episodes`
+- **What:** List one page of a TikTok short drama's episodes. Returns one page of a short drama's episodes in order, as the drama page's player loads them, with totalEpisodeCount. Each episode is the full TikTok video item passed through: id, desc, createTime, video (cover image links and duration), stats, author and a dramaInfo block with the episode's position. TikTok sends no play or download address for short-drama episodes, and width and height are 0. Image links expire after about two days. Pass cursor back unchanged to read the next page while hasMore is true. A title with no episodes (or an unknown drama_id) is returned as not found.
+- **Params:** `count` (integer, optional) — Episodes per page, 1-100; `cursor` (string, optional) — cursor from the previous page; omit for the first page; `drama_id` (string, **required**) — dramaID from any short-drama list
+
+### `tiktok_shortdrama_list`
+
+- **HTTP:** `GET /tiktok/shortdrama/list`
+- **What:** List one page of TikTok short dramas. Returns one page of the www.tiktok.com/shortdrama catalogue for one of the page's tabs: all (themeType 10, the default), trending and new (the Rankings tab's two toggles, themeType 7 and 8, which also return rankingUpdateTsp) or latest (themeType 9). Each title in dramaList is passed through as TikTok returns it: dramaID, dramaName, description, cover and zoomCover image links, numVideos, numWatched, totalDuration, themes, the isLimitedFree/labelHot/labelNew badges, authorUID and the creator's author object. genre, character and story take categoryIDs from tiktok-shortdrama-categories and narrow the all and latest tabs (an id TikTok does not know returns an empty page); released (7 or 30) narrows the all tab. The ranking tabs ignore every filter upstream, so a filter sent with them is rejected. Pass cursor back unchanged to read the next page while hasMore is true. Take a dramaID to tiktok-shortdrama-detail or tiktok-shortdrama-episodes.
+- **Params:** `character` (string, optional) — Character categoryID from tiktok-shortdrama-categories row 2 (all and latest tabs); `count` (integer, optional) — Titles per page, 1-100; `cursor` (string, optional) — cursor from the previous page; omit for the first page; `genre` (string, optional) — Setting/genre categoryID from tiktok-shortdrama-categories row 1 (all and latest tabs); `released` (integer, optional) — Release window in days (all tab); `story` (string, optional) — Story categoryID from tiktok-shortdrama-categories row 3 (all and latest tabs); `tab` (string, optional) — Catalogue tab
+
+### `tiktok_shortdrama_recommendations`
+
+- **HTTP:** `GET /tiktok/shortdrama/recommendations`
+- **What:** List the short dramas TikTok recommends next to one title. Returns the "more like this" list the drama page shows beside one title: a dramaList of cards in the same shape as tiktok-shortdrama-list. TikTok requires both the title's dramaID and its creator's authorUID (both are on every card), so pass the pair from the same card. There is no cursor: the upstream returns one list.
+- **Params:** `author_uid` (string, **required**) — authorUID from the same card; `drama_id` (string, **required**) — dramaID from any short-drama list
 
 ### `tiktok_top_ads_analysis`
 
@@ -968,7 +1016,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get a Reddit user profile. Returns the public profile of a Reddit user: username, karma, post and comment counts, trophy count, avatar, banner, description and account flags. This route reads Reddit's authenticated app surface, so it requires the app source to be enabled; a disabled source returns a retryable 503. An invalid username returns 400, an unknown or deleted user returns 404, and upstream blocks and rate limits return 503 with a `Retry-After` header.
 - **Params:** `username` (string, **required**) — Public Reddit username, without u/
 
-## Bilibili (10)
+## Bilibili (62)
 
 ### `bilibili_anime_home`
 
@@ -976,11 +1024,77 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get Bilibili anime home sections. Returns the anonymous anime homepage's featured titles, latest updates, schedule, popular ranking, and new recommendations. Personalized rotating feed items are excluded.
 - **Params:** _none_
 
+### `bilibili_article`
+
+- **HTTP:** `GET /bilibili/article`
+- **What:** Get a Bilibili article's card. Returns the title, author, images and counters of one article. The article text is not included: Bilibili does not serve it to anonymous readers reliably. `url` links to the article. An unknown article returns `404`.
+- **Params:** `id` (string, **required**) — Article number, with or without cv, or an article URL.
+
+### `bilibili_article_categories`
+
+- **HTTP:** `GET /bilibili/article-categories`
+- **What:** List Bilibili article categories. Returns every article category and sub-category with its id and name. Main categories hold their sub-categories in `children`. `/bilibili/articles` accepts both.
+- **Params:** _none_
+
+### `bilibili_article_ranking`
+
+- **HTTP:** `GET /bilibili/article-ranking`
+- **What:** Get Bilibili's top articles. Returns Bilibili's current article ranking, best first. Bilibili sends the same ranking for every category, so there is no category filter.
+- **Params:** _none_
+
+### `bilibili_articles`
+
+- **HTTP:** `GET /bilibili/articles`
+- **What:** List Bilibili articles by category. Returns the articles of one category, or the newest articles of all categories. Each article has an `id`, `title`, `summary`, `url`, `images`, `category`, `published_at`, `words`, `author` and `stats`. The orders other than `newest` cover recent articles of one category, so they need a `category_id`.
+- **Params:** `category_id` (integer, optional) — A category id from `/bilibili/article-categories`. Omit it for all categories.; `order` (string, optional) — newest (default), likes, comments, favorites or views. Any order but newest needs a category_id.; `page` (integer, optional) — Page number from 1. Each page has up to 20 articles.
+
 ### `bilibili_autocomplete`
 
 - **HTTP:** `GET /bilibili/autocomplete`
 - **What:** Get Bilibili search suggestions. Returns Bilibili search-box suggestions for the partial text in `q`, which is required (up to 100 characters). The response has the `query`, a `count` and deduplicated `suggestions` in Bilibili's order. A query with no matches returns an empty `suggestions` array; invalid input returns 400.
 - **Params:** `q` (string, **required**) — Partial search text
+
+### `bilibili_categories`
+
+- **HTTP:** `GET /bilibili/categories`
+- **What:** List Bilibili video categories. Returns every Bilibili video category id that the other endpoints accept, with Bilibili's own name. `video_categories` (130) are the sub-categories that `/bilibili/category-videos` and `/bilibili/category-tags` accept. `ranking_categories` (14) are the ids that `/bilibili/category-ranking` accepts; `0` is the whole site.
+- **Params:** _none_
+
+### `bilibili_category_ranking`
+
+- **HTTP:** `GET /bilibili/category-ranking`
+- **What:** Get a Bilibili category's top videos. Returns Bilibili's official ranking of up to 100 videos for one category or the whole site. Bilibili still updates the ranking of 14 main categories, listed as `ranking_categories` by `/bilibili/categories`. Any other id returns `400`.
+- **Params:** `category_id` (integer, optional) — A ranking_categories id from `/bilibili/categories`. Omit it for the all-site ranking.
+
+### `bilibili_category_tags`
+
+- **HTTP:** `GET /bilibili/category-tags`
+- **What:** List the hot tags of a category. Returns the hot tags of one video category, up to a few hundred. `highlighted` marks tags that Bilibili emphasizes. Bilibili has no hot tags for a few categories, for example `37`, `83`, `180` and `197`. They return an empty `tags` array.
+- **Params:** `category_id` (integer, **required**) — A video_categories or search_categories id from `/bilibili/categories`.
+
+### `bilibili_category_videos`
+
+- **HTTP:** `GET /bilibili/category-videos`
+- **What:** List videos of a Bilibili category. Returns the videos uploaded to one category in a date range, sorted by plays, comments, favorites, coins, danmaku or upload time. Order `newest` is Bilibili's own order, which can differ from `published_at` by a few minutes.
+- **Params:** `category_id` (integer, **required**) — A video_categories id from `/bilibili/categories`.; `from` (string, optional) — First upload day, YYYY-MM-DD in Beijing time. Set it together with to. Defaults to the last 7 days.; `order` (string, optional) — plays (default), comments, favorites, coins, danmaku or newest.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Videos per page, 1 to 100. Defaults to 20.; `q` (string, optional) — Optional keyword the video must match.; `to` (string, optional) — Last upload day, YYYY-MM-DD in Beijing time, at most 90 days after from.
+
+### `bilibili_comic_ranking`
+
+- **HTTP:** `GET /bilibili/comic-ranking`
+- **What:** Get a Bilibili comic ranking. Returns one of the rankings of Bilibili Comics (哔哩哔哩漫画). `title` and `description` are Bilibili's own name and explanation of the ranking. `metric` is the number the ranking is made by, for example readers or tickets.
+- **Params:** `ranking` (string, optional) — new (default), chinese, korean, tipped, monthly_tickets, treasure, rising, free, male, female or finished.
+
+### `bilibili_comment_replies`
+
+- **HTTP:** `GET /bilibili/comment-replies`
+- **What:** List replies to a Bilibili comment. Returns the replies to one comment, page by page, with the comment itself. `parent_id` tells which reply another reply answers. It equals the comment's own id for a direct reply. An unknown comment returns `404`.
+- **Params:** `comment_id` (string, **required**) — The id of a top-level comment from `/bilibili/comments`.; `content_type` (string, optional) — video (default) or article.; `id` (string, **required**) — The video or article the comment belongs to, as in `/bilibili/comments`.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Replies per page, 1 to 20. Defaults to 20.
+
+### `bilibili_comments`
+
+- **HTTP:** `GET /bilibili/comments`
+- **What:** List comments on a video or article. Returns the comments under one video or article, hottest or newest first, with the first replies of each. Pass `next_cursor` back as `cursor` while `has_more` is `true`. Each comment has the `text`, `likes`, `replies` (how many) and `author`. `top_replies` holds the few replies Bilibili shows under it; `/bilibili/comment-replies` has them all.
+- **Params:** `content_type` (string, optional) — video (default) or article.; `cursor` (string, optional) — next_cursor from the previous page. Omit it for the first page.; `id` (string, **required**) — For a video: a BV id, an av id or a video URL. For an article: its number, with or without cv.; `sort` (string, optional) — hot (default) or newest.
 
 ### `bilibili_creator`
 
@@ -988,17 +1102,167 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get a Bilibili creator profile. Returns the public profile of one Bilibili creator by numeric `mid`: name, avatar, signature, level, VIP and nameplate, official verification, fans, following, friends, total likes, archive and article counts, plus every other public card key in `extras`. An unknown MID returns 404 and a non-numeric MID returns 400.
 - **Params:** `mid` (string, **required**) — Numeric Bilibili creator MID
 
+### `bilibili_creator_articles`
+
+- **HTTP:** `GET /bilibili/creator-articles`
+- **What:** List a Bilibili creator's articles. Returns the articles (专栏) one creator published, newest, most viewed or most favorited first. Each article has an `id`, `title`, `summary`, `url`, `images`, `category`, `published_at`, `words` and `stats`. A creator without articles returns an empty `articles` array.
+- **Params:** `mid` (string, **required**) — Numeric creator MID.; `order` (string, optional) — newest (default), views or favorites.; `page` (integer, optional) — Page number from 1. Each page has up to 12 articles.
+
+### `bilibili_creator_collection_videos`
+
+- **HTTP:** `GET /bilibili/creator-collection-videos`
+- **What:** List the videos of a collection. Returns the videos of one creator collection in the creator's order. The title and cover of a `season` are included. Bilibili does not send them for a `series`; `/bilibili/creator-collections` has them.
+- **Params:** `id` (string, **required**) — Collection id from `/bilibili/creator-collections`.; `kind` (string, optional) — season (default) or series, as `/bilibili/creator-collections` reports it.; `mid` (string, **required**) — MID of the creator who owns the collection.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Videos per page, 1 to 100. Defaults to 30.
+
+### `bilibili_creator_collections`
+
+- **HTTP:** `GET /bilibili/creator-collections`
+- **What:** List a Bilibili creator's playlists. Returns the video collections of one creator, with the first videos of each. `kind` is `season` (合集) or `series` (视频列表). Bilibili lists the seasons first and adds the series on the last page. Pass a collection's `id` and `kind` to `/bilibili/creator-collection-videos` for all its videos.
+- **Params:** `mid` (string, **required**) — Numeric creator MID.; `page` (integer, optional) — Page number from 1. Each page has up to 20 collections.
+
+### `bilibili_creator_stats`
+
+- **HTTP:** `GET /bilibili/creator-stats`
+- **What:** Get follower counts for creators. Returns the current follower and following counts of up to 20 creators in one call. Creators come back in the order asked for. Ids that Bilibili does not know are listed in `missing`.
+- **Params:** `mids` (string, **required**) — 1 to 20 comma-separated numeric creator MIDs.
+
 ### `bilibili_creator_top_video`
 
 - **HTTP:** `GET /bilibili/creator-top-video`
 - **What:** Get a Bilibili creator's pinned (top) video. Returns the pinned/top video of one Bilibili creator by numeric `mid`, with its AID, BVID, canonical URL, title, description, cover, duration, publication and creation timestamps, part count, category, owner and engagement counts; every other public upstream key is in `extras`. A creator without a pinned video returns 404.
 - **Params:** `mid` (string, **required**) — Numeric Bilibili creator MID
 
+### `bilibili_creator_videos`
+
+- **HTTP:** `GET /bilibili/creator-videos`
+- **What:** List a Bilibili creator's videos. Returns the uploads of one creator, newest or most played first, with an optional keyword. `total` counts all matching uploads.
+- **Params:** `mid` (string, **required**) — Numeric creator MID, the number in space.bilibili.com URLs.; `order` (string, optional) — newest (default) or plays.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Videos per page, 1 to 100. Defaults to 30.; `q` (string, optional) — Optional keyword to filter the creator's videos by title.
+
+### `bilibili_esports_filters`
+
+- **HTTP:** `GET /bilibili/esports-filters`
+- **What:** List Bilibili esports filter values. Returns the games, tournaments and teams that `/bilibili/esports-matches` accepts. Each entry has the `id` to send as `game_id`, `tournament_id` or `team_id`, and its `name`.
+- **Params:** _none_
+
+### `bilibili_esports_matches`
+
+- **HTTP:** `GET /bilibili/esports-matches`
+- **What:** List esports matches on Bilibili. Returns esports matches with teams, scores and times, filtered by game, tournament, team, status or date. `status` is `upcoming`, `live` or `finished`, and `unknown` when Bilibili sends a state with no known meaning. `room_id` is the live room that shows the match; `replay_url` is set once a recording exists.
+- **Params:** `from` (string, optional) — First match day, YYYY-MM-DD in Beijing time. Set it together with to.; `game_id` (integer, optional) — Game id from `/bilibili/esports-filters`.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Matches per page, 1 to 50. Defaults to 20.; `sort` (string, optional) — oldest (default) or newest first.; `status` (string, optional) — any (default), upcoming, live or finished.; `team_id` (integer, optional) — Team id from `/bilibili/esports-filters`.; `to` (string, optional) — Last match day, YYYY-MM-DD in Beijing time.; `tournament_id` (integer, optional) — Tournament id from `/bilibili/esports-filters`.
+
+### `bilibili_event_cities`
+
+- **HTTP:** `GET /bilibili/event-cities`
+- **What:** List Bilibili event cities. Returns the provinces and cities that `/bilibili/events` accepts. `popular` holds the cities with the most events and their `event_count`. `kind` is `province` or `city`.
+- **Params:** _none_
+
+### `bilibili_events`
+
+- **HTTP:** `GET /bilibili/events`
+- **What:** List events sold on Bilibili. Returns the shows, exhibitions, conventions and pop-up shops that Bilibili sells tickets for. Prices are in fen: `8000` is 80 yuan. `longitude` and `latitude` use the GCJ-02 datum of Chinese maps.
+- **Params:** `city_id` (integer, optional) — City or province id from `/bilibili/event-cities`. Omit it for the whole country.; `page` (integer, optional) — Page number from 1. Each page has up to 20 events. The source repeats events after its last page instead of ending, so stop when a page brings no new ids.; `type` (string, optional) — all (default), performance (演出), exhibition (展览) or local (本地生活).
+
 ### `bilibili_guochuang_home`
 
 - **HTTP:** `GET /bilibili/guochuang-home`
 - **What:** Get Bilibili Chinese-animation home sections. Returns the anonymous Chinese-animation homepage's featured titles, latest updates, schedule, popular ranking, and new recommendations. Personalized rotating feed items are excluded.
 - **Params:** _none_
+
+### `bilibili_live_areas`
+
+- **HTTP:** `GET /bilibili/live-areas`
+- **What:** List Bilibili live areas. Returns every live area and sub-area with its id and name. Main areas hold their sub-areas in `children`. `is_hot` marks the areas that Bilibili promotes.
+- **Params:** _none_
+
+### `bilibili_live_room`
+
+- **HTTP:** `GET /bilibili/live-room`
+- **What:** Get a Bilibili live room. Returns one live room, on or off air, with its streamer. `status` is `live`, `replay` or `offline`. The short room number from a URL works too; `room_id` in the response is the full number.
+- **Params:** `room_id` (string, **required**) — Room number from a live.bilibili.com URL; the short number works too.
+
+### `bilibili_live_rooms`
+
+- **HTTP:** `GET /bilibili/live-rooms`
+- **What:** List live rooms by area. Returns the rooms that are on air now, for all areas, one main area or one sub-area. `total` counts the rooms on air in the area. `status` is `live`, `replay` or `offline`.
+- **Params:** `area_id` (integer, optional) — A sub-area id from `/bilibili/live-areas`. Set it together with main_area_id.; `main_area_id` (integer, optional) — A main area id from `/bilibili/live-areas`. Omit it for all areas.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Rooms per page, 1 to 99. Defaults to 30.; `sort` (string, optional) — popular (default), newest or income. Bilibili ranks only some sub-areas by income and returns no rooms for the others.
+
+### `bilibili_live_status`
+
+- **HTTP:** `GET /bilibili/live-status`
+- **What:** Check which creators are live. Returns the live rooms of up to 50 creators in one call. `status` is `live`, `replay` or `offline`. Creators without a live room are listed in `missing`.
+- **Params:** `mids` (string, **required**) — 1 to 50 comma-separated numeric creator MIDs.
+
+### `bilibili_live_supporters`
+
+- **HTTP:** `GET /bilibili/live-supporters`
+- **What:** List a live room's top supporters. Returns the paid members of a live room, or the viewers who gave the most in the current stream. `members` ranks paid members (大航海) by days of support in `days`. The first three are in `top` on every page. `contributors` ranks the viewers in the room now by `score`. It is empty when the room is off air.
+- **Params:** `kind` (string, optional) — members (default, paid members by days of support) or contributors (viewers in the room now, by gifts).; `mid` (string, **required**) — MID of the room's streamer, as `/bilibili/live-room` or `/bilibili/live-rooms` returns it.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `room_id` (string, **required**) — Room number.
+
+### `bilibili_media_filters`
+
+- **HTTP:** `GET /bilibili/media-filters`
+- **What:** List anime and film filter values. Returns every filter, filter value and sort order that `/bilibili/media-index` accepts for one type of title. Each filter has a `name`, which is the parameter name in `/bilibili/media-index`, and `values` with the `value` to send and Bilibili's `label`. Each order has a `value` and an `ascending` flag that tells whether `direction` `asc` works.
+- **Params:** `type` (string, optional) — anime (default), movie, documentary, guochuang (Chinese animation), tv, variety or short_drama.
+
+### `bilibili_media_index`
+
+- **HTTP:** `GET /bilibili/media-index`
+- **What:** Browse Bilibili anime and films. Browses Bilibili's catalog of anime, Chinese animation, films, series, documentaries, shows and short dramas with filters and sorting. `total` counts the titles that match the filters. `metric` is Bilibili's own text for the value the list is sorted by, such as plays or score.
+- **Params:** `area` (string, optional) — Country value from `/bilibili/media-filters`. For anime, movie and tv.; `copyright` (string, optional) — Exclusive or not, from `/bilibili/media-filters`. For anime and guochuang.; `direction` (string, optional) — desc (default) or asc. Order score has no asc.; `is_finish` (string, optional) — 1 finished or 0 airing. For anime and guochuang.; `order` (string, optional) — updated, danmaku, plays, followers, score, started, released or overall. `/bilibili/media-filters` lists the orders of each type; the first is the default.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Titles per page, 1 to 50. Defaults to 20.; `producer_id` (string, optional) — Producer value from `/bilibili/media-filters`. For documentary.; `release_date` (string, optional) — Release range from `/bilibili/media-filters`. For movie, documentary, tv and short_drama.; `season_month` (string, optional) — Season month from `/bilibili/media-filters`: 1, 4, 7 or 10. For anime.; `season_status` (string, optional) — Free, paid or member-only value from `/bilibili/media-filters`. Every type.; `season_version` (string, optional) — Series, film or other, from `/bilibili/media-filters`. For anime and guochuang.; `spoken_language_type` (string, optional) — 1 original audio or 2 Chinese dub. For anime.; `style_id` (string, optional) — Style value from `/bilibili/media-filters`. Every type.; `type` (string, optional) — anime (default), movie, documentary, guochuang (Chinese animation), tv, variety or short_drama.; `year` (string, optional) — Year range from `/bilibili/media-filters`. For anime and guochuang.
+
+### `bilibili_media_ranking`
+
+- **HTTP:** `GET /bilibili/media-ranking`
+- **What:** Get Bilibili's top anime and films. Returns Bilibili's current ranking of anime, Chinese animation, films, series, documentaries or shows. `note` is Bilibili's own explanation of how the ranking is made. Bilibili has no ranking for short dramas.
+- **Params:** `type` (string, optional) — anime (default), movie, documentary, guochuang (Chinese animation), tv or variety.
+
+### `bilibili_media_recommendations`
+
+- **HTTP:** `GET /bilibili/media-recommendations`
+- **What:** List titles similar to a season. Returns the titles that Bilibili recommends next to one season. An unknown season returns an empty `titles` array: Bilibili does not tell it apart from a season without recommendations.
+- **Params:** `season_id` (string, **required**) — Season id.
+
+### `bilibili_media_reviews`
+
+- **HTTP:** `GET /bilibili/media-reviews`
+- **What:** List reviews of an anime or film. Returns the short or long user reviews of one title, with scores out of 10. Pass `next_cursor` back as `cursor` for the next page. `id` identifies a review. A long review also has an `article_id` and `url`.
+- **Params:** `cursor` (string, optional) — next_cursor from the previous page. Omit it for the first page.; `kind` (string, optional) — short (default) or long.; `media_id` (string, **required**) — media_id from `/bilibili/media-season`, `/bilibili/media-index` or `/bilibili/search-media`. It is not the season id.; `sort` (string, optional) — default or newest.
+
+### `bilibili_media_schedule`
+
+- **HTTP:** `GET /bilibili/media-schedule`
+- **What:** Get the Bilibili episode schedule. Returns the episodes released on each day around today, for anime, Chinese animation or films and series. Each day has the `date`, `day_of_week` (1 is Monday) and `episodes` with their release time. `is_delayed` and `delay_reason` tell when a planned episode is late.
+- **Params:** `days_after` (integer, optional) — Days after today, 0 to 7. Defaults to 6.; `days_before` (integer, optional) — Days before today, 0 to 7. Defaults to 6.; `type` (string, optional) — anime (default), movie or guochuang (Chinese animation).
+
+### `bilibili_media_season`
+
+- **HTTP:** `GET /bilibili/media-season`
+- **What:** Get a Bilibili anime or film season. Returns one season of an anime, film or show, with its cast, score, counters and every episode. Give either `season_id` (the number after `ss` in the URL) or `episode_id` (after `ep`). `episodes` are the main episodes; `sections` holds trailers and extras; `seasons` lists the other seasons of the series.
+- **Params:** `episode_id` (string, optional) — Episode id, the number after ep in a bangumi URL. Set either season_id or episode_id.; `season_id` (string, optional) — Season id, the number after ss in a bangumi URL. Set either season_id or episode_id.
+
+### `bilibili_music_chart`
+
+- **HTTP:** `GET /bilibili/music-chart`
+- **What:** Get one Bilibili music chart issue. Returns the songs of one weekly chart issue with their rank, last rank and heat. `mv_bvid` is the song's own video; `video_bvid` is the Bilibili video that used the song most successfully. An unknown issue returns `404`.
+- **Params:** `id` (string, **required**) — Issue id from `/bilibili/music-charts`.
+
+### `bilibili_music_charts`
+
+- **HTTP:** `GET /bilibili/music-charts`
+- **What:** List Bilibili music chart issues. Returns every weekly issue of one Bilibili music chart, newest first. `hot` (热歌榜) started in 2022. `fan_made` (二创榜) replaced `original` (原创榜) in November 2025. Pass an issue's `id` to `/bilibili/music-chart` for its songs.
+- **Params:** `chart` (string, optional) — hot (default, 热歌榜), fan_made (二创榜, since November 2025) or original (原创榜, the chart it replaced, last issued in November 2025).
+
+### `bilibili_music_track`
+
+- **HTTP:** `GET /bilibili/music-track`
+- **What:** Get a song on Bilibili. Returns one song with its artists, plays, chart positions and daily heat for the last 30 days or more. `plays` counts the plays of all videos that use the song. An unknown song returns `404`.
+- **Params:** `id` (string, **required**) — music_id from `/bilibili/music-chart` or `/bilibili/video-tags`. It starts with MA.
+
+### `bilibili_music_videos`
+
+- **HTTP:** `GET /bilibili/music-videos`
+- **What:** List videos that use a song. Returns the top videos that use one song. An unknown song returns an empty `videos` array: Bilibili does not tell it apart from a song without videos.
+- **Params:** `id` (string, **required**) — music_id from `/bilibili/music-chart` or `/bilibili/video-tags`. It starts with MA.
 
 ### `bilibili_must_watch`
 
@@ -1018,11 +1282,107 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get the current Bilibili all-site ranking. Returns the current Bilibili all-site video ranking in rank order. Each video has its `rank`, `aid`, `title`, `url`, `cover`, `views`, `danmaku`, `replies`, `favorites`, `likes`, `duration_seconds`, `published_at`, `category` and `creator` (name, `mid`, `followers`). Takes no parameters.
 - **Params:** _none_
 
+### `bilibili_related_videos`
+
+- **HTTP:** `GET /bilibili/related-videos`
+- **What:** List videos related to a Bilibili video. Returns the up to 40 videos that Bilibili recommends next to one video. An unknown video returns `404`.
+- **Params:** `id` (string, **required**) — A BV id, an av id or a video URL.
+
+### `bilibili_search_articles`
+
+- **HTTP:** `GET /bilibili/search-articles`
+- **What:** Search Bilibili articles. Searches Bilibili articles (专栏) and notes by text, with a category filter. Each article has an `id`, `title`, `summary`, `url`, `images`, `category`, `published_at` and `stats`. At most 50 pages of 20 articles are available for any search.
+- **Params:** `category` (string, optional) — all (default), animation, games, film, life, hobbies, light_novels, technology or notes.; `order` (string, optional) — relevance (default), newest, views, likes or comments.; `page` (integer, optional) — Page number, 1 to 50. Each page has 20 articles.; `q` (string, **required**) — Search text.
+
+### `bilibili_search_creators`
+
+- **HTTP:** `GET /bilibili/search-creators`
+- **What:** Search Bilibili creators. Searches Bilibili creators by name, with their follower count, level, verification and latest videos. `user_type` `uploader` keeps accounts with videos, `ordinary` those without, and `verified` those with an official badge. At most 50 pages of 20 creators are available for any search.
+- **Params:** `order` (string, optional) — relevance (default), most_fans, fewest_fans, highest_level or lowest_level.; `page` (integer, optional) — Page number, 1 to 50. Each page has 20 creators.; `q` (string, **required**) — Creator name to look for.; `user_type` (string, optional) — any (default), uploader, ordinary or verified.
+
+### `bilibili_search_live`
+
+- **HTTP:** `GET /bilibili/search-live`
+- **What:** Search Bilibili live rooms. Returns the Bilibili live rooms that match a title or streamer name, with room_id, status, area and popularity for each result. `rooms` finds rooms that are on air by title. `streamers` finds streamers by name, on air or not. `status` is `live`, `replay` or `offline`.
+- **Params:** `kind` (string, optional) — rooms (default, live now) or streamers (on or off air).; `order` (string, optional) — popular (default) or newest. Only for rooms.; `page` (integer, optional) — Page number, 1 to 50.; `q` (string, **required**) — Search text.
+
+### `bilibili_search_media`
+
+- **HTTP:** `GET /bilibili/search-media`
+- **What:** Search Bilibili anime and films. Returns the licensed anime, films, series and shows that match a title, with season_id, media_id, score and episodes for each result. `anime` covers anime and Chinese animation. `film` covers films, series, documentaries and shows. Pass `season_id` to `/bilibili/media-season` for all episodes, or `media_id` to `/bilibili/media-reviews`.
+- **Params:** `kind` (string, optional) — anime (default) or film (movies, TV, documentaries and variety shows).; `page` (integer, optional) — Page number, 1 to 50.; `q` (string, **required**) — Title to look for.
+
+### `bilibili_search_topics`
+
+- **HTTP:** `GET /bilibili/search-topics`
+- **What:** Search Bilibili topics. Returns the Bilibili topics (话题) that match a name, with the id, view count and post count of each result. Pass `next_cursor` back as `cursor` while `has_more` is `true`.
+- **Params:** `cursor` (integer, optional) — next_cursor from the previous page. Omit it for the first page.; `q` (string, **required**) — Search text.
+
+### `bilibili_search_videos`
+
+- **HTTP:** `GET /bilibili/search-videos`
+- **What:** Search Bilibili videos. Searches Bilibili videos by text, with filters for length, category and upload date. Bilibili returns at most 50 pages of 20 videos for any search, so `total` stops at 1000. Narrow the date range to reach more.
+- **Params:** `category_id` (integer, optional) — Optional id from search_categories or video_categories in `/bilibili/categories`.; `duration` (string, optional) — Length in minutes: any (default), under_10, 10_to_30, 30_to_60 or over_60.; `from` (string, optional) — First upload day, YYYY-MM-DD in Beijing time. Set it together with to.; `order` (string, optional) — relevance (default), plays, newest, danmaku, favorites or comments.; `page` (integer, optional) — Page number, 1 to 50. Each page has 20 videos.; `q` (string, **required**) — Search text.; `to` (string, optional) — Last upload day, YYYY-MM-DD in Beijing time.
+
+### `bilibili_tag`
+
+- **HTTP:** `GET /bilibili/tag`
+- **What:** Get a Bilibili tag. Returns one tag by name or id, with its description and counters. Give either `name` or `id`, not both. An unknown tag returns `404`.
+- **Params:** `id` (string, optional) — Tag id. Set either id or name.; `name` (string, optional) — Exact tag name. Set either id or name.
+
+### `bilibili_tag_videos`
+
+- **HTTP:** `GET /bilibili/tag-videos`
+- **What:** List videos with a Bilibili tag. Returns recent videos that carry one tag, with the tag itself and similar tags. An unknown tag returns `404`.
+- **Params:** `id` (string, **required**) — Tag id, from `/bilibili/tag`, `/bilibili/category-tags` or a video record.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Videos per page, 1 to 50. Defaults to 20.
+
+### `bilibili_topic`
+
+- **HTTP:** `GET /bilibili/topic`
+- **What:** Get a Bilibili topic. Returns one topic with its description, counters and the user who opened it. An unknown topic returns `404`.
+- **Params:** `id` (string, **required**) — Topic id from `/bilibili/search-topics`.
+
+### `bilibili_topic_posts`
+
+- **HTTP:** `GET /bilibili/topic-posts`
+- **What:** List the posts under a topic. Returns the posts under one topic, hottest or newest first. Pass `next_cursor` back as `cursor` while `has_more` is `true`. A post can be a video, a picture post or an article; `type` is Bilibili's name for it. A video post has a `bvid`.
+- **Params:** `cursor` (string, optional) — next_cursor from the previous page. Omit it for the first page.; `id` (string, **required**) — Topic id from `/bilibili/search-topics`.; `sort` (string, optional) — hot (default) or newest.
+
+### `bilibili_trending_searches`
+
+- **HTTP:** `GET /bilibili/trending-searches`
+- **What:** Get Bilibili trending searches. Returns what people search for on Bilibili right now, in Bilibili's order. `pinned` holds the entries Bilibili places above the list. `is_commercial` marks paid entries.
+- **Params:** `limit` (integer, optional) — Number of searches, 1 to 100. Defaults to 50.
+
 ### `bilibili_vertical_home`
 
 - **HTTP:** `GET /bilibili/vertical-home`
 - **What:** Get Bilibili documentary, movie, TV, or variety home sections. Returns stable server-rendered editorial sections for one Bilibili vertical. Allowed category values: documentary, movie, tv, variety. Rotating feeds, pagination, account state, and streaming URLs are excluded.
 - **Params:** `category` (string, **required**) — Vertical: documentary, movie, tv, variety
+
+### `bilibili_video_danmaku`
+
+- **HTTP:** `GET /bilibili/video-danmaku`
+- **What:** Get the danmaku of a Bilibili video. Returns the danmaku (comments that fly over the picture) of one video part. Each entry has the `text`, `at_seconds` in the video, `sent_at`, `mode`, `color` and `font_size`. `sender_hash` is Bilibili's anonymous sender id. `mode` is `scroll`, `bottom`, `top`, `reverse`, `positioned`, `code`, `advanced` or `unknown`.
+- **Params:** `cid` (string, **required**) — The cid of one video part, from `/bilibili/video-parts` or `/bilibili/videos`.
+
+### `bilibili_video_parts`
+
+- **HTTP:** `GET /bilibili/video-parts`
+- **What:** List the parts of a Bilibili video. Returns every part of one video with its `cid`, title, length and picture size. Every video has at least one part. The `cid` of a part is what `/bilibili/video-danmaku` needs. An unknown video returns `404`.
+- **Params:** `id` (string, **required**) — A BV id, an av id or a video URL.
+
+### `bilibili_video_tags`
+
+- **HTTP:** `GET /bilibili/video-tags`
+- **What:** List the tags of a Bilibili video. Returns the tags of one video, including its background music. A tag has an `id`, a `name` and a `type`. A music tag also has the `music_id` for `/bilibili/music-track`. An unknown video returns `404`.
+- **Params:** `id` (string, **required**) — A BV id, an av id or a video URL.
+
+### `bilibili_videos`
+
+- **HTTP:** `GET /bilibili/videos`
+- **What:** Get Bilibili videos by id. Returns details and counters for up to 50 videos by BV or av id. Videos come back in the order asked for. Ids that Bilibili does not know are listed in `missing`.
+- **Params:** `ids` (string, **required**) — 1 to 50 comma-separated BV ids, av ids or video URLs.
 
 ### `bilibili_weekly`
 

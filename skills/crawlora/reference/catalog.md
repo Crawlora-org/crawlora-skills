@@ -6,7 +6,7 @@ The complete Crawlora public-web-data API surface, grouped by platform. Use this
 
 All paths are relative to the API base `https://api.crawlora.net/api/v1` and require the header `x-api-key: $CRAWLORA_API_KEY`. Path params like `{id}` are substituted into the URL; `GET` params go in the query string; `POST` params go in a JSON body.
 
-**6335 endpoints across 643 platform group(s).**
+**6497 endpoints across 651 platform group(s).**
 
 ## 1stDibs (4)
 
@@ -733,13 +733,19 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Browse AllRecipes taxonomy. Browse one native AllRecipes category, cuisine or topic URL obtained from discovery. Returns child and related links plus mixed editorial/recipe cards. Pass recipe_url to allrecipes_recipe; not every content URL is a recipe. No invented pagination, sorting or filters.
 - **Params:** `url` (string, **required**) — Native HTTPS AllRecipes category, cuisine or topic URL returned by discovery
 
-## Alt (9)
+## Alt (12)
 
 ### `alt_asset`
 
 - **HTTP:** `GET /alt/asset`
-- **What:** Get one card design's population report and recent sales. Returns one card design's identity, full population report (across every grading company and grade Alt tracks), and a recent raw sales feed -- the "is this card actually rare, and what does it sell for" data for a specific card design, independent of any single listing. asset_id comes from a prior alt-search/alt-sold-listings/alt-card-search result's asset_id field. recent_sales has no per-transaction grade breakdown -- Alt does not expose one; see alt-sold-listings for per-grade sold prices on specific listings.
-- **Params:** `asset_id` (string, **required**) — The card design's asset id, from a Search/SoldListings/CardSearch result's asset_id field
+- **What:** Get one card design's population report and recent sales. Returns one card design's identity, full population report (across every grading company and grade Alt tracks), and its sales, newest first, each with grade, auction house and sale type -- the "is this card actually rare, and what does it sell for" data for a specific card design, independent of any single listing. By default recent_sales holds up to 20 sales of every grade; pass grading_company and grade to read one grade's full history, which goes back years. asset_id comes from a prior alt-search/alt-sold-listings/alt-card-search result's asset_id field.
+- **Params:** `asset_id` (string, **required**) — The card design's asset id, from a Search/SoldListings/CardSearch result's asset_id field; `grade` (string, optional) — Grade to read together with grading_company, for example 9 or 9.5. Auth for an authentic-only slab.; `grading_company` (string, optional) — Return only this grading company's sales. Raw, Factory Sealed, PSA/DNA and UNGRADED take no grade; every other company needs one.; `max_sales_per_grade` (integer, optional) — Most recent sales to return for each grade, default 20. Max 100 across all grades, or 5000 when grading_company picks one grade.
+
+### `alt_auction_bids`
+
+- **HTTP:** `GET /alt/auction-bids`
+- **What:** Get every bid on an Alt auction. Returns the full bid history of one of Alt's own auctions, open or closed, newest bid first: amount, price after the bid, whether it was an automatic bid, when it was placed, and the bidder's masked handle and key as Alt shows them. All bids come in one response. Listings aggregated from other auction houses and fixed-price listings have no bid history and return 404.
+- **Params:** `listing_id` (string, **required**) — An Alt auction's id: an alt-auctions result's id, or the listing_id of an alt-sold-listings result with listing_type AUCTION
 
 ### `alt_auctions`
 
@@ -758,6 +764,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /alt/categories`
 - **What:** List Alt search filter values. Returns every accepted value for alt-search/alt-auctions/alt-sold-listings' category, auction_house, grading_company, and listing_type params, plus the sort enum. category/auction_house/grading_company/listing_type are read live from Alt's own current search index on every call, not a fixed taxonomy -- so this endpoint self-corrects if Alt's aggregator adds a new source auction house, grading company, or category.
 - **Params:** _none_
+
+### `alt_cert`
+
+- **HTTP:** `GET /alt/cert`
+- **What:** Look up a graded card by certificate number. Resolves the certificate number printed on a graded card's slab to its grading company, grade, any sub-grades and autograph grade, and the card design it belongs to. The card's asset_id works with alt-asset and alt-value-history. A number Alt has never seen returns 404.
+- **Params:** `cert_number` (string, **required**) — Certificate number printed on the slab. Keep leading zeros.
 
 ### `alt_listing`
 
@@ -780,7 +792,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `alt_sold_listings`
 
 - **HTTP:** `GET /alt/sold-listings`
-- **What:** Search Alt's completed sales archive. Searches Alt's global archive of completed card sales, aggregated across every source auction house its search carries -- the "market data" side of Alt's card-investment-marketplace positioning. This is a separate index from alt-search/alt-auctions, scoped to a rolling 90-day window, not a filtered view of live listings. Filter by sold date (sold_from, sold_to), by when Alt added the sale to its index (added_from, added_to), by listing type, grade, subject, brand, card number, year, price, population and the serial, print-run and rookie flags; order with sort (sold date, added time, price, population or year, either direction); up to 250 rows per page. To read only new sales, pass the largest added_at you already hold as added_from with sort=added_asc and de-duplicate on id. Pass auction_house=Alt to see only Alt's own completed sales. Each of Alt's own sales carries listing_id and listing_type -- pass both to alt-listing to get that item's certificate number -- and its url is the alt.xyz item page; a sale aggregated from another auction house carries that source site's own url instead. See alt-categories for the accepted category/auction_house/grading_company values.
+- **What:** Search Alt's completed sales archive. Searches Alt's global archive of completed card sales, aggregated across every source auction house its search carries -- the "market data" side of Alt's card-investment-marketplace positioning. This is a separate index from alt-search/alt-auctions, scoped to a rolling 90-day window, not a filtered view of live listings. Filter by sold date (sold_from, sold_to), by when Alt added the sale to its index (added_from, added_to), by listing type, grade, subject, brand, card number, year, price, population and the serial, print-run and rookie flags; order with sort (sold date, added time, price, population or year, either direction); up to 250 rows per page. To read only new sales, pass the largest added_at you already hold as added_from with sort=added_asc and de-duplicate on id. Pass auction_house=Alt to see only Alt's own completed sales. Each of Alt's own sales carries listing_id and listing_type -- pass both to alt-listing to get that item's certificate number -- and its url is the alt.xyz item page; a sale aggregated from another auction house carries that source site's own url instead. See alt-categories for the accepted category/auction_house/grading_company values. For sales older than 90 days, or weekly prices for one card, use datasets-alt-card-sales-search and datasets-alt-card-sales-history.
 - **Params:** `added_from` (string, optional) — Only sales Alt added to its index at or after this time, RFC 3339 or Unix seconds. Pass the largest added_at you already hold and de-duplicate on id to read only what is new.; `added_to` (string, optional) — Only sales Alt added to its index at or before this time, RFC 3339 or Unix seconds; `auction_house` (string, optional) — Comma-separated source auction house filter. Pass Alt to see only Alt's own completed auctions.; `brand` (string, optional) — Exact match on the card's brand (set name), case-insensitive; `card_number` (string, optional) — Exact match on the card number within its set, case-insensitive; `category` (string, optional) — Comma-separated card category filter; `grade` (string, optional) — Comma-separated grade filter. Combine with grading_company to pin a grade such as PSA 10.; `grading_company` (string, optional) — Comma-separated grading company filter; `has_print_run` (boolean, optional) — Cards with a stated print run (true) or without one (false); `has_serial` (boolean, optional) — Serial-numbered cards (true) or cards without a serial number (false); `listing_type` (string, optional) — Comma-separated listing type filter. AUCTION and FIXED_PRICE are Alt's own sales; EXTERNAL_AUCTION and EXTERNAL_FIXED_PRICE are aggregated from other houses.; `page` (integer, optional) — 1-based page number, default 1; `per_page` (integer, optional) — Results per page, default 24, max 250; `pop_max` (integer, optional) — Maximum grading population, inclusive, for example 10 for low-pop cards. Cards with an unknown population are never matched. 0 or omitted means no maximum.; `pop_min` (integer, optional) — Minimum grading population, inclusive. Cards with an unknown population are never matched by a pop filter.; `price_max` (number, optional) — Maximum sale price in US dollars, inclusive; `price_min` (number, optional) — Minimum sale price in US dollars, inclusive; `q` (string, optional) — Free-text search across item name, subject, brand, and variety. Omit or pass * to browse the most recent sales.; `rookie_year_card` (boolean, optional) — Rookie-year cards (true) or other cards (false); `sold_from` (string, optional) — Only sales on or after this UTC date, YYYY-MM-DD. The index is a rolling 90-day window, so earlier dates return nothing.; `sold_to` (string, optional) — Only sales on or before this UTC date, YYYY-MM-DD; `sort` (string, optional) — Result order. Default recommended is Alt's relevance order. An explicit sort replaces text relevance. year_asc and pop_asc list unknown values (0) first.; `subject` (string, optional) — Exact match on the card's subject (player or character name), case-insensitive; `year_max` (integer, optional) — Maximum card year, inclusive. Cards with an unknown year are never matched by a year filter.; `year_min` (integer, optional) — Minimum card year, inclusive. Cards with an unknown year are never matched by a year filter.
 
 ### `alt_top_movers`
@@ -789,37 +801,79 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get Alt's biggest card-market price movers. Returns Alt's biggest price-index movers -- either a cross-subject leaderboard (optionally scoped to one category) or, when subject is set, that one player/character's own trend broken out per category it appears in. category is not strictly validated against alt-categories' list -- this trend index's own category set is broader (e.g. it includes MULTI-SPORT_CARDS).
 - **Params:** `category` (string, optional) — Optional category filter for the leaderboard. Ignored when subject is set. Omit to rank movers across every category.; `limit` (integer, optional) — Max results, default 10, max 50; `subject` (string, optional) — Optional exact player/subject name. Returns that subject's own trend per category instead of a leaderboard, and category is ignored.
 
-## Amazon (5)
+### `alt_value_history`
+
+- **HTTP:** `GET /alt/value-history`
+- **What:** Get a card's Alt value history. Returns Alt's estimated value for one card design in one grade: the current estimate with its low and high range and a confidence score, plus about a year of daily estimates with their ranges. Alt publishes values for PSA, BGS, CGC, SGC, CSG and MBA grades; a grade it has no estimate for returns current null and an empty points list. Get asset_id from alt-card-search, alt-search or alt-sold-listings.
+- **Params:** `asset_id` (string, **required**) — The card design's asset id, from a card-search, search or sold-listings result; `autograph` (string, optional) — Autograph grade, for a card graded with one, for example 10 on a BGS 9.5 with a 10 autograph; `grade` (string, **required**) — Card grade, for example 9, 9.5 or 10; `grading_company` (string, **required**) — Grading company
+
+## Amazon (11)
 
 ### `amazon_charts`
 
 - **HTTP:** `GET /amazon/charts`
-- **What:** Amazon product charts. Returns one page of a ranked Amazon chart (Best Sellers, New Releases, or Most Wished For) for a department or department subcategory on `amazon.com`. Discover valid department/node values with amazon-charts-categories.
-- **Params:** `chart` (string, **required**) — Chart type; `department` (string, **required**) — Amazon department slug; `node` (string, optional) — Numeric browse node id; `page` (integer, optional) — 1-based page number
+- **What:** Amazon product charts. Returns one page of a ranked Amazon chart (Best Sellers, New Releases, or Most Wished For) for a department or department subcategory. Discover valid department/node values with amazon-charts-categories. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites.
+- **Params:** `chart` (string, **required**) — Chart type; `department` (string, **required**) — Amazon department slug; `marketplace` (string, optional) — Amazon country site; `node` (string, optional) — Numeric browse node id; `page` (integer, optional) — 1-based page number
 
 ### `amazon_charts_categories`
 
 - **HTTP:** `GET /amazon/charts/categories`
-- **What:** Amazon chart categories. Returns the department and subcategory values amazon-charts accepts for a given chart. Omit department to list a chart's top-level departments; pass a department (and optionally a node) to get that category's own name plus its immediate child categories.
-- **Params:** `chart` (string, **required**) — Chart type; `department` (string, optional) — Amazon department slug; `node` (string, optional) — Numeric browse node id (requires department)
+- **What:** Amazon chart categories. Returns the department and subcategory values amazon-charts accepts for a given chart. Omit department to list a chart's top-level departments; pass a department (and optionally a node) to get that category's own name plus its immediate child categories. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites, each with its own departments.
+- **Params:** `chart` (string, **required**) — Chart type; `department` (string, optional) — Amazon department slug; `marketplace` (string, optional) — Amazon country site; `node` (string, optional) — Numeric browse node id (requires department)
+
+### `amazon_deals`
+
+- **HTTP:** `GET /amazon/deals`
+- **What:** List Amazon deals. Returns the products on the deals page, thirty per page: deal price, list price, discount, deal label and state, rating, brand and departments. Filter by department, brand, price, discount, rating and Prime program; the response lists the department and brand ids it accepts. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites.
+- **Params:** `brands` (string, optional) — Numeric brand ids from filters.brands, comma-separated; `department` (string, optional) — Numeric department id from filters.departments; `marketplace` (string, optional) — Amazon country site; `max_discount` (integer, optional) — Highest discount in percent; `max_price` (number, optional) — Highest price in the marketplace's currency; `min_discount` (integer, optional) — Lowest discount in percent; `min_price` (number, optional) — Lowest price in the marketplace's currency; `min_rating` (integer, optional) — 4 keeps products rated 4 stars and up; `page` (integer, optional) — 1-based page number; `prime` (string, optional) — Prime program
 
 ### `amazon_product`
 
 - **HTTP:** `GET /amazon/product/{asin}`
-- **What:** Retrieve Amazon product details. Returns product details for an Amazon ASIN on `amazon.com`, including pricing, availability, overview data, inline review samples, and descriptive content.
-- **Params:** `asin` (string, **required**) — Amazon ASIN; `currency` (string, optional) — Amazon currency; `language` (string, optional) — Amazon language
+- **What:** Retrieve Amazon product details. Returns product details for an Amazon ASIN, including price and list price, stock message, seller, delivery, category path, variants, labels, best seller ranks, competing offers, overview data, inline review samples, and descriptive content. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites, in English where Amazon offers it.
+- **Params:** `asin` (string, **required**) — Amazon ASIN; `currency` (string, optional) — Currency of the prices. Each marketplace has one, so it can be left out; `language` (string, optional) — Page language. Each marketplace has one, so it can be left out; `marketplace` (string, optional) — Amazon country site
+
+### `amazon_product_offers`
+
+- **HTTP:** `GET /amazon/product/{asin}/offers`
+- **What:** List Amazon product offers. Returns every seller's offer for an Amazon ASIN, ten per page and cheapest first: price, condition and condition note, delivery terms, who ships and who sells it, and the seller's rating. The featured offer behind the buy button comes separately. Filter by condition, Prime delivery and free shipping. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites.
+- **Params:** `asin` (string, **required**) — Amazon ASIN; `condition` (string, optional) — Condition; join several with commas; `free_shipping` (boolean, optional) — Only offers with free shipping; `marketplace` (string, optional) — Amazon country site; `page` (integer, optional) — 1-based page number; `prime` (boolean, optional) — Only offers with Prime delivery
 
 ### `amazon_search`
 
 - **HTTP:** `GET /amazon/search`
-- **What:** Search Amazon products. Searches `amazon.com` by keyword, with optional sort order and page. Each result card has the ASIN, title, link, image, price and list price, rating and review count, the bought-in-last-month figure, and flags for sponsored placement and free delivery.
-- **Params:** `k` (string, **required**) — Search keyword; `page` (integer, optional) — 1-based page number; `s` (string, optional) — Sort order
+- **What:** Search Amazon products. Searches Amazon by keyword, department, category, seller, price range and any filter Amazon shows beside its results, with optional sort order and page. Each result card has the ASIN, title, link, image, price, list price and unit price, rating and review count, labels, coupon, delivery promise, the bought-in-last-month figure, and flags for sponsored placement and free delivery. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites, with prices in that site's currency.
+- **Params:** `department` (string, optional) — Department id from amazon-search-departments; `k` (string, optional) — Search keyword. Required unless department, node, refinements or seller_id is given; `marketplace` (string, optional) — Amazon country site; `max_price` (number, optional) — Highest price in the marketplace's currency; `min_price` (number, optional) — Lowest price in the marketplace's currency; `node` (string, optional) — Numeric browse node (category) id from amazon-search-filters; `page` (integer, optional) — 1-based page number; `refinements` (string, optional) — Comma-separated group:value filters from amazon-search-filters. Join values of one group with a pipe; `s` (string, optional) — Sort order; `seller_id` (string, optional) — Merchant id: only this seller's products
+
+### `amazon_search_departments`
+
+- **HTTP:** `GET /amazon/search/departments`
+- **What:** List Amazon search departments. Returns the departments in the search menu, read live, each with the id that amazon-search, amazon-search-filters and amazon-suggest accept as `department`. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites, each with its own departments.
+- **Params:** `marketplace` (string, optional) — Amazon country site
+
+### `amazon_search_filters`
+
+- **HTTP:** `GET /amazon/search/filters`
+- **What:** List Amazon search filters. Returns what Amazon offers to narrow a search: the number of matches, sort orders, the category list, every filter group with its options (brand, rating, delivery, condition, seller and category-specific ones) and the price range. Each value can be passed to amazon-search. Takes the same parameters as amazon-search, so filters can be added step by step. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites, each with its own filters.
+- **Params:** `department` (string, optional) — Department id from amazon-search-departments; `k` (string, optional) — Search keyword. Required unless department, node, refinements or seller_id is given; `marketplace` (string, optional) — Amazon country site; `max_price` (number, optional) — Highest price in the marketplace's currency; `min_price` (number, optional) — Lowest price in the marketplace's currency; `node` (string, optional) — Numeric browse node (category) id from amazon-search-filters; `refinements` (string, optional) — Comma-separated group:value filters from amazon-search-filters. Join values of one group with a pipe; `s` (string, optional) — Sort order; `seller_id` (string, optional) — Merchant id: only this seller's products
+
+### `amazon_seller`
+
+- **HTTP:** `GET /amazon/seller/{seller_id}`
+- **What:** Retrieve an Amazon seller profile. Returns the public profile of a third-party seller: name, logo, description, phone, registered business name and address, star breakdowns for 30, 90 and 365 days and all time, and the return and shipping policies. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites.
+- **Params:** `marketplace` (string, optional) — Amazon country site; `seller_id` (string, **required**) — Amazon merchant id
+
+### `amazon_seller_feedback`
+
+- **HTTP:** `GET /amazon/seller/{seller_id}/feedback`
+- **What:** List Amazon seller feedback. Returns the feedback buyers left for a third-party seller, newest first and five per page: buyer, stars, text, date, the seller's reply, and whether Amazon struck the entry through. Filter by stars and period. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites.
+- **Params:** `marketplace` (string, optional) — Amazon country site; `page` (integer, optional) — 1-based page number; `period` (string, optional) — Period; `rating` (string, optional) — Rating filter. positive is 4 and 5 stars, critical is 1 to 3; `seller_id` (string, **required**) — Amazon merchant id
 
 ### `amazon_suggest`
 
 - **HTTP:** `GET /amazon/suggest/{keyword}`
-- **What:** Retrieve Amazon search suggestions. Returns Amazon's search-box autocomplete suggestions for a keyword prefix on `amazon.com`, as a plain list of suggested search phrases such as `apple watch bands`.
-- **Params:** `keyword` (string, **required**) — Suggestion prefix
+- **What:** Retrieve Amazon search suggestions. Returns Amazon's search-box autocomplete suggestions for a keyword prefix, for the whole store or one department, as a plain list of suggested search phrases such as `apple watch bands`. Reads amazon.com by default; `marketplace` selects another of Amazon's 23 country sites.
+- **Params:** `department` (string, optional) — Department id from amazon-search-departments: suggest within it; `keyword` (string, **required**) — Suggestion prefix; `marketplace` (string, optional) — Amazon country site
 
 ## Amazon Jobs (3)
 
@@ -1114,7 +1168,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `apple_maps_search`
 
 - **HTTP:** `GET /apple-maps/search`
-- **What:** Search Apple Maps places near a coordinate. Returns Apple Maps places matching a keyword, business name, category, or street address near a coordinate. Each place carries its Apple place ID (the value the place endpoint takes), name, category, coordinates, formatted and structured address, phone, website, rating and review count, price level, weekly opening hours, and a hero photo. Apple returns a bounded set per viewport (around 25 places for the default span) with no pagination; widen the span or move the center to cover more area. When nothing matches near the center Apple may relocate the search to a default region, reported by relocated=true and the region bounds. The response's filters block lists the refinement chips Apple offers for this query and area (open now, top rated, in guides, cuisines, price bands, amenities, accolades, sort); pass their keys back as filters and sort to refine the same search.
+- **What:** Search Apple Maps places near a coordinate. Returns Apple Maps places matching a keyword, business name, category, or street address near a coordinate. Each place carries its Apple place ID (the value the place endpoint takes), name, category, coordinates, formatted and structured address, phone, website, rating and review count, price level, weekly opening hours, and a hero photo. Apple returns a bounded set per viewport (around 25 places for the default span) with no pagination; widen the span or move the center to cover more area. When nothing matches near the center Apple may relocate the search to a default region, reported by relocated=true and the region bounds. The response's filters block lists the refinement chips Apple offers for this query and area (open now, top rated, in guides, cuisines, price bands, amenities, accolades, sort); pass their keys back as filters and sort to refine the same search. Apple now protects its free-text search with a browser check, so a query is answered the way Apple's search box resolves it: a query Apple reads as a category (coffee, pizza, hotels) or a chain (starbucks) returns that category's or chain's places with the filters block, filters and sort (some chains offer no sort); any other query (a single business name or an address) returns Apple's typeahead matches for it, usually 3-11 places, without a filters block, and filters or sort on such a query return 400.
 - **Params:** `country` (string, optional) — Two-letter ISO 3166-1 country code selecting Apple's regional catalog. Defaults to US.; `filters` (string, optional) — Comma-separated filter keys from the filters block of an unfiltered search for the same query and area, e.g. OPEN_NOW, TOP_RATED, FEATURED_IN_GUIDES, PRICE_RANGE_MODERATE, modern_pizza_restaurant, ACCEPTS_CREDIT_CARDS. Unknown keys return 400 listing the available keys. Costs a second upstream search.; `lang` (string, optional) — Display language as a BCP 47 tag, e.g. en-US, ja-JP, de-DE. Defaults to en-US.; `latitude` (number, **required**) — Search center latitude; `limit` (integer, optional) — Max places returned. Defaults to 25, maximum 100.; `longitude` (number, **required**) — Search center longitude; `query` (string, **required**) — Keyword, business name, category, or street address to search for; `sort` (string, optional) — Result order. Costs a second upstream search.; `span` (number, optional) — Search viewport size in degrees of latitude/longitude around the center. Defaults to 0.05 (roughly a 5km box); minimum 0.001, maximum 5.
 
 ### `apple_maps_transit_departures`
@@ -2142,26 +2196,6 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search public BBC pages. Returns a bounded page of public BBC search-result metadata: title, URL, standfirst summary, display date, and a type of article, video, audio, live, topic, or page. Topic items are BBC topic hub pages rather than articles and carry no published_at. Media entries link only to their BBC landing pages; the results page carries no streams, downloads or transcripts, so none exist to return.
 - **Params:** `page` (integer, optional) — Results page, defaults to 1; `q` (string, **required**) — Search query, up to 120 characters
 
-## Beckett (3)
-
-### `beckett_pop_report_card`
-
-- **HTTP:** `GET /beckett/pop-report/card`
-- **What:** Get one Beckett BGS population card/grade detail. Returns the population and subgrade detail for one card at one grade: copies graded, set population, graded higher/lower/equal percentages, first/last graded dates, the all-graded-cards URL, the upstream-served raw/graded mint values and valuation fields, and the subgrade rows (centering, corners, edges, surface, final grade, autograph and quantity).
-- **Params:** `grade_value` (string, **required**) — BGS grade, 1, 1.5 ... 10 or 10.5 (Black Label); `master_item_id` (integer, **required**) — Master item id from a cards row
-
-### `beckett_pop_report_cards`
-
-- **HTTP:** `GET /beckett/pop-report/cards`
-- **What:** List Beckett BGS population cards for a player, set, card or item. Lists the BGS population rows for one player/character, set, card or item, plus the page summary (total graded and the aggregate grade distribution). Each card carries its master item id, card number, set, player, first/last graded dates, public card URL, BGS total and per-grade count/percentages, and the upstream-served high price.
-- **Params:** `brand` (array, optional) — Brand filter values from the brandNameFilter facet (repeatable); `manufacturer` (array, optional) — Manufacturer filter values from the manufactureFilter facet (repeatable); `page` (integer, optional) — Page number, starting at 1; defaults to 1; `page_size` (integer, optional) — Rows per page, 1-100; defaults to 10; `player` (array, optional) — Player filter values from the playerNameFilter facet (repeatable); `player_college` (array, optional) — Player college filter values from the playerCollegeFilter facet (repeatable); `q` (string, **required**) — Player, set, card or item name to list; `set` (array, optional) — Set name filter values from the setNameFilter facet (repeatable); `set_type` (array, optional) — Set type filter values from the setTypeFilter facet (repeatable); `sort` (string, optional) — Sort order; defaults to NAME_ASC; `sport` (array, optional) — Sport filter values from the sportFilter facet (repeatable); `team` (array, optional) — Team filter values from the teamNameFilter facet (repeatable); `type` (string, **required**) — Row type to list; `year` (array, optional) — Year filter values from the yearFilter facet (repeatable)
-
-### `beckett_pop_report_search`
-
-- **HTTP:** `GET /beckett/pop-report/search`
-- **What:** Search the Beckett BGS population report. Searches Beckett's public BGS population report for players/characters, sets and cards. Returns per-type totals, matching rows with their graded totals, and the filter facet counts (sport, manufacturer, set name/type, brand, team, player, player college and year) that the site uses to build its filter panel; those facets are the discovery surface for the filter parameters.
-- **Params:** `brand` (array, optional) — Brand filter values from the brandNameFilter facet (repeatable); `limit` (integer, optional) — Rows per page, 1-100; defaults to 100; `manufacturer` (array, optional) — Manufacturer filter values from the manufactureFilter facet (repeatable); `page` (integer, optional) — Page number, starting at 1; defaults to 1; `player` (array, optional) — Related player/character filter values from the playerNameFilter facet (repeatable); `player_college` (array, optional) — Player college filter values from the playerCollegeFilter facet (repeatable); `q` (string, optional) — Words to search for; `set` (array, optional) — Set name filter values from the setNameFilter facet (repeatable); `set_type` (array, optional) — Set type filter values from the setTypeFilter facet (repeatable); `sport` (array, optional) — Sport or category filter values from the sportFilter facet (repeatable); `team` (array, optional) — Team filter values from the teamNameFilter facet (repeatable); `type` (string, optional) — Report tab to search; defaults to ALL; `year` (array, optional) — Year filter values from the yearFilter facet (repeatable)
-
 ## Benzinga (5)
 
 ### `benzinga_article`
@@ -2282,7 +2316,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search a BigCommerce storefront. Returns one product-search page from a public BigCommerce storefront. url must be the public storefront origin; an optional caller path or query is ignored. q is required search text. page is 1-indexed and defaults to 1.
 - **Params:** `page` (integer, optional) — 1-indexed search page, defaults to 1; `q` (string, **required**) — Search text; `url` (string, **required**) — Public BigCommerce storefront origin
 
-## Bilibili (10)
+## Bilibili (62)
 
 ### `bilibili_anime_home`
 
@@ -2290,11 +2324,77 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get Bilibili anime home sections. Returns the anonymous anime homepage's featured titles, latest updates, schedule, popular ranking, and new recommendations. Personalized rotating feed items are excluded.
 - **Params:** _none_
 
+### `bilibili_article`
+
+- **HTTP:** `GET /bilibili/article`
+- **What:** Get a Bilibili article's card. Returns the title, author, images and counters of one article. The article text is not included: Bilibili does not serve it to anonymous readers reliably. `url` links to the article. An unknown article returns `404`.
+- **Params:** `id` (string, **required**) — Article number, with or without cv, or an article URL.
+
+### `bilibili_article_categories`
+
+- **HTTP:** `GET /bilibili/article-categories`
+- **What:** List Bilibili article categories. Returns every article category and sub-category with its id and name. Main categories hold their sub-categories in `children`. `/bilibili/articles` accepts both.
+- **Params:** _none_
+
+### `bilibili_article_ranking`
+
+- **HTTP:** `GET /bilibili/article-ranking`
+- **What:** Get Bilibili's top articles. Returns Bilibili's current article ranking, best first. Bilibili sends the same ranking for every category, so there is no category filter.
+- **Params:** _none_
+
+### `bilibili_articles`
+
+- **HTTP:** `GET /bilibili/articles`
+- **What:** List Bilibili articles by category. Returns the articles of one category, or the newest articles of all categories. Each article has an `id`, `title`, `summary`, `url`, `images`, `category`, `published_at`, `words`, `author` and `stats`. The orders other than `newest` cover recent articles of one category, so they need a `category_id`.
+- **Params:** `category_id` (integer, optional) — A category id from `/bilibili/article-categories`. Omit it for all categories.; `order` (string, optional) — newest (default), likes, comments, favorites or views. Any order but newest needs a category_id.; `page` (integer, optional) — Page number from 1. Each page has up to 20 articles.
+
 ### `bilibili_autocomplete`
 
 - **HTTP:** `GET /bilibili/autocomplete`
 - **What:** Get Bilibili search suggestions. Returns Bilibili search-box suggestions for the partial text in `q`, which is required (up to 100 characters). The response has the `query`, a `count` and deduplicated `suggestions` in Bilibili's order. A query with no matches returns an empty `suggestions` array; invalid input returns 400.
 - **Params:** `q` (string, **required**) — Partial search text
+
+### `bilibili_categories`
+
+- **HTTP:** `GET /bilibili/categories`
+- **What:** List Bilibili video categories. Returns every Bilibili video category id that the other endpoints accept, with Bilibili's own name. `video_categories` (130) are the sub-categories that `/bilibili/category-videos` and `/bilibili/category-tags` accept. `ranking_categories` (14) are the ids that `/bilibili/category-ranking` accepts; `0` is the whole site.
+- **Params:** _none_
+
+### `bilibili_category_ranking`
+
+- **HTTP:** `GET /bilibili/category-ranking`
+- **What:** Get a Bilibili category's top videos. Returns Bilibili's official ranking of up to 100 videos for one category or the whole site. Bilibili still updates the ranking of 14 main categories, listed as `ranking_categories` by `/bilibili/categories`. Any other id returns `400`.
+- **Params:** `category_id` (integer, optional) — A ranking_categories id from `/bilibili/categories`. Omit it for the all-site ranking.
+
+### `bilibili_category_tags`
+
+- **HTTP:** `GET /bilibili/category-tags`
+- **What:** List the hot tags of a category. Returns the hot tags of one video category, up to a few hundred. `highlighted` marks tags that Bilibili emphasizes. Bilibili has no hot tags for a few categories, for example `37`, `83`, `180` and `197`. They return an empty `tags` array.
+- **Params:** `category_id` (integer, **required**) — A video_categories or search_categories id from `/bilibili/categories`.
+
+### `bilibili_category_videos`
+
+- **HTTP:** `GET /bilibili/category-videos`
+- **What:** List videos of a Bilibili category. Returns the videos uploaded to one category in a date range, sorted by plays, comments, favorites, coins, danmaku or upload time. Order `newest` is Bilibili's own order, which can differ from `published_at` by a few minutes.
+- **Params:** `category_id` (integer, **required**) — A video_categories id from `/bilibili/categories`.; `from` (string, optional) — First upload day, YYYY-MM-DD in Beijing time. Set it together with to. Defaults to the last 7 days.; `order` (string, optional) — plays (default), comments, favorites, coins, danmaku or newest.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Videos per page, 1 to 100. Defaults to 20.; `q` (string, optional) — Optional keyword the video must match.; `to` (string, optional) — Last upload day, YYYY-MM-DD in Beijing time, at most 90 days after from.
+
+### `bilibili_comic_ranking`
+
+- **HTTP:** `GET /bilibili/comic-ranking`
+- **What:** Get a Bilibili comic ranking. Returns one of the rankings of Bilibili Comics (哔哩哔哩漫画). `title` and `description` are Bilibili's own name and explanation of the ranking. `metric` is the number the ranking is made by, for example readers or tickets.
+- **Params:** `ranking` (string, optional) — new (default), chinese, korean, tipped, monthly_tickets, treasure, rising, free, male, female or finished.
+
+### `bilibili_comment_replies`
+
+- **HTTP:** `GET /bilibili/comment-replies`
+- **What:** List replies to a Bilibili comment. Returns the replies to one comment, page by page, with the comment itself. `parent_id` tells which reply another reply answers. It equals the comment's own id for a direct reply. An unknown comment returns `404`.
+- **Params:** `comment_id` (string, **required**) — The id of a top-level comment from `/bilibili/comments`.; `content_type` (string, optional) — video (default) or article.; `id` (string, **required**) — The video or article the comment belongs to, as in `/bilibili/comments`.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Replies per page, 1 to 20. Defaults to 20.
+
+### `bilibili_comments`
+
+- **HTTP:** `GET /bilibili/comments`
+- **What:** List comments on a video or article. Returns the comments under one video or article, hottest or newest first, with the first replies of each. Pass `next_cursor` back as `cursor` while `has_more` is `true`. Each comment has the `text`, `likes`, `replies` (how many) and `author`. `top_replies` holds the few replies Bilibili shows under it; `/bilibili/comment-replies` has them all.
+- **Params:** `content_type` (string, optional) — video (default) or article.; `cursor` (string, optional) — next_cursor from the previous page. Omit it for the first page.; `id` (string, **required**) — For a video: a BV id, an av id or a video URL. For an article: its number, with or without cv.; `sort` (string, optional) — hot (default) or newest.
 
 ### `bilibili_creator`
 
@@ -2302,17 +2402,167 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get a Bilibili creator profile. Returns the public profile of one Bilibili creator by numeric `mid`: name, avatar, signature, level, VIP and nameplate, official verification, fans, following, friends, total likes, archive and article counts, plus every other public card key in `extras`. An unknown MID returns 404 and a non-numeric MID returns 400.
 - **Params:** `mid` (string, **required**) — Numeric Bilibili creator MID
 
+### `bilibili_creator_articles`
+
+- **HTTP:** `GET /bilibili/creator-articles`
+- **What:** List a Bilibili creator's articles. Returns the articles (专栏) one creator published, newest, most viewed or most favorited first. Each article has an `id`, `title`, `summary`, `url`, `images`, `category`, `published_at`, `words` and `stats`. A creator without articles returns an empty `articles` array.
+- **Params:** `mid` (string, **required**) — Numeric creator MID.; `order` (string, optional) — newest (default), views or favorites.; `page` (integer, optional) — Page number from 1. Each page has up to 12 articles.
+
+### `bilibili_creator_collection_videos`
+
+- **HTTP:** `GET /bilibili/creator-collection-videos`
+- **What:** List the videos of a collection. Returns the videos of one creator collection in the creator's order. The title and cover of a `season` are included. Bilibili does not send them for a `series`; `/bilibili/creator-collections` has them.
+- **Params:** `id` (string, **required**) — Collection id from `/bilibili/creator-collections`.; `kind` (string, optional) — season (default) or series, as `/bilibili/creator-collections` reports it.; `mid` (string, **required**) — MID of the creator who owns the collection.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Videos per page, 1 to 100. Defaults to 30.
+
+### `bilibili_creator_collections`
+
+- **HTTP:** `GET /bilibili/creator-collections`
+- **What:** List a Bilibili creator's playlists. Returns the video collections of one creator, with the first videos of each. `kind` is `season` (合集) or `series` (视频列表). Bilibili lists the seasons first and adds the series on the last page. Pass a collection's `id` and `kind` to `/bilibili/creator-collection-videos` for all its videos.
+- **Params:** `mid` (string, **required**) — Numeric creator MID.; `page` (integer, optional) — Page number from 1. Each page has up to 20 collections.
+
+### `bilibili_creator_stats`
+
+- **HTTP:** `GET /bilibili/creator-stats`
+- **What:** Get follower counts for creators. Returns the current follower and following counts of up to 20 creators in one call. Creators come back in the order asked for. Ids that Bilibili does not know are listed in `missing`.
+- **Params:** `mids` (string, **required**) — 1 to 20 comma-separated numeric creator MIDs.
+
 ### `bilibili_creator_top_video`
 
 - **HTTP:** `GET /bilibili/creator-top-video`
 - **What:** Get a Bilibili creator's pinned (top) video. Returns the pinned/top video of one Bilibili creator by numeric `mid`, with its AID, BVID, canonical URL, title, description, cover, duration, publication and creation timestamps, part count, category, owner and engagement counts; every other public upstream key is in `extras`. A creator without a pinned video returns 404.
 - **Params:** `mid` (string, **required**) — Numeric Bilibili creator MID
 
+### `bilibili_creator_videos`
+
+- **HTTP:** `GET /bilibili/creator-videos`
+- **What:** List a Bilibili creator's videos. Returns the uploads of one creator, newest or most played first, with an optional keyword. `total` counts all matching uploads.
+- **Params:** `mid` (string, **required**) — Numeric creator MID, the number in space.bilibili.com URLs.; `order` (string, optional) — newest (default) or plays.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Videos per page, 1 to 100. Defaults to 30.; `q` (string, optional) — Optional keyword to filter the creator's videos by title.
+
+### `bilibili_esports_filters`
+
+- **HTTP:** `GET /bilibili/esports-filters`
+- **What:** List Bilibili esports filter values. Returns the games, tournaments and teams that `/bilibili/esports-matches` accepts. Each entry has the `id` to send as `game_id`, `tournament_id` or `team_id`, and its `name`.
+- **Params:** _none_
+
+### `bilibili_esports_matches`
+
+- **HTTP:** `GET /bilibili/esports-matches`
+- **What:** List esports matches on Bilibili. Returns esports matches with teams, scores and times, filtered by game, tournament, team, status or date. `status` is `upcoming`, `live` or `finished`, and `unknown` when Bilibili sends a state with no known meaning. `room_id` is the live room that shows the match; `replay_url` is set once a recording exists.
+- **Params:** `from` (string, optional) — First match day, YYYY-MM-DD in Beijing time. Set it together with to.; `game_id` (integer, optional) — Game id from `/bilibili/esports-filters`.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Matches per page, 1 to 50. Defaults to 20.; `sort` (string, optional) — oldest (default) or newest first.; `status` (string, optional) — any (default), upcoming, live or finished.; `team_id` (integer, optional) — Team id from `/bilibili/esports-filters`.; `to` (string, optional) — Last match day, YYYY-MM-DD in Beijing time.; `tournament_id` (integer, optional) — Tournament id from `/bilibili/esports-filters`.
+
+### `bilibili_event_cities`
+
+- **HTTP:** `GET /bilibili/event-cities`
+- **What:** List Bilibili event cities. Returns the provinces and cities that `/bilibili/events` accepts. `popular` holds the cities with the most events and their `event_count`. `kind` is `province` or `city`.
+- **Params:** _none_
+
+### `bilibili_events`
+
+- **HTTP:** `GET /bilibili/events`
+- **What:** List events sold on Bilibili. Returns the shows, exhibitions, conventions and pop-up shops that Bilibili sells tickets for. Prices are in fen: `8000` is 80 yuan. `longitude` and `latitude` use the GCJ-02 datum of Chinese maps.
+- **Params:** `city_id` (integer, optional) — City or province id from `/bilibili/event-cities`. Omit it for the whole country.; `page` (integer, optional) — Page number from 1. Each page has up to 20 events. The source repeats events after its last page instead of ending, so stop when a page brings no new ids.; `type` (string, optional) — all (default), performance (演出), exhibition (展览) or local (本地生活).
+
 ### `bilibili_guochuang_home`
 
 - **HTTP:** `GET /bilibili/guochuang-home`
 - **What:** Get Bilibili Chinese-animation home sections. Returns the anonymous Chinese-animation homepage's featured titles, latest updates, schedule, popular ranking, and new recommendations. Personalized rotating feed items are excluded.
 - **Params:** _none_
+
+### `bilibili_live_areas`
+
+- **HTTP:** `GET /bilibili/live-areas`
+- **What:** List Bilibili live areas. Returns every live area and sub-area with its id and name. Main areas hold their sub-areas in `children`. `is_hot` marks the areas that Bilibili promotes.
+- **Params:** _none_
+
+### `bilibili_live_room`
+
+- **HTTP:** `GET /bilibili/live-room`
+- **What:** Get a Bilibili live room. Returns one live room, on or off air, with its streamer. `status` is `live`, `replay` or `offline`. The short room number from a URL works too; `room_id` in the response is the full number.
+- **Params:** `room_id` (string, **required**) — Room number from a live.bilibili.com URL; the short number works too.
+
+### `bilibili_live_rooms`
+
+- **HTTP:** `GET /bilibili/live-rooms`
+- **What:** List live rooms by area. Returns the rooms that are on air now, for all areas, one main area or one sub-area. `total` counts the rooms on air in the area. `status` is `live`, `replay` or `offline`.
+- **Params:** `area_id` (integer, optional) — A sub-area id from `/bilibili/live-areas`. Set it together with main_area_id.; `main_area_id` (integer, optional) — A main area id from `/bilibili/live-areas`. Omit it for all areas.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Rooms per page, 1 to 99. Defaults to 30.; `sort` (string, optional) — popular (default), newest or income. Bilibili ranks only some sub-areas by income and returns no rooms for the others.
+
+### `bilibili_live_status`
+
+- **HTTP:** `GET /bilibili/live-status`
+- **What:** Check which creators are live. Returns the live rooms of up to 50 creators in one call. `status` is `live`, `replay` or `offline`. Creators without a live room are listed in `missing`.
+- **Params:** `mids` (string, **required**) — 1 to 50 comma-separated numeric creator MIDs.
+
+### `bilibili_live_supporters`
+
+- **HTTP:** `GET /bilibili/live-supporters`
+- **What:** List a live room's top supporters. Returns the paid members of a live room, or the viewers who gave the most in the current stream. `members` ranks paid members (大航海) by days of support in `days`. The first three are in `top` on every page. `contributors` ranks the viewers in the room now by `score`. It is empty when the room is off air.
+- **Params:** `kind` (string, optional) — members (default, paid members by days of support) or contributors (viewers in the room now, by gifts).; `mid` (string, **required**) — MID of the room's streamer, as `/bilibili/live-room` or `/bilibili/live-rooms` returns it.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `room_id` (string, **required**) — Room number.
+
+### `bilibili_media_filters`
+
+- **HTTP:** `GET /bilibili/media-filters`
+- **What:** List anime and film filter values. Returns every filter, filter value and sort order that `/bilibili/media-index` accepts for one type of title. Each filter has a `name`, which is the parameter name in `/bilibili/media-index`, and `values` with the `value` to send and Bilibili's `label`. Each order has a `value` and an `ascending` flag that tells whether `direction` `asc` works.
+- **Params:** `type` (string, optional) — anime (default), movie, documentary, guochuang (Chinese animation), tv, variety or short_drama.
+
+### `bilibili_media_index`
+
+- **HTTP:** `GET /bilibili/media-index`
+- **What:** Browse Bilibili anime and films. Browses Bilibili's catalog of anime, Chinese animation, films, series, documentaries, shows and short dramas with filters and sorting. `total` counts the titles that match the filters. `metric` is Bilibili's own text for the value the list is sorted by, such as plays or score.
+- **Params:** `area` (string, optional) — Country value from `/bilibili/media-filters`. For anime, movie and tv.; `copyright` (string, optional) — Exclusive or not, from `/bilibili/media-filters`. For anime and guochuang.; `direction` (string, optional) — desc (default) or asc. Order score has no asc.; `is_finish` (string, optional) — 1 finished or 0 airing. For anime and guochuang.; `order` (string, optional) — updated, danmaku, plays, followers, score, started, released or overall. `/bilibili/media-filters` lists the orders of each type; the first is the default.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Titles per page, 1 to 50. Defaults to 20.; `producer_id` (string, optional) — Producer value from `/bilibili/media-filters`. For documentary.; `release_date` (string, optional) — Release range from `/bilibili/media-filters`. For movie, documentary, tv and short_drama.; `season_month` (string, optional) — Season month from `/bilibili/media-filters`: 1, 4, 7 or 10. For anime.; `season_status` (string, optional) — Free, paid or member-only value from `/bilibili/media-filters`. Every type.; `season_version` (string, optional) — Series, film or other, from `/bilibili/media-filters`. For anime and guochuang.; `spoken_language_type` (string, optional) — 1 original audio or 2 Chinese dub. For anime.; `style_id` (string, optional) — Style value from `/bilibili/media-filters`. Every type.; `type` (string, optional) — anime (default), movie, documentary, guochuang (Chinese animation), tv, variety or short_drama.; `year` (string, optional) — Year range from `/bilibili/media-filters`. For anime and guochuang.
+
+### `bilibili_media_ranking`
+
+- **HTTP:** `GET /bilibili/media-ranking`
+- **What:** Get Bilibili's top anime and films. Returns Bilibili's current ranking of anime, Chinese animation, films, series, documentaries or shows. `note` is Bilibili's own explanation of how the ranking is made. Bilibili has no ranking for short dramas.
+- **Params:** `type` (string, optional) — anime (default), movie, documentary, guochuang (Chinese animation), tv or variety.
+
+### `bilibili_media_recommendations`
+
+- **HTTP:** `GET /bilibili/media-recommendations`
+- **What:** List titles similar to a season. Returns the titles that Bilibili recommends next to one season. An unknown season returns an empty `titles` array: Bilibili does not tell it apart from a season without recommendations.
+- **Params:** `season_id` (string, **required**) — Season id.
+
+### `bilibili_media_reviews`
+
+- **HTTP:** `GET /bilibili/media-reviews`
+- **What:** List reviews of an anime or film. Returns the short or long user reviews of one title, with scores out of 10. Pass `next_cursor` back as `cursor` for the next page. `id` identifies a review. A long review also has an `article_id` and `url`.
+- **Params:** `cursor` (string, optional) — next_cursor from the previous page. Omit it for the first page.; `kind` (string, optional) — short (default) or long.; `media_id` (string, **required**) — media_id from `/bilibili/media-season`, `/bilibili/media-index` or `/bilibili/search-media`. It is not the season id.; `sort` (string, optional) — default or newest.
+
+### `bilibili_media_schedule`
+
+- **HTTP:** `GET /bilibili/media-schedule`
+- **What:** Get the Bilibili episode schedule. Returns the episodes released on each day around today, for anime, Chinese animation or films and series. Each day has the `date`, `day_of_week` (1 is Monday) and `episodes` with their release time. `is_delayed` and `delay_reason` tell when a planned episode is late.
+- **Params:** `days_after` (integer, optional) — Days after today, 0 to 7. Defaults to 6.; `days_before` (integer, optional) — Days before today, 0 to 7. Defaults to 6.; `type` (string, optional) — anime (default), movie or guochuang (Chinese animation).
+
+### `bilibili_media_season`
+
+- **HTTP:** `GET /bilibili/media-season`
+- **What:** Get a Bilibili anime or film season. Returns one season of an anime, film or show, with its cast, score, counters and every episode. Give either `season_id` (the number after `ss` in the URL) or `episode_id` (after `ep`). `episodes` are the main episodes; `sections` holds trailers and extras; `seasons` lists the other seasons of the series.
+- **Params:** `episode_id` (string, optional) — Episode id, the number after ep in a bangumi URL. Set either season_id or episode_id.; `season_id` (string, optional) — Season id, the number after ss in a bangumi URL. Set either season_id or episode_id.
+
+### `bilibili_music_chart`
+
+- **HTTP:** `GET /bilibili/music-chart`
+- **What:** Get one Bilibili music chart issue. Returns the songs of one weekly chart issue with their rank, last rank and heat. `mv_bvid` is the song's own video; `video_bvid` is the Bilibili video that used the song most successfully. An unknown issue returns `404`.
+- **Params:** `id` (string, **required**) — Issue id from `/bilibili/music-charts`.
+
+### `bilibili_music_charts`
+
+- **HTTP:** `GET /bilibili/music-charts`
+- **What:** List Bilibili music chart issues. Returns every weekly issue of one Bilibili music chart, newest first. `hot` (热歌榜) started in 2022. `fan_made` (二创榜) replaced `original` (原创榜) in November 2025. Pass an issue's `id` to `/bilibili/music-chart` for its songs.
+- **Params:** `chart` (string, optional) — hot (default, 热歌榜), fan_made (二创榜, since November 2025) or original (原创榜, the chart it replaced, last issued in November 2025).
+
+### `bilibili_music_track`
+
+- **HTTP:** `GET /bilibili/music-track`
+- **What:** Get a song on Bilibili. Returns one song with its artists, plays, chart positions and daily heat for the last 30 days or more. `plays` counts the plays of all videos that use the song. An unknown song returns `404`.
+- **Params:** `id` (string, **required**) — music_id from `/bilibili/music-chart` or `/bilibili/video-tags`. It starts with MA.
+
+### `bilibili_music_videos`
+
+- **HTTP:** `GET /bilibili/music-videos`
+- **What:** List videos that use a song. Returns the top videos that use one song. An unknown song returns an empty `videos` array: Bilibili does not tell it apart from a song without videos.
+- **Params:** `id` (string, **required**) — music_id from `/bilibili/music-chart` or `/bilibili/video-tags`. It starts with MA.
 
 ### `bilibili_must_watch`
 
@@ -2332,11 +2582,107 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get the current Bilibili all-site ranking. Returns the current Bilibili all-site video ranking in rank order. Each video has its `rank`, `aid`, `title`, `url`, `cover`, `views`, `danmaku`, `replies`, `favorites`, `likes`, `duration_seconds`, `published_at`, `category` and `creator` (name, `mid`, `followers`). Takes no parameters.
 - **Params:** _none_
 
+### `bilibili_related_videos`
+
+- **HTTP:** `GET /bilibili/related-videos`
+- **What:** List videos related to a Bilibili video. Returns the up to 40 videos that Bilibili recommends next to one video. An unknown video returns `404`.
+- **Params:** `id` (string, **required**) — A BV id, an av id or a video URL.
+
+### `bilibili_search_articles`
+
+- **HTTP:** `GET /bilibili/search-articles`
+- **What:** Search Bilibili articles. Searches Bilibili articles (专栏) and notes by text, with a category filter. Each article has an `id`, `title`, `summary`, `url`, `images`, `category`, `published_at` and `stats`. At most 50 pages of 20 articles are available for any search.
+- **Params:** `category` (string, optional) — all (default), animation, games, film, life, hobbies, light_novels, technology or notes.; `order` (string, optional) — relevance (default), newest, views, likes or comments.; `page` (integer, optional) — Page number, 1 to 50. Each page has 20 articles.; `q` (string, **required**) — Search text.
+
+### `bilibili_search_creators`
+
+- **HTTP:** `GET /bilibili/search-creators`
+- **What:** Search Bilibili creators. Searches Bilibili creators by name, with their follower count, level, verification and latest videos. `user_type` `uploader` keeps accounts with videos, `ordinary` those without, and `verified` those with an official badge. At most 50 pages of 20 creators are available for any search.
+- **Params:** `order` (string, optional) — relevance (default), most_fans, fewest_fans, highest_level or lowest_level.; `page` (integer, optional) — Page number, 1 to 50. Each page has 20 creators.; `q` (string, **required**) — Creator name to look for.; `user_type` (string, optional) — any (default), uploader, ordinary or verified.
+
+### `bilibili_search_live`
+
+- **HTTP:** `GET /bilibili/search-live`
+- **What:** Search Bilibili live rooms. Returns the Bilibili live rooms that match a title or streamer name, with room_id, status, area and popularity for each result. `rooms` finds rooms that are on air by title. `streamers` finds streamers by name, on air or not. `status` is `live`, `replay` or `offline`.
+- **Params:** `kind` (string, optional) — rooms (default, live now) or streamers (on or off air).; `order` (string, optional) — popular (default) or newest. Only for rooms.; `page` (integer, optional) — Page number, 1 to 50.; `q` (string, **required**) — Search text.
+
+### `bilibili_search_media`
+
+- **HTTP:** `GET /bilibili/search-media`
+- **What:** Search Bilibili anime and films. Returns the licensed anime, films, series and shows that match a title, with season_id, media_id, score and episodes for each result. `anime` covers anime and Chinese animation. `film` covers films, series, documentaries and shows. Pass `season_id` to `/bilibili/media-season` for all episodes, or `media_id` to `/bilibili/media-reviews`.
+- **Params:** `kind` (string, optional) — anime (default) or film (movies, TV, documentaries and variety shows).; `page` (integer, optional) — Page number, 1 to 50.; `q` (string, **required**) — Title to look for.
+
+### `bilibili_search_topics`
+
+- **HTTP:** `GET /bilibili/search-topics`
+- **What:** Search Bilibili topics. Returns the Bilibili topics (话题) that match a name, with the id, view count and post count of each result. Pass `next_cursor` back as `cursor` while `has_more` is `true`.
+- **Params:** `cursor` (integer, optional) — next_cursor from the previous page. Omit it for the first page.; `q` (string, **required**) — Search text.
+
+### `bilibili_search_videos`
+
+- **HTTP:** `GET /bilibili/search-videos`
+- **What:** Search Bilibili videos. Searches Bilibili videos by text, with filters for length, category and upload date. Bilibili returns at most 50 pages of 20 videos for any search, so `total` stops at 1000. Narrow the date range to reach more.
+- **Params:** `category_id` (integer, optional) — Optional id from search_categories or video_categories in `/bilibili/categories`.; `duration` (string, optional) — Length in minutes: any (default), under_10, 10_to_30, 30_to_60 or over_60.; `from` (string, optional) — First upload day, YYYY-MM-DD in Beijing time. Set it together with to.; `order` (string, optional) — relevance (default), plays, newest, danmaku, favorites or comments.; `page` (integer, optional) — Page number, 1 to 50. Each page has 20 videos.; `q` (string, **required**) — Search text.; `to` (string, optional) — Last upload day, YYYY-MM-DD in Beijing time.
+
+### `bilibili_tag`
+
+- **HTTP:** `GET /bilibili/tag`
+- **What:** Get a Bilibili tag. Returns one tag by name or id, with its description and counters. Give either `name` or `id`, not both. An unknown tag returns `404`.
+- **Params:** `id` (string, optional) — Tag id. Set either id or name.; `name` (string, optional) — Exact tag name. Set either id or name.
+
+### `bilibili_tag_videos`
+
+- **HTTP:** `GET /bilibili/tag-videos`
+- **What:** List videos with a Bilibili tag. Returns recent videos that carry one tag, with the tag itself and similar tags. An unknown tag returns `404`.
+- **Params:** `id` (string, **required**) — Tag id, from `/bilibili/tag`, `/bilibili/category-tags` or a video record.; `page` (integer, optional) — Page number from 1. Defaults to 1.; `page_size` (integer, optional) — Videos per page, 1 to 50. Defaults to 20.
+
+### `bilibili_topic`
+
+- **HTTP:** `GET /bilibili/topic`
+- **What:** Get a Bilibili topic. Returns one topic with its description, counters and the user who opened it. An unknown topic returns `404`.
+- **Params:** `id` (string, **required**) — Topic id from `/bilibili/search-topics`.
+
+### `bilibili_topic_posts`
+
+- **HTTP:** `GET /bilibili/topic-posts`
+- **What:** List the posts under a topic. Returns the posts under one topic, hottest or newest first. Pass `next_cursor` back as `cursor` while `has_more` is `true`. A post can be a video, a picture post or an article; `type` is Bilibili's name for it. A video post has a `bvid`.
+- **Params:** `cursor` (string, optional) — next_cursor from the previous page. Omit it for the first page.; `id` (string, **required**) — Topic id from `/bilibili/search-topics`.; `sort` (string, optional) — hot (default) or newest.
+
+### `bilibili_trending_searches`
+
+- **HTTP:** `GET /bilibili/trending-searches`
+- **What:** Get Bilibili trending searches. Returns what people search for on Bilibili right now, in Bilibili's order. `pinned` holds the entries Bilibili places above the list. `is_commercial` marks paid entries.
+- **Params:** `limit` (integer, optional) — Number of searches, 1 to 100. Defaults to 50.
+
 ### `bilibili_vertical_home`
 
 - **HTTP:** `GET /bilibili/vertical-home`
 - **What:** Get Bilibili documentary, movie, TV, or variety home sections. Returns stable server-rendered editorial sections for one Bilibili vertical. Allowed category values: documentary, movie, tv, variety. Rotating feeds, pagination, account state, and streaming URLs are excluded.
 - **Params:** `category` (string, **required**) — Vertical: documentary, movie, tv, variety
+
+### `bilibili_video_danmaku`
+
+- **HTTP:** `GET /bilibili/video-danmaku`
+- **What:** Get the danmaku of a Bilibili video. Returns the danmaku (comments that fly over the picture) of one video part. Each entry has the `text`, `at_seconds` in the video, `sent_at`, `mode`, `color` and `font_size`. `sender_hash` is Bilibili's anonymous sender id. `mode` is `scroll`, `bottom`, `top`, `reverse`, `positioned`, `code`, `advanced` or `unknown`.
+- **Params:** `cid` (string, **required**) — The cid of one video part, from `/bilibili/video-parts` or `/bilibili/videos`.
+
+### `bilibili_video_parts`
+
+- **HTTP:** `GET /bilibili/video-parts`
+- **What:** List the parts of a Bilibili video. Returns every part of one video with its `cid`, title, length and picture size. Every video has at least one part. The `cid` of a part is what `/bilibili/video-danmaku` needs. An unknown video returns `404`.
+- **Params:** `id` (string, **required**) — A BV id, an av id or a video URL.
+
+### `bilibili_video_tags`
+
+- **HTTP:** `GET /bilibili/video-tags`
+- **What:** List the tags of a Bilibili video. Returns the tags of one video, including its background music. A tag has an `id`, a `name` and a `type`. A music tag also has the `music_id` for `/bilibili/music-track`. An unknown video returns `404`.
+- **Params:** `id` (string, **required**) — A BV id, an av id or a video URL.
+
+### `bilibili_videos`
+
+- **HTTP:** `GET /bilibili/videos`
+- **What:** Get Bilibili videos by id. Returns details and counters for up to 50 videos by BV or av id. Videos come back in the order asked for. Ids that Bilibili does not know are listed in `missing`.
+- **Params:** `ids` (string, **required**) — 1 to 50 comma-separated BV ids, av ids or video URLs.
 
 ### `bilibili_weekly`
 
@@ -2393,7 +2739,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `bing_search`
 
 - **HTTP:** `GET /bing/search`
-- **What:** Search Bing web results. Returns Bing web search results for a query string, including organic results, optional context panel data, related queries, people-also-ask questions, news modules, video modules, and page-based pagination. Empty optional blocks are omitted from the JSON response. Locale defaults to country=us and lang=en-us. Returns 503 on a genuine transport failure or challenge page. Bing occasionally serves a well-formed page whose results share no significant term with the query; when every attempt hits this, the response is still returned as 200 with data.low_confidence set to true (and the X-Low-Confidence header) instead of being withheld, so callers get Bing's real answer plus an honest signal to double-check it rather than nothing. Queries that use the site: operator (for example site:gov.hu) are not supported: Bing serves a bot-verification challenge for them, so they are rejected with 400 before any request is made. Use the DuckDuckGo (/api/v1/duckduckgo/search), Brave (/api/v1/brave/search), or Yahoo (/api/v1/yahoo-search/search) search endpoints for domain-restricted searches instead.
+- **What:** Search Bing web results. Returns Bing web search results for a query string, including organic results, optional context panel data, related queries, people-also-ask questions, news modules, video modules, and page-based pagination. Empty optional blocks are omitted from the JSON response. Locale defaults to country=us and lang=en-us. Returns 503 on a genuine transport failure or challenge page. For multi-word queries Bing often returns a well-formed page that covers only part of the query; its results are returned as Bing sent them. Brave, DuckDuckGo and Yahoo search are more reliable for such queries. Queries that use the site: operator (for example site:gov.hu) are not supported: Bing serves a bot-verification challenge for them, so they are rejected with 400 before any request is made. Use the Brave (/api/v1/brave/search) or Yahoo (/api/v1/yahoo-search/search) search endpoints for domain-restricted searches instead.
 - **Params:** `count` (integer, optional) — Results per page; defaults to 10, clamped to 1..50; `country` (string, optional) — Two-letter country code; defaults to us; `lang` (string, optional) — Bing UI language; defaults to en-us; `page` (integer, optional) — 1-based page number; defaults to 1; `q` (string, **required**) — Search query
 
 ### `bing_suggest`
@@ -2882,7 +3228,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /bonhams/auctions/{id}/lots`
 - **What:** List the lots in a Bonhams auction. Returns the lot listing for one Bonhams auction, optionally filtered by department and/or a free-text query.
-- **Params:** `department` (string, optional) — Comma-separated department names (not a fixed enum -- varies per auction); `id` (string, **required**) — Bonhams auction id; `page` (integer, optional) — 1-based page number, default 1; `per_page` (integer, optional) — Results per page, default 48, max 100; `q` (string, optional) — Free-text search across lot title, catalog description, and footnotes
+- **Params:** `department` (string, optional) — Comma-separated department names (not a fixed enum -- varies per auction); `id` (string, **required**) — Bonhams auction id; `page` (integer, optional) — 1-based page number, default 1; `per_page` (integer, optional) — Results per page, default 24, max 100; `q` (string, optional) — Free-text search across lot title, catalog description, and footnotes
 
 ### `bonhams_auction_search`
 
@@ -2900,7 +3246,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /bonhams/lots/search`
 - **What:** Search Bonhams lots across every auction. Searches Bonhams lots across every auction, current and historical -- including sold/prices-realized lots -- optionally filtered by department, country, a GBP-normalized estimate price range, and/or a free-text query, in a caller-selected sort order. Without a query and without an explicit sort, results are ordered by most recently active sale date first.
-- **Params:** `country` (string, optional) — Comma-separated country names (not a fixed enum -- live facet); `department` (string, optional) — Comma-separated department names (not a fixed enum -- large, changes over time); `max_price_gbp` (number, optional) — Maximum estimate, in GBP (converted from each lot's own sale currency), inclusive. Omit or 0 for no maximum.; `min_price_gbp` (number, optional) — Minimum estimate, in GBP (converted from each lot's own sale currency), inclusive. Omit or 0 for no minimum.; `page` (integer, optional) — 1-based page number, default 1; `per_page` (integer, optional) — Results per page, default 48, max 100; `q` (string, optional) — Free-text search across lot title, catalog description, and footnotes; `sort` (string, optional) — Result order. Default: Typesense relevance ranking when q is set, otherwise recency (most recently active sale date first).
+- **Params:** `country` (string, optional) — Comma-separated country names (not a fixed enum -- live facet); `department` (string, optional) — Comma-separated department names (not a fixed enum -- large, changes over time); `max_price_gbp` (number, optional) — Maximum estimate, in GBP (converted from each lot's own sale currency), inclusive. Omit or 0 for no maximum.; `min_price_gbp` (number, optional) — Minimum estimate, in GBP (converted from each lot's own sale currency), inclusive. Omit or 0 for no minimum.; `page` (integer, optional) — 1-based page number, default 1; `per_page` (integer, optional) — Results per page, default 24, max 100; `q` (string, optional) — Free-text search across lot title, catalog description, and footnotes; `sort` (string, optional) — Result order. Default: Typesense relevance ranking when q is set, otherwise recency (most recently active sale date first).
 
 ## Booking (8)
 
@@ -5991,6 +6337,50 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get Cricinfo videos. Returns a bounded snapshot of Cricinfo's public video hub, including curated, trending, and genre-associated video metadata. Media files are not downloaded by the endpoint.
 - **Params:** `limit` (integer, optional) — Maximum videos returned, from 1 to 100
 
+## Crunchbase (7)
+
+### `crunchbase_acquisition`
+
+- **HTTP:** `GET /crunchbase/acquisition/{id}`
+- **What:** Get a Crunchbase acquisition live. Fetches an acquisition page from Crunchbase now and returns its public fields: acquirer, acquired organization, type, status, terms and news. The date and price are not included: Crunchbase hides them from visitors who are not signed in. For filtering many stored records use the crunchbase-acquisitions dataset.
+- **Params:** `id` (string, **required**) — Permalink: the last part of the Crunchbase acquisition URL, max 256 characters
+
+### `crunchbase_event`
+
+- **HTTP:** `GET /crunchbase/event/{id}`
+- **What:** Get a Crunchbase event live. Fetches an event page from Crunchbase now and returns its public fields: type, dates, venue, categories, organizers, and the first speakers, sponsors, exhibitors and contestants with full counts. For filtering many stored records use the crunchbase-events dataset.
+- **Params:** `id` (string, **required**) — Permalink: the last part of the Crunchbase event URL, max 256 characters
+
+### `crunchbase_filters`
+
+- **HTTP:** `GET /crunchbase/filters`
+- **What:** List Crunchbase filters and values. Lists, for each of the six Crunchbase page types, every dataset filter with its fixed values or where its values come from, the facet fields and the sort orders. Answered from a built-in list, without a request to Crunchbase.
+- **Params:** _none_
+
+### `crunchbase_funding_round`
+
+- **HTTP:** `GET /crunchbase/funding-round/{id}`
+- **What:** Get a Crunchbase funding round live. Fetches a funding round page from Crunchbase now and returns its public fields: type, stage, funded organization, investors and lead investors. The date and amount are not included: Crunchbase hides them from visitors who are not signed in. For filtering many stored records use the crunchbase-funding-rounds dataset.
+- **Params:** `id` (string, **required**) — Permalink: the last part of the Crunchbase funding round URL, max 256 characters
+
+### `crunchbase_hub`
+
+- **HTTP:** `GET /crunchbase/hub/{id}`
+- **What:** Get a Crunchbase hub live. Fetches a hub page from Crunchbase now and returns its public fields: description, categories, locations, size and totals, and the first trending profiles, companies, people, events and related hubs. For filtering many stored records use the crunchbase-hubs dataset.
+- **Params:** `id` (string, **required**) — Permalink: the last part of the Crunchbase hub URL, max 256 characters
+
+### `crunchbase_organization`
+
+- **HTTP:** `GET /crunchbase/organization/{id}`
+- **What:** Get a Crunchbase organization live. Fetches an organization page from Crunchbase now and returns its public fields: profile, headquarters, industries, IPO status, scores, funding round and investor counts, investors, acquisitions, team, similar companies, key events, website visits, IT spend, technology and patent counts, and news. Dates and amounts of funding are not included: Crunchbase hides them from visitors who are not signed in. For filtering many stored records use the crunchbase-organizations dataset.
+- **Params:** `id` (string, **required**) — Permalink: the last part of the Crunchbase organization URL, max 256 characters
+
+### `crunchbase_person`
+
+- **HTTP:** `GET /crunchbase/person/{id}`
+- **What:** Get a Crunchbase person live. Fetches a person page from Crunchbase now and returns its public fields: profile, location, current and past jobs, board and advisor roles, education, personal investments, event appearances and social links. For filtering many stored records use the crunchbase-people dataset.
+- **Params:** `id` (string, **required**) — Permalink: the last part of the Crunchbase person URL, max 256 characters
+
 ## Crunchyroll (30)
 
 ### `crunchyroll_browse`
@@ -7772,7 +8162,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `duckduckgo_search`
 
 - **HTTP:** `GET /duckduckgo/search`
-- **What:** Search DuckDuckGo web results. Returns DuckDuckGo web search results for a query string: title, destination URL, description, and hostname, plus page-based pagination. DuckDuckGo wraps every result link in its own click-tracking redirect; this endpoint always returns the decoded destination URL, never the raw redirect link.
+- **What:** Search DuckDuckGo web results. Returns DuckDuckGo web search results for a query string: title, destination URL, description, and hostname, plus page-based pagination. DuckDuckGo wraps every result link in its own click-tracking redirect; this endpoint always returns the decoded destination URL, never the raw redirect link. Queries that use the site: operator are rejected with 400 before any request is made, because DuckDuckGo answers them with a human check; excluding a site with -site: works. Use the Brave (/api/v1/brave/search) or Yahoo (/api/v1/yahoo-search/search) search endpoints for domain-restricted searches instead.
 - **Params:** `page` (integer, optional) — 1-based page number, defaults to 1; `q` (string, **required**) — Search query; `region` (string, optional) — DuckDuckGo region/locale code, e.g. us-en, uk-en, wt-wt (worldwide, the default); `safe_search` (string, optional) — Safe search level, defaults to DuckDuckGo's own moderate setting when omitted; `time_range` (string, optional) — Restrict results to a recency window
 
 ### `duckduckgo_shopping`
@@ -7883,7 +8273,43 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get E! News sections. Lists the 12 E! News sections accepted by `eonline-headlines`, from `top_stories`, `tv` and `movies` to `royals`, `fashion` and `shop`. Each entry has the `slug`, `name` and feed `url`. The list is curated from the main navigation hubs and major tag feeds, not every tag.
 - **Params:** _none_
 
-## eBay (10)
+## eBay (16)
+
+### `ebay_app_deals`
+
+- **HTTP:** `GET /ebay/app/deals`
+- **What:** Get native eBay deal sections and cards. Returns the native app Deals hub as ordered sections (title/subtitle, deal type, category, see-all) with normalized deal cards (listing id, title, URL, image, price, quantity, hotness). Use raw=true for the unmodified upstream document.
+- **Params:** `raw` (boolean, optional) — Return the unmodified upstream document
+
+### `ebay_app_item_media`
+
+- **HTTP:** `GET /ebay/app/item-media`
+- **What:** Get native eBay item media. Returns up to ten listing ids' secondary images from the native app item-media endpoint, normalized to URL/id/dimensions. Listing ids are numeric eBay listing ids; comma-separated or repeated `listing_ids` values are accepted.
+- **Params:** `listing_ids` (array, **required**) — Numeric eBay listing ids (max 10)
+
+### `ebay_app_search`
+
+- **HTTP:** `GET /ebay/app/search`
+- **What:** Search eBay listings through the native app API. Returns native eBay app search results with normalized listing cards, minted and refreshed through the provisioned app identity. Use `raw=true` to return the unmodified upstream module map. Pagination uses the app's 60/120/240 page sizes; page 1 is the first page.
+- **Params:** `keyword` (string, **required**) — Search keyword, 1-200 characters; `page` (integer, optional) — Page number, starting at 1; `page_size` (integer, optional) — Listings per page; `raw` (boolean, optional) — Return the unmodified upstream module map
+
+### `ebay_app_status`
+
+- **HTTP:** `GET /ebay/app/status`
+- **What:** Get the native app identity status. Reports whether the registration-issued app identity is configured, its HMAC algorithm and 15-day key expiry window, rotation-due flag and cached token expiry. It never exposes the device id, HMAC key or app identifiers.
+- **Params:** _none_
+
+### `ebay_app_taxonomy`
+
+- **HTTP:** `GET /ebay/app/taxonomy`
+- **What:** Get eBay category taxonomy. With node_id omitted or 0, returns the top-level native category tree (eBay Motors, Electronics, Collectibles, ...). With a positive node_id, returns that node's category relationship hub. Use the returned category_node_id values with ebay-app-search.
+- **Params:** `node_id` (integer, optional) — Category node id; omit or use 0 for the top-level tree; `raw` (boolean, optional) — Return the unmodified upstream document
+
+### `ebay_autosuggest`
+
+- **HTTP:** `GET /ebay/autosuggest`
+- **What:** Suggest eBay search keywords. Returns eBay's search-box keyword completions for a partial keyword, plus the marketplace categories those completions match. Use this before `ebay-search` to refine a keyword or to discover a numeric eBay category id. The `site` code selects the marketplace, so suggestions come back in that marketplace's language and category tree. An empty `suggestions` array is a normal answer when nothing matches.
+- **Params:** `keyword` (string, **required**) — Partial search keyword to complete, 1-200 characters; `site` (string, optional) — eBay marketplace code, defaults to us
 
 ### `ebay_item`
 
@@ -7900,14 +8326,14 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `ebay_live_stream_items`
 
 - **HTTP:** `GET /ebay/live/streams/{id}/items`
-- **What:** List an eBay Live stream's featured items. Lists the items currently featured in an eBay Live stream, identified by the required event `id`. Each item has its listing id, title, price and currency, bid count, sale type, leader and winner usernames, and `auction_status` (`READY`, `LIVE` or `ENDED`). A stream with no featured items, or an unknown id, returns an empty `items` array.
+- **What:** List an eBay Live stream's featured items. Lists the items currently featured in an eBay Live stream, identified by the required event `id`. Each item has its listing id, title, price and currency, bid count, sale type, leader and winner usernames, and `auction_status` (`READY`, `ONGOING` or `ENDED`). Items that are spots in a break also have `break_spot`, with the team or player name and the break. A stream with no featured items, or an unknown id, returns an empty `items` array.
 - **Params:** `id` (string, **required**) — eBay Live stream/event id
 
 ### `ebay_live_streams`
 
 - **HTTP:** `GET /ebay/live/streams`
-- **What:** List eBay Live streams. Lists live and upcoming eBay Live streams for one category channel, set with `category` (default `explore`; other values are channel ids such as `IPqZx79LNuwFcSVt` for Sports Singles). Each stream has its title, state, start time, watch count, hosts, tags and preview media. Host feedback is not included. Page on with `next_request_number` and `session_id`, passed back as `request_number` and `session_id`.
-- **Params:** `category` (string, optional) — eBay Live category channel, defaults to explore; `request_number` (integer, optional) — Pagination cursor from a previous response's next_request_number, defaults to 0; `session_id` (string, optional) — Pagination session id from a previous response's session_id
+- **What:** List eBay Live streams. Lists live and upcoming eBay Live streams for one category channel. Set `site` to `us` (default) or `uk`, and the channel with `category` (default `explore`; other values are channel ids such as `IPqZx79LNuwFcSVt` for Sports Singles). Each stream has its title, state, start time, watch count, hosts, tags and preview media. Host feedback is not included. Page on with `next_request_number` and `session_id`, passed back as `request_number` and `session_id`.
+- **Params:** `category` (string, optional) — eBay Live category channel for the chosen site, defaults to explore. Each site has its own ids.; `request_number` (integer, optional) — Pagination cursor from a previous response's next_request_number, defaults to 0; `session_id` (string, optional) — Pagination session id from a previous response's session_id; `site` (string, optional) — eBay Live marketplace, defaults to us
 
 ### `ebay_live_streams_batch`
 
@@ -8897,13 +9323,31 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search Fanatics' product catalog. Searches Fanatics products by the required `query`. Choose `page_size` (24, 48 or 72; default 24), `page_number` (default 1) and `sort` (`TopSellers`, `LowestPrice`, `HighestPrice` or `NewestArrivals`; default `TopSellers`). Each item has product id, name, brand, category, price, currency, availability, image and URL. Also returns `total_items` and `has_next_page`. An invalid `page_size` or `sort` returns `400`.
 - **Params:** `page_number` (integer, optional) — 1-based result page. Defaults to 1.; `page_size` (integer, optional) — Results per page. One of 24, 48, 72. Defaults to 24.; `query` (string, **required**) — Free-text search keywords.; `sort` (string, optional) — One of TopSellers, LowestPrice, HighestPrice, NewestArrivals. Defaults to TopSellers.
 
-## Fanatics Collect (15)
+## Fanatics Collect (19)
+
+### `fanaticscollect_auction_calendar`
+
+- **HTTP:** `GET /fanaticscollect/auction-calendar`
+- **What:** Get the Fanatics Collect auction calendar. Returns the auction that is open now and every weekly and premier auction scheduled after it, about two months ahead, with start and end times and status. Pass an auction's urn to fanaticscollect-search as auction_urn to list its lots. fanaticscollect-auctions covers the auctions around today, including closed ones, with their bidding timers.
+- **Params:** _none_
 
 ### `fanaticscollect_auctions`
 
 - **HTTP:** `GET /fanaticscollect/auctions`
 - **What:** List Fanatics Collect auction events. Returns Fanatics Collect's current and recent weekly and premier auction events -- the same short list the site's own header auction switcher and countdown banner show. This is the discovery endpoint for Search's auction_urn param: copy an event's urn value to browse every lot in that auction. A small, current/recent set (observed live: around 6 events), not a full historical archive -- older auctions' urn values found on a Search result or a GetListing response remain valid for Search even once they no longer appear here.
 - **Params:** _none_
+
+### `fanaticscollect_card_catalog_item`
+
+- **HTTP:** `GET /fanaticscollect/card-catalog/item`
+- **What:** Get a Fanatics Collect catalog card. Returns one card design from Fanatics Collect's catalog: subject, set, card number, images, every parallel, and a guide price with its range when the site has one. Add cert_number to price a graded copy, which also returns its grade and population, or parallel_id to get one of the listed parallels.
+- **Params:** `cert_number` (string, optional) — Certificate number of a graded copy of this card; `parallel_id` (string, optional) — Return this parallel instead, an id from the parallels list. Cannot be combined with cert_number.; `variant_id` (string, **required**) — The card's variant_id, from a card catalog search
+
+### `fanaticscollect_card_catalog_search`
+
+- **HTTP:** `GET /fanaticscollect/card-catalog/search`
+- **What:** Search the Fanatics Collect card catalog. Searches Fanatics Collect's reference catalog of card designs, which is separate from its listings, and returns up to 20 best matches with a variant_id and image. Result titles are short, often only the year and set, so pass variant_id to fanaticscollect-card-catalog-item for the card number, subject, parallels and guide price.
+- **Params:** `limit` (integer, optional) — Cards to return, default 10, max 20; `q` (string, **required**) — Card to look for: player or character, set, year
 
 ### `fanaticscollect_categories`
 
@@ -8977,10 +9421,16 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search Fanatics Collect listings. Searches Fanatics Collect's full marketplace -- weekly auctions, premier auctions, and the fixed-price "Buy Now" marketplace -- by free-text query, category, grading service, price/year/grade range, and listing status, in a caller-selected sort order. Only the first 2,400 or so results of a query can be paged through; later pages come back empty and are not charged, so narrow the query with filters. Costs 1 credit per successful call. See GetCategories for the accepted category, grading-service, status, and sort values.
 - **Params:** `allow_offers` (boolean, optional) — Filter for listings the seller accepts offers on; `auction_urn` (string, optional) — Browse every lot in one specific weekly or premier auction event. Not a fixed enum; copy the exact value from a prior Search result's auction_urn field. Only WEEKLY/PREMIER listings carry one.; `brand` (string, optional) — Exact brand/subject facet value (case-insensitive), e.g. a player, character, or set name. Not a fixed enum; match a prior Search result's brand field.; `category_parent` (string, optional) — Top-level category; `certified_seller` (string, optional) — Exact seller/shop name (case-insensitive). Not a fixed enum -- match a name from a prior Search result's certified_seller field.; `grading_service` (string, optional) — Grading/authentication service; `great_price` (boolean, optional) — Filter for listings Fanatics Collect itself flags as a great price vs. guide value; `has_offers` (boolean, optional) — Filter for listings with at least one active offer pending; `marketplace` (string, optional) — Listing type. Omit to search all three.; `max_grade` (number, optional) — Maximum numeric grade, inclusive; `max_price` (number, optional) — Maximum current price/bid, inclusive; `max_year` (integer, optional) — Maximum card/item year, inclusive; `min_grade` (number, optional) — Minimum numeric grade, inclusive; `min_price` (number, optional) — Minimum current price/bid, inclusive; `min_year` (integer, optional) — Minimum card/item year, inclusive; `page` (integer, optional) — 1-based page number, default 1; `per_page` (integer, optional) — Results per page, default 24, max 100; `q` (string, optional) — Free-text search across title, brand, subject, and set; `seller_id` (string, optional) — Exact seller id (UUID) -- browse everything one seller has listed. Not a fixed enum; match a prior Search result's seller_id field.; `sort` (string, optional) — Result order. Default best_value.; `status` (string, optional) — Listing status. Default LIVE.; `sub_category` (string, optional) — A parent > child category path (or just the child name), e.g. \
 
+### `fanaticscollect_search_suggestions`
+
+- **HTTP:** `GET /fanaticscollect/search-suggestions`
+- **What:** Get Fanatics Collect search suggestions. Returns the phrases Fanatics Collect suggests while a visitor types in its search box, with how popular each one is, how many listings it finds and which categories those listings are in. Omit q for the most popular searches on the site. Only the first 1,000 suggestions can be paged through; a later page comes back empty and is not charged.
+- **Params:** `page` (integer, optional) — 1-based page number, default 1; `per_page` (integer, optional) — Suggestions per page, default 10, max 100; `q` (string, optional) — Text typed so far. Omit for the most popular searches.
+
 ### `fanaticscollect_sold_items`
 
 - **HTTP:** `GET /fanaticscollect/sold-items`
-- **What:** Search Fanatics Collect sold items. Searches Fanatics Collect's sales-history archive -- every completed sale across every marketplace, not just what the live search index currently surfaces. A separate product from Search, reached from the "View all sold items" link on every marketplace search page. purchase_price is what the buyer paid in US dollars: for WEEKLY and PREMIER auction sales it includes the buyer's premium, so it is higher than the listing's final bid; for FIXED sales it equals the asking price. Only the first 1,000 results of a query can be paged through; later pages come back empty and are not charged, so narrow the query with filters to reach older sales. Costs 3 credits per successful call. See GetCategories for the accepted category, grading-service, eye-appeal-grade, and sort values.
+- **What:** Search Fanatics Collect sold items. Searches Fanatics Collect's sales-history archive -- every completed sale across every marketplace, not just what the live search index currently surfaces. A separate product from Search, reached from the "View all sold items" link on every marketplace search page. purchase_price is what the buyer paid in US dollars: for WEEKLY and PREMIER auction sales it includes the buyer's premium, so it is higher than the listing's final bid; for FIXED sales it equals the asking price. Only the first 1,000 results of a query can be paged through; later pages come back empty and are not charged, so narrow the query with filters to reach older sales. Returns 503, without a charge, while Fanatics Collect's own sales history is unavailable; Fanatics sales are also in /api/v1/alt/sold-listings (set auction_house=Fanatics Collect, last 90 days) and /api/v1/datasets/fanaticscollect-card-sales/search (our archive). Costs 3 credits per successful call. See GetCategories for the accepted category, grading-service, eye-appeal-grade, and sort values.
 - **Params:** `category` (string, optional) — Item category; `eye_appeal_grade` (string, optional) — Eye-appeal grade; `grading_service` (string, optional) — Grading/authentication service, including ungraded for raw items; `max_price` (number, optional) — Maximum sold price, inclusive; `max_year` (integer, optional) — Maximum card/item year, inclusive; `min_price` (number, optional) — Minimum sold price, inclusive; `min_year` (integer, optional) — Minimum card/item year, inclusive; `page` (integer, optional) — 1-based page number, default 1; `per_page` (integer, optional) — Results per page, default 20, max 50; larger values are lowered to 50; `sort` (string, optional) — Result order. Default sold_date_desc.; `title` (string, optional) — Free-text search across item title
 
 ### `fanaticscollect_trending_searches`
@@ -9940,13 +10390,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `flashscore_match_h2h`
 
 - **HTTP:** `GET /flashscore/match-h2h`
-- **What:** Flashscore match head-to-head and recent results. Returns Flashscore's public head-to-head and recent-results feed for a match id copied from a Flashscore match URL. The raw upstream feed is preserved as text because its format is not JSON.
+- **What:** Flashscore match head-to-head and recent results. Returns head-to-head meetings and each side's recent results for a match id copied from a Flashscore match URL, with match ids, start times, teams, scores, competition and winner. The unmodified Flashscore feed is still returned in data.
 - **Params:** `id` (string, **required**) — Eight-character Flashscore match id
 
 ### `flashscore_match_highlights`
 
 - **HTTP:** `GET /flashscore/match-highlights`
-- **What:** Flashscore match highlights. Returns public highlight identifiers, metadata, and video links as the provider's raw delimited text. Video content is not fetched or included. Matches without available highlights return not found.
+- **What:** Flashscore match highlights. Returns public highlight identifiers, titles, images, and video links. Video content is not fetched or included. Matches without available highlights return not found. The unmodified Flashscore feed is still returned in data.
 - **Params:** `id` (string, **required**) — Eight-character Flashscore match id
 
 ### `flashscore_match_incidents`
@@ -9958,7 +10408,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `flashscore_match_info`
 
 - **HTTP:** `GET /flashscore/match-info`
-- **What:** Flashscore match venue and broadcast information. Returns the public match information feed, including available venue, city, capacity, and broadcast listings, as the provider's raw delimited text.
+- **What:** Flashscore match venue and broadcast information. Returns the venue, city, capacity, attendance, referees, and score by period that Flashscore lists for a match. Every field is optional; a match with nothing listed returns not found. The unmodified Flashscore feed, which can also hold broadcast listings, is still returned in data.
 - **Params:** `id` (string, **required**) — Eight-character Flashscore match id
 
 ### `flashscore_match_lineups`
@@ -10024,13 +10474,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `flashscore_match_standings`
 
 - **HTTP:** `GET /flashscore/match-standings`
-- **What:** Flashscore match league standings. Returns the match-linked table feed. Select overall, home/away, form, over/under, half-time/full-time, live table, or top scorers; the raw provider format is preserved. Defaults to overall.
+- **What:** Flashscore match league standings. Returns the table linked to a match. Select overall, home/away, form, over/under, half-time/full-time, live table, or top scorers; defaults to overall. Rows hold rank, team, wins, draws, losses, scores, points and recent form. The unmodified Flashscore feed is still returned in data.
 - **Params:** `id` (string, **required**) — Eight-character Flashscore match id; `view` (string, optional) — Standings/table view; defaults to overall
 
 ### `flashscore_match_stats`
 
 - **HTTP:** `GET /flashscore/match-stats`
-- **What:** Flashscore match statistics. Returns Flashscore's public delimited statistics feed for a match id copied from a Flashscore match URL. The raw upstream feed is preserved as text because its format is not JSON.
+- **What:** Flashscore match statistics. Returns match statistics for a match id copied from a Flashscore match URL: each period, its statistic groups, and the home and away value of every statistic. Values keep Flashscore's own text, such as 54% or 12/20. The unmodified Flashscore feed is still returned in data.
 - **Params:** `id` (string, **required**) — Eight-character Flashscore match id
 
 ### `flashscore_match_tv`
@@ -10132,13 +10582,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `flashscore_rankings`
 
 - **HTTP:** `GET /flashscore/rankings`
-- **What:** Flashscore rankings. Returns the first-party ranking feed pages for a supported ranking category. When page one is full, page two is included to cover the remaining rows.
+- **What:** Flashscore rankings. Returns the pages of one Flashscore ranking. Each entry holds rank, previous rank, players or team, country, points and, where listed, prize money and tournaments played. When page one is full, page two is included. The unmodified Flashscore feed of each page is still returned in data.
 - **Params:** `category` (string, **required**) — Ranking category from flashscore-ranking-categories
 
 ### `flashscore_scores`
 
 - **HTTP:** `GET /flashscore/scores`
-- **What:** Flashscore scores and fixtures by sport. Returns the public score feed for one sport and date-picker day offset. The upstream field-delimited text is preserved because field semantics vary by sport. Use flashscore-sports to discover sport keys, flashscore-navigation for the current category/country/competition directory, and flashscore-competitions for competitions on the selected date.
+- **What:** Flashscore scores and fixtures by sport. Returns every match of one sport on one date-picker day: match id, start time, status, teams, scores by period, winner and competition. The unmodified Flashscore feed is still returned in data. Use flashscore-sports to discover sport keys, flashscore-navigation for the current category/country/competition directory, and flashscore-competitions for competitions on the selected date.
 - **Params:** `day_offset` (integer, optional) — Days from today; -7 to 7; defaults to 0; `sport` (string, **required**) — Sport key
 
 ### `flashscore_search`
@@ -10216,7 +10666,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `flashscore_tournament_events`
 
 - **HTTP:** `GET /flashscore/tournament-events`
-- **What:** Flashscore tournament season results or fixtures. Returns a page of the public results or fixtures feed for any supported sport and competition path. Page 1 is embedded in the public tournament page; later pages follow its Show more feed sequence. Sum event_count from successive pages until total_events is reached.
+- **What:** Flashscore tournament season results or fixtures. Returns one page of a competition season's results or fixtures for any supported sport: match id, start time, status, teams, scores and winner. The unmodified Flashscore feed is still returned in data. Page 1 is embedded in the public tournament page; later pages follow its Show more feed sequence. Pages can repeat matches, so count distinct match ids until total_events is reached.
 - **Params:** `page` (integer, optional) — 1-based page; defaults to 1; `path` (string, **required**) — Relative Flashscore competition season results or fixtures path
 
 ### `flashscore_tournament_outright_odds`
@@ -10234,7 +10684,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `flashscore_tournament_standings`
 
 - **HTTP:** `GET /flashscore/tournament-standings`
-- **What:** Flashscore competition standings table. Returns a competition-level table feed independent of a match id. Discover the stage-specific view values with flashscore-tournament-standings-views. Data remains in Flashscore's raw delimited format.
+- **What:** Flashscore competition standings table. Returns a competition-level table feed independent of a match id. Discover the stage-specific view values with flashscore-tournament-standings-views. Rows hold rank, team, wins, draws, losses, scores, points and recent form. The unmodified Flashscore feed is still returned in data.
 - **Params:** `path` (string, **required**) — Relative Flashscore competition path from flashscore-navigation or flashscore-competitions; omit /standings/; `view` (string, optional) — View returned by flashscore-tournament-standings-views; defaults to overall
 
 ### `flashscore_tournament_standings_views`
@@ -10432,8 +10882,8 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `flightradar24_airport_disruptions`
 
 - **HTTP:** `GET /flightradar24/airports/disruptions`
-- **What:** List Flightradar24 airport disruption rankings. Returns Flightradar24's airport disruption page as the page's own JSON: the ten airports with the worst delay index for the chosen continent, period and board, each with its airport record, weather and delay figures, and (for the live period) the delay index of every airport in scope. The page echoes the applied filters in filters.
-- **Params:** `continent` (string, optional) — Continent to rank.; `indices` (boolean, optional) — Whether to include the delay index of every airport in scope (live period only); false returns null for it.; `period` (string, optional) — Which day to rank; the live ranking is the default.; `type` (string, optional) — Which board to rank.
+- **What:** List Flightradar24 airport disruption rankings. Returns Flightradar24's airport disruption page as the page's own JSON: airports ranked by delay index for the chosen continent, period and board, each with its flight total, cancellations, delays, average delay, index and trend, and the map position of every airport in scope. The page echoes the applied filters in filters.
+- **Params:** `continent` (string, optional) — Continent to rank.; `indices` (boolean, optional) — No longer changes the result: the page always includes every airport in scope. Accepted for compatibility.; `period` (string, optional) — Which day to rank; the live ranking is the default.; `type` (string, optional) — Which board to rank; both boards together is the default.
 
 ### `flightradar24_airport_overview`
 
@@ -12163,7 +12613,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get GB News sections. Lists the 390 GB News sections and topics accepted by `gbnews-headlines`. Each entry has a `slug` that is the path on the site, such as `news/uk/scotland` or `news/world/china`, a display `name` and the feed `url`. Takes no parameters.
 - **Params:** _none_
 
-## GDELT (12)
+## GDELT (8)
 
 ### `gdelt_context`
 
@@ -12189,53 +12639,29 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Sentiment histogram for a GDELT query. Returns a sentiment histogram for the required GDELT `query`: one bin per integer tone value, each with an article `count` and a short sample of top articles with title and URL. Filter with `country`, `language`, `domain`, and `timespan` or `from` and `to`. A tone value with no matching articles is absent rather than returned with a zero count.
 - **Params:** `country` (string, optional) — Convenience source-country filter, appended to the query as sourcecountry:VALUE.; `domain` (string, optional) — Convenience domain filter, appended to the query as domain:VALUE.; `from` (string, optional) — Start of an absolute time window. Accepts YYYY-MM-DD, RFC3339, or GDELT's raw YYYYMMDDHHMMSS. Cannot be combined with timespan.; `language` (string, optional) — Convenience source-language filter, appended to the query as sourcelang:VALUE.; `query` (string, **required**) — GDELT query string. Same syntax as gdelt-search's query.; `timespan` (string, optional) — Relative time window ending now, e.g. 1h, 2d, 1w, 3m. Cannot be combined with from/to.; `to` (string, optional) — End of an absolute time window. Same formats as from.
 
-### `gdelt_tv_concept_entities`
-
-- **HTTP:** `GET /gdelt/tv-concept-entities`
-- **What:** List GDELT Television 2.0 AI concept entities. Lists the Google Knowledge Graph concept entities GDELT recognises in US television captioning, most frequent first, up to `limit` entries (default 100, max 10000). Each has a display `label` and a `mid` code. Pass the `mid`, not the label, as `concept` to the GDELT TV search and chart endpoints. The list does not depend on any query.
-- **Params:** `limit` (integer, optional) — Maximum entries to return, most-frequent first.
-
 ### `gdelt_tv_search`
 
 - **HTTP:** `GET /gdelt/tv-search`
-- **What:** Search US television news coverage (transcripts, captions, OCR, visual labels). Searches GDELT's US television news index on one required `station` (`CNN`, `MSNBC`, `FOXNEWS`, `BBCNEWS`, `KGO`, `KPIX` or `KNTV`). Match on `transcript`, `caption`, `concept`, `onscreen_text` or `visual`, with matching `exclude_` options. Returns up to `maxrecords` clips (default 50, max 3000) with show, station, timing, caption, transcript, onscreen text and clip URL. Results lag 24 to 48 hours.
-- **Params:** `caption` (array, optional) — Search human-provided closed captioning (GDELT's cap: operator). Repeatable; multiple values are OR'd together.; `concept` (array, optional) — Search Google Knowledge Graph concepts extracted from captioning, by MID code (GDELT's capnlp: operator). Repeatable; multiple values are OR'd together.; `day_of_week` (integer, optional) — Limit to a day of week, 0 (Sunday) through 7 (Saturday), PST.; `exclude_caption` (array, optional) — Exclude clips whose closed captioning matches this value (GDELT's -cap: operator). Repeatable; every value must be absent.; `exclude_concept` (array, optional) — Exclude clips whose extracted concepts match this MID code (GDELT's -capnlp: operator). Repeatable; every value must be absent.; `exclude_onscreen_text` (array, optional) — Exclude clips whose OCR'd onscreen text matches this value (GDELT's -ocr: operator). Repeatable; every value must be absent.; `exclude_transcript` (array, optional) — Exclude clips whose speech-to-text transcript matches this value (GDELT's -asr: operator). Repeatable; every value must be absent.; `exclude_visual` (array, optional) — Exclude clips whose visual labels match this value (GDELT's -visual: operator). Repeatable; every value must be absent.; `from` (string, optional) — Start of an absolute time window. Accepts YYYY-MM-DD, RFC3339, or GDELT's raw YYYYMMDDHHMMSS. Cannot be combined with timespan.; `maxrecords` (integer, optional) — Rows to return. GDELT's own hard cap is 3000 for this endpoint; there is no pagination cursor beyond it.; `onscreen_text` (array, optional) — Search OCR'd onscreen text/chyrons (GDELT's ocr: operator). Repeatable; multiple values are OR'd together. Short phrases only (GDELT caps each at 5 words).; `show` (string, optional) — Limit to an exact show name.; `sort` (string, optional) — Result order.; `station` (string, **required**) — Station to search.; `timespan` (string, optional) — Relative time window ending now, e.g. 1h, 7d, 3m, 1y. Cannot be combined with from/to. GDELT's TV archive starts July 6, 2010.; `to` (string, optional) — End of an absolute time window. Same formats as from.; `transcript` (array, optional) — Search machine-generated speech-to-text transcripts (GDELT's asr: operator). Repeatable; multiple values are OR'd together. Short phrases only (GDELT caps each at 5 words).; `visual` (array, optional) — Search visual object/activity labels from computer vision (GDELT's visual: operator). Repeatable; multiple values are OR'd together.
-
-### `gdelt_tv_showchart`
-
-- **HTTP:** `GET /gdelt/tv-showchart`
-- **What:** Top US television shows by coverage share for a query. Ranks US television shows by how much they covered a topic. At least one `station` is required, and a match is set with `transcript`, `caption`, `concept`, `onscreen_text` or `visual` (with `exclude_` counterparts), optionally limited by `show`, `timespan` or `from` and `to`. Returns shows with a `count`. Omitting the time window searches the archive back to July 2010.
-- **Params:** `caption` (array, optional) — Search human-provided closed captioning (GDELT's cap: operator). Repeatable; multiple values are OR'd together.; `concept` (array, optional) — Search Google Knowledge Graph concepts extracted from captioning, by MID code (GDELT's capnlp: operator). Repeatable; multiple values are OR'd together.; `exclude_caption` (array, optional) — Exclude clips whose closed captioning matches this value (GDELT's -cap: operator). Repeatable; every value must be absent.; `exclude_concept` (array, optional) — Exclude clips whose extracted concepts match this MID code (GDELT's -capnlp: operator). Repeatable; every value must be absent.; `exclude_onscreen_text` (array, optional) — Exclude clips whose OCR'd onscreen text matches this value (GDELT's -ocr: operator). Repeatable; every value must be absent.; `exclude_transcript` (array, optional) — Exclude clips whose speech-to-text transcript matches this value (GDELT's -asr: operator). Repeatable; every value must be absent.; `exclude_visual` (array, optional) — Exclude clips whose visual labels match this value (GDELT's -visual: operator). Repeatable; every value must be absent.; `from` (string, optional) — Start of an absolute time window. Accepts YYYY-MM-DD, RFC3339, or GDELT's raw YYYYMMDDHHMMSS. Cannot be combined with timespan.; `onscreen_text` (array, optional) — Search OCR'd onscreen text/chyrons (GDELT's ocr: operator). Repeatable; multiple values are OR'd together. Short phrases only (GDELT caps each at 5 words).; `show` (string, optional) — Limit to an exact show name.; `station` (array, **required**) — Required, repeatable. One or more stations, OR'd together.; `timespan` (string, optional) — Relative time window ending now, e.g. 1h, 7d, 3m, 1y. Cannot be combined with from/to. Omit both for GDELT's full archive (auto-resolution, back to July 6, 2010).; `to` (string, optional) — End of an absolute time window. Same formats as from.; `transcript` (array, optional) — Search machine-generated speech-to-text transcripts (GDELT's asr: operator). Repeatable; multiple values are OR'd together. Short phrases only (GDELT caps each at 5 words).; `visual` (array, optional) — Search visual object/activity labels from computer vision (GDELT's visual: operator). Repeatable; multiple values are OR'd together.
+- **What:** Search television news coverage (spoken transcript or on-screen text). Searches one required `station` in GDELT's TV News Explorer, an index of the Internet Archive's television news archive. Match on `transcript` or `caption` (the spoken words) or on `onscreen_text`, with `exclude_` options, and limit by `timespan` or `from` and `to`. Returns up to `maxrecords` clips (default 50, max 1000), newest first, with show, station, times, the matched text, clip URL and thumbnail.
+- **Params:** `caption` (array, optional) — Same search as transcript: GDELT keeps one spoken transcript per station, from broadcaster captions or speech-to-text. Repeatable; values are OR'd together, and AND'd with transcript.; `exclude_caption` (array, optional) — Same as exclude_transcript.; `exclude_onscreen_text` (array, optional) — Leave out matches whose on-screen text contains this value. Repeatable; every value must be absent. Use with onscreen_text.; `exclude_transcript` (array, optional) — Leave out matches whose spoken text contains this value. Repeatable; every value must be absent.; `from` (string, optional) — Start of an absolute time window, UTC. Accepts YYYY-MM-DD, RFC3339, or YYYYMMDDHHMMSS. Cannot be combined with timespan.; `maxrecords` (integer, optional) — Rows to return. There is no pagination cursor; page back with to.; `onscreen_text` (array, optional) — Words or a phrase of up to 5 words in the text shown on screen. Repeatable; values are OR'd together. Cannot be combined with transcript or caption.; `sort` (string, optional) — Result order. Only datedesc (newest first) is available.; `station` (string, **required**) — Station id, e.g. `CNN`, `MSNBC`, `FOXNEWS`, `BBCNEWS` or `KGO`. gdelt-tv-stationdetails lists every valid id.; `timespan` (string, optional) — Relative time window ending now, e.g. 1h, 7d, 3m, 1y. Cannot be combined with from/to. Omit both for the most recent clips.; `to` (string, optional) — End of an absolute time window. Same formats as from.; `transcript` (array, optional) — Words or a phrase of up to 5 words in the spoken transcript. Repeatable; values are OR'd together. At least one of transcript, caption or onscreen_text is required.
 
 ### `gdelt_tv_stationchart`
 
 - **HTTP:** `GET /gdelt/tv-stationchart`
-- **What:** Compare US television news coverage across stations. Compares how much each US television station covered a topic. At least one `station` is required, and several are compared side by side. A match is set with `transcript`, `caption`, `concept`, `onscreen_text` or `visual` (with `exclude_` counterparts), optionally limited by `show`, `timespan` or `from` and `to`. Returns each station with a `count`.
-- **Params:** `caption` (array, optional) — Search human-provided closed captioning (GDELT's cap: operator). Repeatable; multiple values are OR'd together.; `concept` (array, optional) — Search Google Knowledge Graph concepts extracted from captioning, by MID code (GDELT's capnlp: operator). Repeatable; multiple values are OR'd together.; `exclude_caption` (array, optional) — Exclude clips whose closed captioning matches this value (GDELT's -cap: operator). Repeatable; every value must be absent.; `exclude_concept` (array, optional) — Exclude clips whose extracted concepts match this MID code (GDELT's -capnlp: operator). Repeatable; every value must be absent.; `exclude_onscreen_text` (array, optional) — Exclude clips whose OCR'd onscreen text matches this value (GDELT's -ocr: operator). Repeatable; every value must be absent.; `exclude_transcript` (array, optional) — Exclude clips whose speech-to-text transcript matches this value (GDELT's -asr: operator). Repeatable; every value must be absent.; `exclude_visual` (array, optional) — Exclude clips whose visual labels match this value (GDELT's -visual: operator). Repeatable; every value must be absent.; `from` (string, optional) — Start of an absolute time window. Accepts YYYY-MM-DD, RFC3339, or GDELT's raw YYYYMMDDHHMMSS. Cannot be combined with timespan.; `onscreen_text` (array, optional) — Search OCR'd onscreen text/chyrons (GDELT's ocr: operator). Repeatable; multiple values are OR'd together. Short phrases only (GDELT caps each at 5 words).; `show` (string, optional) — Limit to an exact show name.; `station` (array, **required**) — Required, repeatable. One or more stations, OR'd together.; `timespan` (string, optional) — Relative time window ending now, e.g. 1h, 7d, 3m, 1y. Cannot be combined with from/to. Omit both for GDELT's full archive (auto-resolution, back to July 6, 2010).; `to` (string, optional) — End of an absolute time window. Same formats as from.; `transcript` (array, optional) — Search machine-generated speech-to-text transcripts (GDELT's asr: operator). Repeatable; multiple values are OR'd together. Short phrases only (GDELT caps each at 5 words).; `visual` (array, optional) — Search visual object/activity labels from computer vision (GDELT's visual: operator). Repeatable; multiple values are OR'd together.
+- **What:** Compare how often television stations mentioned a topic. Compares how many times each requested television station mentioned a topic, from GDELT's TV News Explorer. At least one `station` is required, up to 6. Match on `transcript` or `caption` (the spoken words) or on `onscreen_text`, with `exclude_` options, and limit by `timespan` or `from` and `to`. Returns each station with a `count`. The source counts at most 5,000 spoken or 50,000 on-screen matches per station; `capped` marks a station that reached it, so use a window short enough that none is capped before comparing.
+- **Params:** `caption` (array, optional) — Same search as transcript: GDELT keeps one spoken transcript per station, from broadcaster captions or speech-to-text. Repeatable; values are OR'd together, and AND'd with transcript.; `exclude_caption` (array, optional) — Same as exclude_transcript.; `exclude_onscreen_text` (array, optional) — Leave out matches whose on-screen text contains this value. Repeatable; every value must be absent. Use with onscreen_text.; `exclude_transcript` (array, optional) — Leave out matches whose spoken text contains this value. Repeatable; every value must be absent.; `from` (string, optional) — Start of an absolute time window, UTC. Accepts YYYY-MM-DD, RFC3339, or YYYYMMDDHHMMSS. Cannot be combined with timespan.; `onscreen_text` (array, optional) — Words or a phrase of up to 5 words in the text shown on screen. Repeatable; values are OR'd together. Cannot be combined with transcript or caption.; `station` (array, **required**) — Repeatable, up to 6 stations to compare. Station id, e.g. `CNN`, `MSNBC`, `FOXNEWS`, `BBCNEWS` or `KGO`. gdelt-tv-stationdetails lists every valid id.; `timespan` (string, optional) — Relative time window ending now, e.g. 1h, 7d, 3m, 1y. Cannot be combined with from/to. Omit both for the most recent matches, up to the source limit per station.; `to` (string, optional) — End of an absolute time window. Same formats as from.; `transcript` (array, optional) — Words or a phrase of up to 5 words in the spoken transcript. Repeatable; values are OR'd together. At least one of transcript, caption or onscreen_text is required.
 
 ### `gdelt_tv_stationdetails`
 
 - **HTTP:** `GET /gdelt/tv-stationdetails`
-- **What:** List GDELT Television 2.0 AI stations. Lists the television stations GDELT currently monitors, each with its `id`, short `label` and a `label_long` that includes its coverage dates. Use the ids as `station` in the GDELT TV endpoints. It takes no parameters.
-- **Params:** _none_
+- **What:** List the television stations GDELT can search. Lists the television stations in GDELT's TV News Explorer, worldwide, each with its `id`, `label`, country, and first and last archived day. Use the ids as `station` in the GDELT TV endpoints. `match_channel` picks the list for spoken-transcript search (default) or for on-screen text search, which covers fewer stations.
+- **Params:** `match_channel` (string, optional) — Which search the stations are listed for. transcript also covers caption.
 
 ### `gdelt_tv_timeline`
 
 - **HTTP:** `GET /gdelt/tv-timeline`
-- **What:** Airtime volume over time for US television news coverage. Returns the amount of US television news airtime matching the supplied query over time, using GDELT Television 2.0 AI timeline-volume data. A station is required. Supports the same caption, transcript, concept, and visual match operators as gdelt-tv-search; coverage and processing-delay caveats are documented there.
-- **Params:** `caption` (array, optional) — Search human-provided closed captioning (GDELT's cap: operator). Repeatable; multiple values are OR'd together.; `concept` (array, optional) — Search Google Knowledge Graph concepts extracted from captioning, by MID code (GDELT's capnlp: operator). Repeatable; multiple values are OR'd together.; `exclude_caption` (array, optional) — Exclude clips whose closed captioning matches this value (GDELT's -cap: operator). Repeatable; every value must be absent.; `exclude_concept` (array, optional) — Exclude clips whose extracted concepts match this MID code (GDELT's -capnlp: operator). Repeatable; every value must be absent.; `exclude_onscreen_text` (array, optional) — Exclude clips whose OCR'd onscreen text matches this value (GDELT's -ocr: operator). Repeatable; every value must be absent.; `exclude_transcript` (array, optional) — Exclude clips whose speech-to-text transcript matches this value (GDELT's -asr: operator). Repeatable; every value must be absent.; `exclude_visual` (array, optional) — Exclude clips whose visual labels match this value (GDELT's -visual: operator). Repeatable; every value must be absent.; `from` (string, optional) — Start of an absolute time window. Accepts YYYY-MM-DD, RFC3339, or GDELT's raw YYYYMMDDHHMMSS. Cannot be combined with timespan.; `onscreen_text` (array, optional) — Search OCR'd onscreen text/chyrons (GDELT's ocr: operator). Repeatable; multiple values are OR'd together. Short phrases only (GDELT caps each at 5 words).; `show` (string, optional) — Limit to an exact show name.; `station` (string, **required**) — Station to search.; `timespan` (string, optional) — Relative time window ending now, e.g. 1h, 7d, 3m, 1y. Cannot be combined with from/to. Omit both for GDELT's full archive (auto-resolution, back to July 6, 2010).; `to` (string, optional) — End of an absolute time window. Same formats as from.; `transcript` (array, optional) — Search machine-generated speech-to-text transcripts (GDELT's asr: operator). Repeatable; multiple values are OR'd together. Short phrases only (GDELT caps each at 5 words).; `visual` (array, optional) — Search visual object/activity labels from computer vision (GDELT's visual: operator). Repeatable; multiple values are OR'd together.
-
-### `gdelt_tv_visual_entities`
-
-- **HTTP:** `GET /gdelt/tv-visual-entities`
-- **What:** List GDELT Television 2.0 AI visual entities. Lists the computer-vision object and activity labels GDELT recognises in US television video, most frequent first, up to `limit` entries (default 100, max 10000). The label itself is the value to pass as `visual` to the GDELT TV search and chart endpoints. The list does not depend on any query.
-- **Params:** `limit` (integer, optional) — Maximum entries to return, most-frequent first.
-
-### `gdelt_tv_wordcloud`
-
-- **HTTP:** `GET /gdelt/tv-wordcloud`
-- **What:** Word cloud for US television news coverage. Returns a frequency-ranked word cloud for US television coverage. `channel` is required and picks what is counted: `transcript`, `caption`, `concept`, `onscreen_text` or `visual`; `station` is also required. Match with the same channel options (with `exclude_` counterparts) and limit by `show`, `day_of_week`, `timespan` or `from` and `to`. Each word has a `label` and `count`.
-- **Params:** `caption` (array, optional) — Search human-provided closed captioning (GDELT's cap: operator). Repeatable; multiple values are OR'd together.; `channel` (string, **required**) — Required. Which match channel to build a word cloud from.; `concept` (array, optional) — Search Google Knowledge Graph concepts extracted from captioning, by MID code (GDELT's capnlp: operator). Repeatable; multiple values are OR'd together.; `day_of_week` (string, optional) — Limit to a day of week, 0 (Sunday) through 7 (Saturday), PST.; `exclude_caption` (array, optional) — Exclude clips whose closed captioning matches this value (GDELT's -cap: operator). Repeatable; every value must be absent.; `exclude_concept` (array, optional) — Exclude clips whose extracted concepts match this MID code (GDELT's -capnlp: operator). Repeatable; every value must be absent.; `exclude_onscreen_text` (array, optional) — Exclude clips whose OCR'd onscreen text matches this value (GDELT's -ocr: operator). Repeatable; every value must be absent.; `exclude_transcript` (array, optional) — Exclude clips whose speech-to-text transcript matches this value (GDELT's -asr: operator). Repeatable; every value must be absent.; `exclude_visual` (array, optional) — Exclude clips whose visual labels match this value (GDELT's -visual: operator). Repeatable; every value must be absent.; `from` (string, optional) — Start of an absolute time window. Accepts YYYY-MM-DD, RFC3339, or GDELT's raw YYYYMMDDHHMMSS. Cannot be combined with timespan.; `onscreen_text` (array, optional) — Search OCR'd onscreen text/chyrons (GDELT's ocr: operator). Repeatable; multiple values are OR'd together. Short phrases only (GDELT caps each at 5 words).; `show` (string, optional) — Limit to an exact show name.; `station` (string, **required**) — Required. Station to search.; `timespan` (string, optional) — Relative time window ending now, e.g. 1h, 7d, 3m, 1y. Cannot be combined with from/to. GDELT's TV archive starts July 6, 2010.; `to` (string, optional) — End of an absolute time window. Same formats as from.; `transcript` (array, optional) — Search machine-generated speech-to-text transcripts (GDELT's asr: operator). Repeatable; multiple values are OR'd together. Short phrases only (GDELT caps each at 5 words).; `visual` (array, optional) — Search visual object/activity labels from computer vision (GDELT's visual: operator). Repeatable; multiple values are OR'd together.
+- **What:** Daily mention count for a topic on one television station. Returns how many times a topic was mentioned per UTC day on one required `station`, from GDELT's TV News Explorer. Match on `transcript` or `caption` (the spoken words) or on `onscreen_text`, with `exclude_` options, and limit by `timespan` or `from` and `to`. The source counts the most recent 5,000 spoken or 50,000 on-screen matches; when a query has more, `capped` is true and `cutoff_day` is the oldest day counted.
+- **Params:** `caption` (array, optional) — Same search as transcript: GDELT keeps one spoken transcript per station, from broadcaster captions or speech-to-text. Repeatable; values are OR'd together, and AND'd with transcript.; `exclude_caption` (array, optional) — Same as exclude_transcript.; `exclude_onscreen_text` (array, optional) — Leave out matches whose on-screen text contains this value. Repeatable; every value must be absent. Use with onscreen_text.; `exclude_transcript` (array, optional) — Leave out matches whose spoken text contains this value. Repeatable; every value must be absent.; `from` (string, optional) — Start of an absolute time window, UTC. Accepts YYYY-MM-DD, RFC3339, or YYYYMMDDHHMMSS. Cannot be combined with timespan.; `onscreen_text` (array, optional) — Words or a phrase of up to 5 words in the text shown on screen. Repeatable; values are OR'd together. Cannot be combined with transcript or caption.; `station` (string, **required**) — Station id, e.g. `CNN`, `MSNBC`, `FOXNEWS`, `BBCNEWS` or `KGO`. gdelt-tv-stationdetails lists every valid id.; `timespan` (string, optional) — Relative time window ending now, e.g. 1h, 7d, 3m, 1y. Cannot be combined with from/to. Omit both for the most recent matches, up to the source limit per station.; `to` (string, optional) — End of an absolute time window. Same formats as from.; `transcript` (array, optional) — Words or a phrase of up to 5 words in the spoken transcript. Repeatable; values are OR'd together. At least one of transcript, caption or onscreen_text is required.
 
 ## GemRate (12)
 
@@ -13041,7 +13467,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** List GoodRx pet medications. Lists the drugs that have a GoodRx information page for cats and dogs (21 on 2026-10-03). Each entry has the drug `slug` and the URL of its pet page; the `slug` can be passed to the drug information lookup with `audience=pets`. A retained copy up to about a day old is returned, flagged `X-Availability-Mode: stale`, if GoodRx is unreachable.
 - **Params:** _none_
 
-## Google (76)
+## Google (77)
 
 ### `google_ads_transparency_ad`
 
@@ -13312,23 +13738,29 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Google Lens reverse image search (Visual matches). Reverse-image-searches a public image URL with Google Lens and returns the Visual matches (udm=44) cards. Each result link is an absolute Google goto redirect URL that resolves to the publisher page when followed; no NID cookie is needed to follow it. This endpoint covers only the upstream Visual matches tab; All, Exact matches, About this image and AI Mode are separate upstream surfaces and are not exposed here. The image is downloaded by the API, not by Google, so any publicly reachable image host works. A page that explicitly reports no Visual matches returns 200 with an empty results list; a real results page with zero cards and no no-results marker is an upstream error, never an empty list.
 - **Params:** `country` (string, optional) — Google result country as an ISO-2 code. Default us; `image_url` (string, **required**) — Public http(s) URL of the image to reverse-image-search; `lang` (string, optional) — Google UI language code. Default en
 
+### `google_map_autocomplete`
+
+- **HTTP:** `GET /google/map/autocomplete`
+- **What:** Google Maps autocomplete API. Returns the suggestions Google Maps shows for a partial place name, address or search phrase, up to 5 in Google's order. A `place` has coordinates and usually a `place_id` for the place, reviews and photos endpoints; a `chain` is a brand with several locations and a `query` is a search phrase, both for /google/map/search. Send `latitude` and `longitude` to rank nearby places first. No match returns an empty `suggestions` list.
+- **Params:** `country` (string, optional) — ISO-2 country code the ranking leans towards; other countries can still appear; `language` (string, optional) — Google UI language code for names and addresses; `latitude` (number, optional) — Latitude to rank nearby places first. Requires longitude.; `longitude` (number, optional) — Longitude to rank nearby places first. Requires latitude.; `q` (string, **required**) — Partial place name, address or search phrase, 1 to 200 characters; `radius` (integer, optional) — Size in metres of the area around the coordinates that ranks first, default 5000. A preference, not a limit. Requires latitude and longitude.
+
 ### `google_map_place`
 
 - **HTTP:** `GET /google/map/place/{place_id}`
-- **What:** Google Maps place details API. Returns the Google Maps details of one place by its Google `place_id`: name, categories, address, coordinates, phone, website, description, image, amenities, rating and review count. `rating` is `null` when the place has no aggregate rating on Google.
+- **What:** Google Maps place details API. Returns the Google Maps details of one place by its Google `place_id`: name, categories, address, coordinates, phone, website, description, image, amenities, rating, review count, the number of reviews per star rating, and opening hours for the next seven days. `rating` is `null` when the place has no aggregate rating on Google; `opening_hours` is left out when Google lists none.
 - **Params:** `place_id` (string, **required**) — Google Place ID
 
 ### `google_map_place_photos`
 
 - **HTTP:** `GET /google/map/place/{place_id}/photos`
-- **What:** Google Maps place photos API. Returns the photos Google publishes for a specified place_id — the imagery shown on the place's Google Maps page, typically dozens of images for a well-covered business. Each entry carries the image URL as served plus its pixel dimensions when reported; swap the trailing size suffix on the URL (e.g. `=w203-h100-k-no`) to request other dimensions. Contributor avatars and review-attached photos are excluded. This is the place page's image set, not a paginated archive feed. Rate limit is enforced at 1 request per second.
+- **What:** Google Maps place photos API. Returns the photos Google shows signed-out visitors for a specified place_id: the cover image and short gallery on its Google Maps page, about 4 to 6 for a well-covered business. Each entry carries the image URL as served plus its pixel dimensions when reported; swap the trailing size suffix on the URL (e.g. `=w203-h100-k-no`) to request other dimensions. Contributor avatars and photos listed under reviews are excluded. This is the place page's image set, not a paginated archive feed. Rate limit is enforced at 1 request per second.
 - **Params:** `limit` (integer, optional) — Maximum number of photos to return. Omit or 0 for all captured.; `place_id` (string, **required**) — Google Place ID
 
 ### `google_map_place_reviews`
 
 - **HTTP:** `GET /google/map/place/{place_id}/reviews`
-- **What:** Google Maps place reviews API. Returns the reviews Google shows on a specified place_id's Google Maps page — typically the 8 most relevant, each with its rating, text, reviewer, timestamp, and any photos the reviewer attached. Photo-only reviews return an empty `text`. This is the place page's first page of reviews, not the full review archive. Rate limit is enforced at 1 request per second.
-- **Params:** `limit` (integer, optional) — Maximum number of reviews to return. Omit or 0 for all captured.; `place_id` (string, **required**) — Google Place ID
+- **What:** Google Maps place reviews API. Returns the reviews Google shows for a specified place_id on Google Maps — usually 5 per sort order, each with its rating, text, reviewer, timestamp, and any photos the reviewer attached. Use `sort` for the newest, highest-rated or lowest-rated reviews instead of the most relevant. Photo-only reviews return an empty `text`. This is the first page of each order, not the full review archive, and there is no cursor. For the number of reviews per star rating, use `rating_histogram` on /google/map/place/{place_id}. Rate limit is enforced at 1 request per second.
+- **Params:** `limit` (integer, optional) — Maximum number of reviews to return. Omit or 0 for all captured.; `place_id` (string, **required**) — Google Place ID; `sort` (string, optional) — Review order. Allowed values: most_relevant, newest, highest_rated, lowest_rated. newest goes by when each review was last edited.
 
 ### `google_map_search`
 
@@ -13389,7 +13821,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `google_search`
 
 - **HTTP:** `POST /google/search`
-- **What:** Google search API. Returns normalized Google web search results. A browser-backed sidecar mints the short-lived trust cookie Google requires; each search is then served over pooled HTTP browser profiles instead of rendering per request. A stale token or a challenged egress is retried within the request, and the endpoint returns 503 when no usable upstream result is available. Rate limit is enforced at 1 request per second, and if the limit is exceeded a 429 status code is returned with rate limit headers.
+- **What:** Google search API. Returns normalized Google web search results. A browser-backed sidecar mints the short-lived trust cookie Google requires; each search is then served over HTTP browser profiles instead of rendering per request. Google shows some automated requests a page whose organic results are replaced by other sites, so every search is compared with Google's Web view and its results are used when the two disagree; a search that cannot be confirmed returns 503. Google only shows the first 30 results without an account: (page-1)*limit must be at most 20, and a deeper page returns 400. link_source says whether link is the publisher's own URL, was rebuilt from the address shown on the result, or is Google's redirect. Rate limit is enforced at 1 request per second, and if the limit is exceeded a 429 status code is returned with rate limit headers.
 - **Params:** `searchOption` (object, **required**) — Search options
 - **REST body:** Send the value of the MCP argument `searchOption` directly as the JSON body; do not wrap it in a `searchOption` property.
 
@@ -14457,6 +14889,56 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Find nearby H&M physical stores. Returns H&M physical retail store locations near a point: name, phone, full address, and coordinates. Either search, or both lat and lng, is required. search is a free-text zip code or place name that is first resolved to coordinates; if it does not resolve to any location, a well-formed empty result is returned rather than an error. lat and lng, when given directly, skip that resolution step. radius_meters is optional (1000 to 50000, defaults to 10000). A location with no stores within the radius returns a well-formed empty result rather than an error.
 - **Params:** `lat` (number, optional) — Latitude, requires lng; `lng` (number, optional) — Longitude, requires lat; `radius_meters` (integer, optional) — Search radius in meters, 1000 to 50000, defaults to 10000; `search` (string, optional) — Free-text zip code or place name to resolve to coordinates
 
+## Hacker News (8)
+
+### `hackernews_item`
+
+- **HTTP:** `GET /hackernews/item`
+- **What:** Get one Hacker News item. Returns one story, comment, job, poll or poll option from the official Hacker News Firebase API (GET /v0/item/{id}.json), exactly as served: id, type (job, story, comment, poll, pollopt), by, time (Unix seconds), title, url, text, score, descendants, kids (direct child ids), parent, poll, parts, deleted and dead. Deleted items are returned with deleted true and no author or text; dead (flagged) items with dead true. An id that does not exist yet or at all is not found. Use hackernews/item/tree for the nested comments.
+- **Params:** `id` (string, **required**) — Item id, digits only
+
+### `hackernews_item_tree`
+
+- **HTTP:** `GET /hackernews/item/tree`
+- **What:** Get a Hacker News item with its whole comment tree. Returns one story, comment, poll or poll option with every descendant comment nested under children, in one call, from the official Algolia HN Search API (GET /api/v1/items/{id}). The tree is the unmodified upstream item (id, author, created_at, created_at_i, type, title, url, text, points, parent_id, story_id, options, children); null members are kept. Large threads exceed 1 MB. Deleted and dead items, and items newer than the index, are not found here; hackernews/item reads those from Firebase.
+- **Params:** `id` (string, **required**) — Item id, digits only
+
+### `hackernews_maxitem`
+
+- **HTTP:** `GET /hackernews/maxitem`
+- **What:** Get the newest Hacker News item id. Returns the current largest Hacker News item id from the official Firebase API (GET /v0/maxitem.json). Every id from 1 up to it has been assigned, so it is the starting point for walking items backwards. It takes no parameters.
+- **Params:** _none_
+
+### `hackernews_search`
+
+- **HTTP:** `GET /hackernews/search`
+- **What:** Search Hacker News by relevance. Searches every Hacker News story, comment, poll, poll option and job through the official Algolia HN Search API (GET /api/v1/search), ranked by relevance, then points, then comments. All parameters are optional and use the upstream's own names. tags filters by kind and owner: story, comment, poll, pollopt, show_hn, ask_hn, front_page, job, author_<username> and story_<id>; a comma is AND, parentheses group an OR (author_pg,(story,poll)) and a leading minus negates. numericFilters takes conditions such as points>100 on created_at_i, points, num_comments, story_id or parent_id with the operators < <= = != >= >. restrictSearchableAttributes limits the text match to title, url, author, story_text and comment_text. Upstream serves at most 1,000 hits per query (page times hitsPerPage); beyond that the page is empty with the upstream message. hits are the unmodified upstream records. Use hackernews/search/by-date for newest-first order.
+- **Params:** `hitsPerPage` (integer, optional) — Hits per page, 1-1000; upstream default 20; `numericFilters` (string, optional) — Comma-separated <attribute><operator><number> conditions. Attributes: created_at_i, points, num_comments, story_id, parent_id. Operators: < <= = != >= >; `page` (integer, optional) — Zero-based page (0-999); default 0; `query` (string, optional) — Full-text query; `restrictSearchableAttributes` (string, optional) — Comma-separated subset of title, url, author, story_text, comment_text to match query against; default all; `tags` (string, optional) — Tag filter. Fixed tags: story, comment, poll, pollopt, show_hn, ask_hn, front_page, job; open tags: author_<username>, story_<id>. Comma = AND, parentheses = OR, leading minus = NOT
+
+### `hackernews_search_by_date`
+
+- **HTTP:** `GET /hackernews/search/by-date`
+- **What:** Search Hacker News newest first. Searches every Hacker News story, comment, poll, poll option and job through the official Algolia HN Search API (GET /api/v1/search_by_date), newest first. It takes the same parameters as hackernews/search: query, tags (story, comment, poll, pollopt, show_hn, ask_hn, front_page, job, author_<username>, story_<id>), numericFilters (created_at_i, points, num_comments, story_id, parent_id), page, hitsPerPage (1-1000) and restrictSearchableAttributes (title, url, author, story_text, comment_text). Use created_at_i ranges in numericFilters to walk past the 1,000-hit limit upstream applies to each query. hits are the unmodified upstream records.
+- **Params:** `hitsPerPage` (integer, optional) — Hits per page, 1-1000; upstream default 20; `numericFilters` (string, optional) — Comma-separated <attribute><operator><number> conditions. Attributes: created_at_i, points, num_comments, story_id, parent_id. Operators: < <= = != >= >; `page` (integer, optional) — Zero-based page (0-999); default 0; `query` (string, optional) — Full-text query; `restrictSearchableAttributes` (string, optional) — Comma-separated subset of title, url, author, story_text, comment_text to match query against; default all; `tags` (string, optional) — Tag filter. Fixed tags: story, comment, poll, pollopt, show_hn, ask_hn, front_page, job; open tags: author_<username>, story_<id>. Comma = AND, parentheses = OR, leading minus = NOT
+
+### `hackernews_stories`
+
+- **HTTP:** `GET /hackernews/stories`
+- **What:** List Hacker News story ids by feed. Returns the item ids of one Hacker News feed in ranking order from the official Firebase API (GET /v0/{type}stories.json): top (front page, up to 500, jobs included), new (up to 500), best (up to 200), ask, show or job. Ids only, as served; read each with hackernews/item. The feeds change by the minute.
+- **Params:** `type` (string, **required**) — Feed
+
+### `hackernews_updates`
+
+- **HTTP:** `GET /hackernews/updates`
+- **What:** List recently changed Hacker News items and profiles. Returns the item ids and usernames that changed most recently from the official Firebase API (GET /v0/updates.json): items (new or edited items and comments, about 70) and profiles (about 25 usernames). Read them with hackernews/item and hackernews/user. It takes no parameters.
+- **Params:** _none_
+
+### `hackernews_user`
+
+- **HTTP:** `GET /hackernews/user`
+- **What:** Get one Hacker News user. Returns one public Hacker News profile from the official Firebase API (GET /v0/user/{id}.json), exactly as served: id, created (Unix seconds), karma, about, delay and submitted (the ids of every story and comment the user posted, newest first, unbounded). The id is case sensitive: pg exists, PG is not found. An unknown user is not found.
+- **Params:** `id` (string, **required**) — Username, case sensitive; letters, digits, underscore, hyphen
+
 ## Harvard Business Review (4)
 
 ### `hbr_article`
@@ -14808,8 +15290,8 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `hermes_category`
 
 - **HTTP:** `GET /hermes/category`
-- **What:** Browse a Hermès category. Browses one Hermès product category and returns a page of products (SKU, title, price with currency, colour, size, stock, images) plus the facet groups Hermès offers for that category, and the category's own title and description. The category parameter takes a category code from hermes-categories, which is the discovery endpoint for every accepted value. Page size is fixed at 48 by Hermès and cannot be changed. Prices are returned with the ISO-4217 currency for the selected market, since Hermès itself publishes bare numbers.
-- **Params:** `category` (string, **required**) — Hermès category code, from hermes-categories; `locale` (string, optional) — Market and language. One of: at_de, au_en, be_en, be_fr, br_pt, ca_en, ca_fr, ch_de, ch_fr, cz_en, de_de, dh_en, dk_en, es_es, fi_en, fr_fr, gr_en, hk_en, ie_en, it_it, jp_ja, kr_ko, lu_fr, mo_en, mx_es, my_en, nl_en, no_en, pl_en, pt_en, ri_en, se_en, sg_en, th_en, tw_zh, uk_en, us_en; `page` (integer, optional) — One-based result page; page size is fixed at 48. Page 1 is fully validated; pages beyond 1 are best-effort and provisional; `sort` (string, optional) — Result order. One of: relevance, priceasc, pricedsc. Non-default sorts are best-effort
+- **What:** Browse a Hermès category. Browses one Hermès product category and returns a page of products (SKU, title, price with currency, colour, size, stock, images) plus the facet groups Hermès offers for that category, and the category's own title and description. The category parameter takes a category code from hermes-categories, which is the discovery endpoint for every accepted value. Page size is fixed at 48 by Hermès and cannot be changed. Prices are returned with the ISO-4217 currency for the selected market, since Hermès itself publishes bare numbers. The response sort field reports the order the products are really in: when Hermès refuses a price sort, they come back in relevance order and sort says relevance.
+- **Params:** `category` (string, **required**) — Hermès category code, from hermes-categories; `locale` (string, optional) — Market and language. One of: at_de, au_en, be_en, be_fr, br_pt, ca_en, ca_fr, ch_de, ch_fr, cz_en, de_de, dh_en, dk_en, es_es, fi_en, fr_fr, gr_en, hk_en, ie_en, it_it, jp_ja, kr_ko, lu_fr, mo_en, mx_es, my_en, nl_en, no_en, pl_en, pt_en, ri_en, se_en, sg_en, th_en, tw_zh, uk_en, us_en; `page` (integer, optional) — One-based result page; page size is fixed at 48. Page 1 is fully validated; pages beyond 1 are best-effort and provisional; `sort` (string, optional) — Result order. One of: relevance, priceasc, pricedsc. Non-default sorts are best-effort: check sort in the response
 
 ### `hermes_product`
 
@@ -17489,30 +17971,30 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /kream/brand/products`
 - **What:** List KREAM products of a brand. Lists a brand's products on KREAM, 50 per page, across all categories or one category tab, with the same product fields and filters as search. The brand slug comes from /kream/suggest (brand_slug) or /kream/categories (featured brand slugs). Page 1 includes the filter sheet. Every other field KREAM serves is returned unchanged in the extras objects.
-- **Params:** `benefit` (string, optional) — Benefit filter; `clothing_size` (string, optional) — Comma-separated apparel sizes: XXS, XS, S, M, L, XL, XXL, XXXL, 28, 29, 30, 31, 32, 33, 34, 35, 36; `color` (string, optional) — Comma-separated colors: black, grey, white, ivory, beige, brown, khaki, green, light_green, mint, navy, blue, sky_blue, purple, pink, red, orange, yellow, silver, gold, mix; `delivery_method` (string, optional) — Comma-separated delivery methods: quick_delivery, quick_95_delivery, overseas_delivery, normal_delivery, keep_delivery, brand_delivery, free_delivery; `discount_rate` (string, optional) — Comma-separated discount buckets: -0.3, 0.3-0.5, 0.5-; `gender` (string, optional) — Comma-separated genders: men, women, kids; `page` (integer, optional) — Page, 1-1000 (default 1); 50 products per page; `price` (string, optional) — Price bucket (-100000, 100000-199999, 200000-299999, 300000-399999, 400000-499999, 500000-1000000, 1000000-5000000, 5000000-) or a custom KRW range min-max such as 100000-300000, -50000 or 2000000-; `shop_category_id` (string, optional) — Comma-separated category ids from /kream/categories (sub-categories) such as 209,210; `slug` (string, **required**) — Brand slug such as pokemon-tcg or nike from /kream/suggest; `sneakers_size` (string, optional) — Comma-separated sneaker sizes in mm: 70, 80, 90, 100, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250, 255, 260, 265, 270, 275, 280, 285, 290, 295, 300, 305, 310, 315, 320, 325, 330; `sort` (string, optional) — Sort order (default popular_score); the list is also in /kream/filters; `stockout_invisible` (boolean, optional) — true hides sold-out products; `tab` (string, optional) — all (default) or a category tab key such as 71 (see the brand tabs in the response)
+- **Params:** `benefit` (string, optional) — Benefit filter; `clothing_size` (string, optional) — Comma-separated apparel sizes: XXS, XS, S, M, L, XL, XXL, XXXL, 28, 29, 30, 31, 32, 33, 34, 35, 36; `collection` (string, optional) — Comma-separated collections (union): Luxury, Contemporary, Vintage; `color` (string, optional) — Comma-separated colors: black, grey, white, ivory, beige, brown, khaki, green, light_green, mint, navy, blue, sky_blue, purple, pink, red, orange, yellow, silver, gold, mix; `delivery_method` (string, optional) — Comma-separated delivery methods: quick_delivery, quick_95_delivery, overseas_delivery, normal_delivery, keep_delivery, brand_delivery, free_delivery; `discount_rate` (string, optional) — Comma-separated discount buckets: -0.3, 0.3-0.5, 0.5-; `gender` (string, optional) — Comma-separated genders: men, women, kids; `page` (integer, optional) — Page, 1-1000 (default 1); 50 products per page; `price` (string, optional) — Price bucket (-100000, 100000-199999, 200000-299999, 300000-399999, 400000-499999, 500000-1000000, 1000000-5000000, 5000000-) or a custom KRW range min-max such as 100000-300000, -50000 or 2000000-; `shop_category_id` (string, optional) — Comma-separated category ids from /kream/categories (sub-categories) such as 209,210; `slug` (string, **required**) — Brand slug such as pokemon-tcg or nike from /kream/suggest; `sneakers_size` (string, optional) — Comma-separated sneaker sizes in mm: 70, 80, 90, 100, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250, 255, 260, 265, 270, 275, 280, 285, 290, 295, 300, 305, 310, 315, 320, 325, 330; `sort` (string, optional) — Sort order (default popular_score); the list is also in /kream/filters; `stockout_invisible` (boolean, optional) — true hides sold-out products; `tab` (string, optional) — all (default) or a category tab key such as 71 (see the brand tabs in the response)
 
 ### `kream_brands`
 
 - **HTTP:** `GET /kream/brands`
-- **What:** List KREAM brand names. Returns the brand names KREAM's catalog filter offers (about 3,800, with brand ids), sorted by name. brand_name on /kream/search and /kream/category/products takes these names exactly; q keeps names containing it and limit caps the list (default 500, max 5000). Every other field KREAM serves is returned unchanged in the extras objects.
+- **What:** List KREAM brand names. Returns the brand names KREAM's catalog filter offers (about 3,800, with brand ids), sorted by name. brand_name on /kream/search and /kream/category/products takes these names exactly, and brand_filter_id takes a brand's id (the id field); q keeps names containing it and limit caps the list (default 500, max 5000). Every other field KREAM serves is returned unchanged in the extras objects.
 - **Params:** `limit` (integer, optional) — Maximum brands returned, 1-5000 (default 500); `q` (string, optional) — Keep brand names containing this text (case-insensitive)
 
 ### `kream_categories`
 
 - **HTTP:** `GET /kream/categories`
-- **What:** List KREAM category tabs and sub-categories. Returns KREAM's 19 category tabs (key, name, shop_category_id). With tab, adds that tab's sub-categories (id usable as sub on /kream/category/products or in shop_category_id) and its featured brand slugs. Trading cards are tab 71 (single cards 209, boxes 210, packs 234). Every other field KREAM serves is returned unchanged in the extras objects.
+- **What:** List KREAM category tabs and sub-categories. Returns KREAM's 19 category tabs (key, name, shop_category_id). With tab, adds that tab's sub-categories (id usable as sub on /kream/category/products or in shop_category_id) and its featured brand slugs. Trading cards are tab 71 (single cards 209, boxes 210, packs 234). Tab 72 (luxury) has brands but no sub-categories and no listing: browse it with /kream/search collection=Luxury,Contemporary. Every other field KREAM serves is returned unchanged in the extras objects.
 - **Params:** `tab` (string, optional) — Category tab key from the tab list, such as 71 (trading cards)
 
 ### `kream_category_products`
 
 - **HTTP:** `GET /kream/category/products`
 - **What:** List KREAM products of a category. Lists the products of a KREAM category tab, or one sub-category of it, 50 per page, with the same product fields and filters as search (without a keyword). Tabs and sub-category ids come from /kream/categories. Page 1 includes the filter sheet for the category. Every other field KREAM serves is returned unchanged in the extras objects.
-- **Params:** `benefit` (string, optional) — Benefit filter; `brand_name` (string, optional) — Comma-separated exact brand names from /kream/brands; the values are combined (union). The one brand whose name contains a comma cannot be selected this way: use /kream/brand/products; `clothing_size` (string, optional) — Comma-separated apparel sizes: XXS, XS, S, M, L, XL, XXL, XXXL, 28, 29, 30, 31, 32, 33, 34, 35, 36; `color` (string, optional) — Comma-separated colors: black, grey, white, ivory, beige, brown, khaki, green, light_green, mint, navy, blue, sky_blue, purple, pink, red, orange, yellow, silver, gold, mix; `delivery_method` (string, optional) — Comma-separated delivery methods: quick_delivery, quick_95_delivery, overseas_delivery, normal_delivery, keep_delivery, brand_delivery, free_delivery; `discount_rate` (string, optional) — Comma-separated discount buckets: -0.3, 0.3-0.5, 0.5-; `gender` (string, optional) — Comma-separated genders: men, women, kids; `page` (integer, optional) — Page, 1-1000 (default 1); 50 products per page; `price` (string, optional) — Price bucket (-100000, 100000-199999, 200000-299999, 300000-399999, 400000-499999, 500000-1000000, 1000000-5000000, 5000000-) or a custom KRW range min-max such as 100000-300000, -50000 or 2000000-; `sneakers_size` (string, optional) — Comma-separated sneaker sizes in mm: 70, 80, 90, 100, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250, 255, 260, 265, 270, 275, 280, 285, 290, 295, 300, 305, 310, 315, 320, 325, 330; `sort` (string, optional) — Sort order (default popular_score); the list is also in /kream/filters; `stockout_invisible` (boolean, optional) — true hides sold-out products; `sub` (string, optional) — all (default) or a sub-category id such as 209 (single cards); `tab` (string, **required**) — Category tab key from /kream/categories, such as 71 (trading cards)
+- **Params:** `benefit` (string, optional) — Benefit filter; `brand_filter_id` (string, optional) — One brand id from /kream/brands (its id field, not the brand_id of a product card or a suggestion); cannot be combined with brand_name; `brand_name` (string, optional) — Comma-separated exact brand names from /kream/brands; the values are combined (union). The one brand whose name contains a comma (GIVE A HAND,TAKE A HAND) is accepted alone and sent as its brand id; `clothing_size` (string, optional) — Comma-separated apparel sizes: XXS, XS, S, M, L, XL, XXL, XXXL, 28, 29, 30, 31, 32, 33, 34, 35, 36; `collection` (string, optional) — Comma-separated collections (union): Luxury, Contemporary, Vintage. Luxury,Contemporary is what KREAM's luxury tab searches; `color` (string, optional) — Comma-separated colors: black, grey, white, ivory, beige, brown, khaki, green, light_green, mint, navy, blue, sky_blue, purple, pink, red, orange, yellow, silver, gold, mix; `delivery_method` (string, optional) — Comma-separated delivery methods: quick_delivery, quick_95_delivery, overseas_delivery, normal_delivery, keep_delivery, brand_delivery, free_delivery; `discount_rate` (string, optional) — Comma-separated discount buckets: -0.3, 0.3-0.5, 0.5-; `gender` (string, optional) — Comma-separated genders: men, women, kids; `page` (integer, optional) — Page, 1-1000 (default 1); 50 products per page; `price` (string, optional) — Price bucket (-100000, 100000-199999, 200000-299999, 300000-399999, 400000-499999, 500000-1000000, 1000000-5000000, 5000000-) or a custom KRW range min-max such as 100000-300000, -50000 or 2000000-; `sneakers_size` (string, optional) — Comma-separated sneaker sizes in mm: 70, 80, 90, 100, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250, 255, 260, 265, 270, 275, 280, 285, 290, 295, 300, 305, 310, 315, 320, 325, 330; `sort` (string, optional) — Sort order (default popular_score); the list is also in /kream/filters; `stockout_invisible` (boolean, optional) — true hides sold-out products; `sub` (string, optional) — all (default) or a sub-category id such as 209 (single cards); `tab` (string, **required**) — Category tab key from /kream/categories, such as 71 (trading cards)
 
 ### `kream_filters`
 
 - **HTTP:** `GET /kream/filters`
-- **What:** List KREAM filter values. Returns every value KREAM's search, category and brand listings accept: the 12 search sorts (11 for category and brand pages, which have no recommend), delivery methods, genders, colors, price buckets and the custom price range format, discount buckets, benefit, sold-out switch, sneaker sizes (mm), apparel sizes, related-product kinds, price-chart spans and trade types, with KREAM's Korean labels. Category ids come from /kream/categories, brand names from /kream/brands and keyword filters from a search response. It makes no upstream call.
+- **What:** List KREAM filter values. Returns every value KREAM's search, category and brand listings accept: the 12 search sorts (11 for category and brand pages, which have no recommend), delivery methods, genders, colors, price buckets and the custom price range format, discount buckets, the three collections (Luxury, Contemporary, Vintage), benefit, sold-out switch, sneaker sizes (mm), apparel sizes, related-product kinds, price-chart spans and trade types, with KREAM's Korean labels. Category ids come from /kream/categories, brand names from /kream/brands and keyword filters from a search response. It makes no upstream call.
 - **Params:** _none_
 
 ### `kream_product`
@@ -17548,8 +18030,8 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `kream_search`
 
 - **HTTP:** `GET /kream/search`
-- **What:** Search KREAM products. Searches KREAM, Korea's resale marketplace, for a Korean or English keyword and returns 50 products per page with name, style code, brand, category, current lowest-ask price in KRW, discount, delivery flags, popularity and wish, review and trade count text, image and URL, plus on page 1 the filter sheet for the result (categories, brands, sizes, keyword filters, sorts) and the match count. A query pages up to page 1000 (50,000 products). Every other field KREAM serves is returned unchanged in the extras objects.
-- **Params:** `benefit` (string, optional) — Benefit filter; `brand_name` (string, optional) — Comma-separated exact brand names from /kream/brands; the values are combined (union). The one brand whose name contains a comma cannot be selected this way: use /kream/brand/products; `clothing_size` (string, optional) — Comma-separated apparel sizes: XXS, XS, S, M, L, XL, XXL, XXXL, 28, 29, 30, 31, 32, 33, 34, 35, 36; `color` (string, optional) — Comma-separated colors: black, grey, white, ivory, beige, brown, khaki, green, light_green, mint, navy, blue, sky_blue, purple, pink, red, orange, yellow, silver, gold, mix; `delivery_method` (string, optional) — Comma-separated delivery methods: quick_delivery, quick_95_delivery, overseas_delivery, normal_delivery, keep_delivery, brand_delivery, free_delivery; `discount_rate` (string, optional) — Comma-separated discount buckets: -0.3, 0.3-0.5, 0.5-; `gender` (string, optional) — Comma-separated genders: men, women, kids; `keyword` (string, **required**) — Search keyword, Korean or English, up to 100 characters; `keyword_filter` (string, optional) — Keyword filter chip from the filters.keyword_filters of a search for the same keyword; `page` (integer, optional) — Page, 1-1000 (default 1); 50 products per page; `price` (string, optional) — Price bucket (-100000, 100000-199999, 200000-299999, 300000-399999, 400000-499999, 500000-1000000, 1000000-5000000, 5000000-) or a custom KRW range min-max such as 100000-300000, -50000 or 2000000-; `shop_category_id` (string, optional) — Comma-separated category ids from /kream/categories (sub-categories) such as 209,210; `sneakers_size` (string, optional) — Comma-separated sneaker sizes in mm: 70, 80, 90, 100, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250, 255, 260, 265, 270, 275, 280, 285, 290, 295, 300, 305, 310, 315, 320, 325, 330; `sort` (string, optional) — Sort order (default recommend, a per-visitor ranking); the list is also in /kream/filters; `stockout_invisible` (boolean, optional) — true hides sold-out products
+- **What:** Search KREAM products. Searches KREAM, Korea's resale marketplace, for a Korean or English keyword and returns 50 products per page with name, style code, brand, category, current lowest-ask price in KRW, discount, delivery flags, popularity and wish, review and trade count text, image and URL, plus on page 1 the filter sheet for the result (categories, brands, sizes, keyword filters, sorts) and the match count. A query pages up to page 1000 (50,000 products). With collection (Luxury, Contemporary, Vintage) or brand_filter_id the keyword is optional, which lists a whole collection or brand; this is how to browse KREAM's luxury tab, whose category listing does not exist. Every other field KREAM serves is returned unchanged in the extras objects.
+- **Params:** `benefit` (string, optional) — Benefit filter; `brand_filter_id` (string, optional) — One brand id from /kream/brands (its id field, not the brand_id of a product card or a suggestion); cannot be combined with brand_name; `brand_name` (string, optional) — Comma-separated exact brand names from /kream/brands; the values are combined (union). The one brand whose name contains a comma (GIVE A HAND,TAKE A HAND) is accepted alone and sent as its brand id; `clothing_size` (string, optional) — Comma-separated apparel sizes: XXS, XS, S, M, L, XL, XXL, XXXL, 28, 29, 30, 31, 32, 33, 34, 35, 36; `collection` (string, optional) — Comma-separated collections (union): Luxury, Contemporary, Vintage. Luxury,Contemporary is what KREAM's luxury tab searches; `color` (string, optional) — Comma-separated colors: black, grey, white, ivory, beige, brown, khaki, green, light_green, mint, navy, blue, sky_blue, purple, pink, red, orange, yellow, silver, gold, mix; `delivery_method` (string, optional) — Comma-separated delivery methods: quick_delivery, quick_95_delivery, overseas_delivery, normal_delivery, keep_delivery, brand_delivery, free_delivery; `discount_rate` (string, optional) — Comma-separated discount buckets: -0.3, 0.3-0.5, 0.5-; `gender` (string, optional) — Comma-separated genders: men, women, kids; `keyword` (string, optional) — Search keyword, Korean or English, up to 100 characters. Required unless collection or brand_filter_id is given; `keyword_filter` (string, optional) — Keyword filter chip from the filters.keyword_filters of a search for the same keyword; `page` (integer, optional) — Page, 1-1000 (default 1); 50 products per page; `price` (string, optional) — Price bucket (-100000, 100000-199999, 200000-299999, 300000-399999, 400000-499999, 500000-1000000, 1000000-5000000, 5000000-) or a custom KRW range min-max such as 100000-300000, -50000 or 2000000-; `shop_category_id` (string, optional) — Comma-separated category ids from /kream/categories (sub-categories) such as 209,210; `sneakers_size` (string, optional) — Comma-separated sneaker sizes in mm: 70, 80, 90, 100, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250, 255, 260, 265, 270, 275, 280, 285, 290, 295, 300, 305, 310, 315, 320, 325, 330; `sort` (string, optional) — Sort order (default recommend, a per-visitor ranking); the list is also in /kream/filters; `stockout_invisible` (boolean, optional) — true hides sold-out products
 
 ### `kream_suggest`
 
@@ -17624,6 +18106,38 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /kroger/suggest`
 - **What:** Get Kroger search-box suggestions. Returns Kroger's own search-box suggestions for a (possibly empty) query, sourced directly from Kroger's public suggestions API rather than the rendered search page. An empty query returns Kroger's default "trending" shopping shortcuts instead of an error. location_id scopes results to one Kroger store and defaults to a confirmed-working store id when omitted.
 - **Params:** `location_id` (string, optional) — Kroger store/location id; `query` (string, optional) — Partial search text; omit for trending default suggestions
+
+## Kworb (5)
+
+### `kworb_radio`
+
+- **HTTP:** `GET /kworb/radio`
+- **What:** Get US radio audience estimates by day. Returns one day of kworb.net's US radio audience estimates: the ranked 100 songs plus the songs the site lists below them, each with estimated audience in millions, daily change, peak audience, days on the chart, number of radio formats, and the song's rank that day on the US iTunes, Spotify, Apple Music and Shazam charts. Omit date for the latest day; the archive starts on 2012-08-04. These are kworb's estimates and run above the audience figures Billboard publishes.
+- **Params:** `date` (string, optional) — Archive day as YYYY-MM-DD, from 2012-08-04. Omit for the latest day
+
+### `kworb_spotify_chart`
+
+- **HTTP:** `GET /kworb/spotify/chart`
+- **What:** Get a country's latest Spotify chart. Returns the latest daily or weekly Spotify top 200 of one country with stream counts: position, movement, track and artist ids, streams, change in streams, days or weeks on the chart, peak position and total chart streams. Daily charts also carry seven-day streams. date names the day the chart ends on; a country Spotify stopped charting keeps its last chart.
+- **Params:** `country` (string, optional) — Chart country code from kworb/spotify/countries; `period` (string, optional) — Chart period
+
+### `kworb_spotify_countries`
+
+- **HTTP:** `GET /kworb/spotify/countries`
+- **What:** List countries with Spotify charts. Lists the 77 Spotify charts kworb.net keeps (global plus 76 countries), read live from its index, with the code that the chart and totals routes take as country, and the two chart periods.
+- **Params:** _none_
+
+### `kworb_spotify_totals`
+
+- **HTTP:** `GET /kworb/spotify/totals`
+- **What:** Get a country's all-time Spotify totals. Returns every track that ever appeared on a country's daily or weekly Spotify chart, most chart streams first: days or weeks on the chart, time in the top 10, peak position, peak streams and total streams while charting. The site publishes the list as one page; page and per_page slice it.
+- **Params:** `country` (string, optional) — Chart country code from kworb/spotify/countries; `page` (integer, optional) — Page number from 1; `per_page` (integer, optional) — Tracks per page; `period` (string, optional) — Chart period
+
+### `kworb_spotify_track`
+
+- **HTTP:** `GET /kworb/spotify/track`
+- **What:** Get a track's Spotify chart history. Returns the dated chart history kworb.net holds for one Spotify track id, grouped by country: position and streams on each chart date, with total streams and peak. weekly is the long history, back to 2013 for the oldest tracks; daily holds only about the last 31 charted days. Some hits have weeks missing on the source page, and other versions of a song have their own track id.
+- **Params:** `period` (string, optional) — Chart period; `track_id` (string, **required**) — 22-character Spotify track id
 
 ## Kylie Cosmetics (11)
 
@@ -18558,6 +19072,14 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /linkedin/showcase/{id}`
 - **What:** Get Linkedin Showcase Page Info. Returns a LinkedIn showcase page by its showcase page `id`. The response has the name, headline, about text, industry, follower count, employees on LinkedIn, headquarters, locations, specialties, website, logo, Products section cards when present, affiliated and similar pages, and recent updates with reactions and comment counts. A renamed page is followed to its new address, which `link` shows. A showcase page that LinkedIn moved to a company page returns that company page, so `link` is then a `/company/` URL.
 - **Params:** `id` (string, **required**) — LinkedIn Showcase Page ID
+
+## Linkme (1)
+
+### `linkme_page`
+
+- **HTTP:** `GET /linkme/page`
+- **What:** Get a Link.me profile page. Returns one Link.me (link.me) profile from its server-rendered page: the profile record (name, bio, verification, profile image and logo, created and updated times, visit count, total links and total followers, subscription, theme, every titled link group with each link's target, face value and follower count, and the published info links such as email and website), the data of every page section (social grid, contact popup, featured links, message-me, forms, gallery, media, media kit, reviews, products, courses, documents, videos), the profile feature flags, the page's JSON-LD ProfilePage, the page metadata and the custom theme stylesheet. Field names are Link.me's own; unmodelled fields are returned in extras. The profile's Stripe account id is never returned. Pass the profile URL or the bare username. An unknown profile returns 404.
+- **Params:** `url` (string, optional) — Link.me profile URL, https://link.me/{username}; give url or username; `username` (string, optional) — Link.me username, the path of link.me/{username}; give url or username
 
 ## Liquipedia (14)
 
@@ -24938,6 +25460,14 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** List Phys.org RSS sections. Lists the seven topic feeds in Phys.org's Topics menu and its two additional public Breaking and Editorials feeds. Every returned slug is accepted by physorg-headlines. Search and tag feeds are not included.
 - **Params:** _none_
 
+## Pillar (1)
+
+### `pillar_page`
+
+- **HTTP:** `GET /pillar/page`
+- **What:** Get a Pillar link-in-bio page. Returns one Pillar (pillar.io) creator page exactly as Pillar's own page loads it from its open shop API: the banner with the creator (alias, the contact_email the creator published, social accounts, media-kit settings, verification and subscription tier, theme customizations), every link with its URL, label, icon and Pillar's own per-link click count, the recommended products with price, brand and reviews aggregate, videos, experiences, digital products and courses, fan requests, recurring memberships and the page-builder items and funnels. Field names are Pillar's own; fields this response does not model are returned in extras. Pass the page URL or the bare username. An unknown page returns 404.
+- **Params:** `url` (string, optional) — Pillar page URL, https://pillar.io/{username}; give url or username; `username` (string, optional) — Pillar page username, the path of pillar.io/{username}; give url or username
+
 ## PineDrama (6)
 
 ### `pinedrama_browse`
@@ -27173,7 +27703,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `web_search`
 
 - **HTTP:** `POST /web/search`
-- **What:** Search the public web. Search the public web through Brave (its cloaked result links are resolved to their destinations), falling back to DuckDuckGo and then Yahoo when Brave yields no usable links; each hit names its provider. limit (1-50, default 10) is honoured by reading up to 3 result pages; each successful result page read costs 3 credits, and optional page reads (5 credits each) remain scoped to each result host. country and language select the result locale (defaults us and en-us).
+- **What:** Search the public web. Search the public web through Brave (its cloaked result links are resolved to their destinations), falling back to DuckDuckGo and then Yahoo when Brave yields no usable links; each hit names its provider. limit (1-50, default 10) is honoured by reading up to 3 result pages; each successful result page read costs 3 credits, and optional page reads (3 credits each) remain scoped to each result host. country and language select the result locale (defaults us and en-us).
 - **Params:** `request` (object, **required**) — Search request
 - **REST body:** Send the value of the MCP argument `request` directly as the JSON body; do not wrap it in a `request` property.
 
@@ -28181,7 +28711,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `sec_financials`
 
 - **HTTP:** `GET /sec/financials`
-- **What:** Normalized income statement, balance sheet, or cash flow. Returns a company's financial statements across recent periods, resolving EDGAR's inconsistent XBRL tags to a stable schema. Provide cik or ticker.
+- **What:** Normalized income statement, balance sheet, or cash flow. Returns a company's financial statements across recent periods, resolving EDGAR's inconsistent XBRL tags to a stable schema. Periods are newest first and carry the company's own fiscal year. Provide cik or ticker.
 - **Params:** `cik` (string, optional) — SEC CIK (numeric or zero-padded); `limit` (integer, optional) — Number of periods, default 5, max 20; `period` (string, optional) — Period basis, default annual; `statement` (string, optional) — Statement, default income; `ticker` (string, optional) — Ticker symbol (alternative to cik)
 
 ### `sec_frames`
@@ -28194,7 +28724,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /sec/full-text-search`
 - **What:** Full-text search across EDGAR filings. Searches the full text of SEC EDGAR filings, filtered by form and date, with pagination. Free where incumbents gate full-text search behind paid tiers.
-- **Params:** `forms` (string, optional) — Filter by form types, comma-separated; `from` (string, optional) — Earliest filing date (YYYY-MM-DD); `page` (integer, optional) — 1-based page number, default 1; `q` (string, **required**) — Search query (supports quoted phrases); `to` (string, optional) — Latest filing date (YYYY-MM-DD)
+- **Params:** `forms` (string, optional) — Filter by form types, comma-separated; `from` (string, optional) — Earliest filing date (YYYY-MM-DD). Works on its own: without `to`, results run up to today; `page` (integer, optional) — 1-based page number, default 1; `q` (string, **required**) — Search query (supports quoted phrases); `to` (string, optional) — Latest filing date (YYYY-MM-DD). Works on its own: without `from`, results start at the oldest indexed filing
 
 ### `sec_insider`
 
@@ -29421,7 +29951,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `snkrdunk_sales_history`
 
 - **HTTP:** `GET /snkrdunk/product/sales-history`
-- **What:** Get a SNKRDUNK product's sales history. Returns completed sales in JPY. Trading cards and streetwear return a page of sales. For sneaker style codes, returns up to 20 recent sales without pagination. Choose sneaker size IDs from the price chart options.
+- **What:** Get a SNKRDUNK product's sales history. Returns completed sales in JPY. Trading cards and streetwear return a page of sales. For sneaker style codes, returns up to 20 recent sales without pagination. Choose sneaker size IDs from the price chart options. SNKRDUNK shows card and streetwear sales from the last few days only as an age such as "1 day ago"; when that age spans two days in Japan, sold_date_approximate is true and the sale happened on sold_date_earliest or sold_date.
 - **Params:** `code` (string, **required**) — Trading-card or streetwear code (SW---<id>) or sneaker style code (e.g. DH3227-105); `condition` (string, optional) — Condition or grade; `page` (integer, optional) — Page number, 1-10000 (default 1); sneakers only support page 1; `per_page` (integer, optional) — Sales per page for used sales, 1-100 (default 20); brand-new boxes always come 20 per page; sneakers support 1-20; `size_id` (string, optional) — jp_size_id from product price_options or sneaker size ID from price-chart options
 
 ### `snkrdunk_search`
@@ -29454,7 +29984,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get a SNKRDUNK used listing. Returns an individual used or graded listing with asking price, condition, photos, public description, and sold state. Supply exactly one Global listing UID or public listing URL. Numeric Japanese listings require the full URL.
 - **Params:** `listing_id` (string, optional) — Global used-listing UID from a used listing response; `url` (string, optional) — Full public SNKRDUNK used-listing URL
 
-## SofaScore (122)
+## SofaScore (124)
 
 ### `sofascore_categories`
 
@@ -29473,6 +30003,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /sofascore/daily-categories`
 - **What:** SofaScore categories with matches on a date. Returns the categories (countries and international groupings) that have matches for a sport on a date, unchanged in `data.categories`: the category, `totalEvents`, `totalVideos`, `totalEventPlayerStatistics` and the `uniqueTournamentIds` playing that day. `timezone_offset` (UTC offset in seconds, -43200 to 50400) decides which matches fall on the date. Sport keys come from /sofascore/sports.
 - **Params:** `date` (string, **required**) — Calendar date as YYYY-MM-DD; `sport` (string, **required**) — Sport key from /sofascore/sports; `timezone_offset` (integer, optional) — UTC offset in seconds, -43200 to 50400; defaults to 0
+
+### `sofascore_day_matches`
+
+- **HTTP:** `GET /sofascore/day-matches`
+- **What:** SofaScore matches of one day with their data. Returns up to 10 matches per call from one category (such as ITF women's tennis or a country's football) on a UTC date, together with each match's data. Ask for parts (statistics, lineups, incidents, shotmap, odds, point_by_point), and each comes back with its own status: 200 found, 404 SofaScore has none for this match, 503 or 500 not available this time, so get that part from its single-match endpoint. Matches that have not finished, such as postponed ones, are listed with `skipped` and no parts. Follow `next_cursor` to read on. Costs 1 credit for the list, plus the price of each part found: 2 for statistics, lineups, shotmap, odds and point_by_point, 1 for incidents. Missing parts are free. The account needs credits for every requested part when the call starts.
+- **Params:** `category_id` (string, **required**) — Numeric SofaScore category id; `cursor` (string, optional) — next_cursor from the previous response; `date` (string, **required**) — UTC calendar date as YYYY-MM-DD; `page_size` (integer, optional) — Matches per call. Defaults to 5; `parts` (string, optional) — Comma-separated parts to fetch for each finished match: statistics, lineups, incidents, shotmap, odds, point_by_point. Defaults to statistics
 
 ### `sofascore_default_tournaments`
 
@@ -29887,6 +30423,12 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /sofascore/season-events`
 - **What:** SofaScore season fixtures and results. Returns one page (about 30 events) of every fixture or result of a competition season, with the round of each event. The `direction` enum accepts `next` (upcoming fixtures) and `last` (finished results). Follow `has_next_page` to read further pages: a page past the end, a direction with no events (for example `next` in a finished season) and a season id that does not belong to the competition all answer 404. Get `id` from search and `season` from tournament-seasons.
 - **Params:** `direction` (string, **required**) — Upcoming fixtures or finished results; `id` (string, **required**) — Numeric SofaScore unique-tournament (competition) id; `page` (integer, optional) — Zero-based page number. Defaults to 0; `season` (string, **required**) — Numeric SofaScore season id
+
+### `sofascore_season_matches`
+
+- **HTTP:** `GET /sofascore/season-matches`
+- **What:** SofaScore season matches with their data. Returns up to 10 results of a competition season per call, latest results first, together with each match's data. Ask for parts (statistics, lineups, incidents, shotmap, odds, point_by_point), and each comes back with its own status: 200 found, 404 SofaScore has none for this match, 503 or 500 not available this time, so get that part from its single-match endpoint. Matches that have not finished, such as postponed ones, are listed with `skipped` and no parts. Follow `next_cursor` to read on. Costs 1 credit for the list, plus the price of each part found: 2 for statistics, lineups, shotmap, odds and point_by_point, 1 for incidents. Missing parts are free. The account needs credits for every requested part when the call starts.
+- **Params:** `cursor` (string, optional) — next_cursor from the previous response; `id` (string, **required**) — Numeric SofaScore unique-tournament (competition) id; `page_size` (integer, optional) — Matches per call. Defaults to 5; `parts` (string, optional) — Comma-separated parts to fetch for each finished match: statistics, lineups, incidents, shotmap, odds, point_by_point. Defaults to statistics; `season` (string, **required**) — Numeric SofaScore season id
 
 ### `sofascore_sports`
 
@@ -31394,19 +31936,27 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Retrieve Spotify podcast recommendations. Lists shows and episodes that Spotify recommends alongside a podcast show given by `uri`. Each recommendation has a type, title, publisher, description, images and Spotify URL, and `meta.count` gives the number returned. The response echoes the show `uri` it was requested for.
 - **Params:** `uri` (string, optional) — Spotify show URI
 
+## Stan (1)
+
+### `stan_page`
+
+- **HTTP:** `GET /stan/page`
+- **What:** Get a Stan Store page. Returns one Stan Store (stan.store) storefront from the store page's own Next.js payload: the creator (full name, bio, image, color, language, currency, socials, consent and policy settings), the store theme and every block of the store with its type (link, digital-download, one-on-one, meeting, phone, title section, referral link), button text, and for products the title, HTML description, price, sale price and currency, reviews, questions, inventory and meeting settings, plus the sections that order the blocks (each lists its page_ids; page bodies are served once in store.pages). Field names are Stan's own; unmodelled fields are returned in extras. The creator's Stripe keys and account ids are never returned. Pass the store URL or the bare username; product page URLs (/{username}/p/{slug}) are rejected because the store response already carries every product. An unknown store returns 404.
+- **Params:** `url` (string, optional) — Stan Store URL, https://stan.store/{username}; give url or username; `username` (string, optional) — Stan Store username, the path of stan.store/{username}; give url or username
+
 ## staples (2)
 
 ### `staples_category`
 
 - **HTTP:** `GET /staples/category`
-- **What:** Get a Staples category page. Returns the Next.js page state Staples embeds on a category page: the product listing (searchState with product tiles, facets, total count and breadcrumbs) for class ids such as CL164886 or the landing state for super-category ids such as SC1676, unchanged.
-- **Params:** `category_id` (string, **required**) — Staples category id, the cat_ value in a category URL: a class such as CL164886 (product listing) or a super-category such as SC1676 (landing page).; `filter_hash` (string, optional) — Optional facet filter hash, the last path segment of a filtered category URL, such as 00792-2y842v2qfiv7p0h.; `page` (integer, optional) — 1-based result page for listing categories (sent as pn).
+- **What:** List products in a Staples category. Returns one page of a Staples category as clean JSON: products with price, stock, delivery, rating and specifications, plus the total, the filters with their filter_hash and the category path. A top-level category such as SC1676 returns its subcategories instead of products.
+- **Params:** `category_id` (string, **required**) — Staples category id, the cat_ value in a category URL. A class such as CL164886 returns products; a top-level category such as SC1676 returns its subcategories.; `filter_hash` (string, optional) — Filter code from a category result (facets[].values[].filter_hash), such as 00792 for On Promotion. Join codes of different filters with a hyphen.; `page` (integer, optional) — 1-based result page of a product listing.
 
 ### `staples_product`
 
 - **HTTP:** `GET /staples/product`
-- **What:** Get a Staples product page. Returns the Next.js page state Staples embeds on a product (SKU) page: skuState with the product, price, availability, specifications, images and reviews, plus the page, query and build id, unchanged.
-- **Params:** `product_id` (string, **required**) — Numeric Staples product id, the number after product_ in a product URL, such as 122374.
+- **What:** Get a Staples product. Returns one Staples product as clean JSON: name, brand, model, current and regular price, savings, Auto Restock price, stock, delivery dates, specifications, images, rating breakdown, size or color variants, related product ids and any bundle offer. Prices, stock and delivery dates apply to the zip_code in the response.
+- **Params:** `product_id` (string, **required**) — Numeric Staples product id: product_id in a category result, or the number after product_ in a product URL.
 
 ## Starbucks (5)
 
@@ -31449,7 +31999,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Suggest Startpage search queries. Returns Startpage search-box autocomplete completions for a query prefix, in Startpage's own ranking order. Startpage never returns more than 10 suggestions per prefix.
 - **Params:** `count` (integer, optional) — Suggestions to return; defaults to 10, clamped to 1..10; `q` (string, **required**) — Search query prefix
 
-## Steam (53)
+## Steam (75)
 
 ### `steam_achievements`
 
@@ -31463,11 +32013,35 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get Steam store details for an app. Returns store metadata for a single Steam app (title, type, price, developers/publishers, platforms, genres, categories, release date, metacritic, recommendation and achievement counts). cc selects the store region (and price currency) and l the text language. filters is a comma-separated subset of allowed fields to shrink the payload.
 - **Params:** `appid` (string, **required**) — Numeric Steam app id; `cc` (string, optional) — Store country code (ISO, selects currency); `filters` (string, optional) — Comma-separated fields: basic, price_overview, developers, publishers, categories, genres, release_date, platforms, metacritic, achievements, screenshots, movies, recommendations, controller_support, dlc, short_description, supported_languages, packages, package_groups, ratings, content_descriptors, background; `l` (string, optional) — Language code
 
+### `steam_app_depots`
+
+- **HTTP:** `GET /steam/app/depots`
+- **What:** List a Steam app's depots, branches and builds. Returns the depots and branches of one Steam app. Each branch has its current build id, update time and whether it needs a password. Each depot has its platforms, language, architecture, the DLC it belongs to, and for every branch the manifest id with its installed and download size. Keep one branch with branch.
+- **Params:** `appid` (string, **required**) — Numeric Steam app id, e.g. 1158310; `branch` (string, optional) — Branch name, e.g. public. Keeps that branch only and the depots with a build on it. Default every branch
+
 ### `steam_app_dlc`
 
 - **HTTP:** `GET /steam/app/dlc`
 - **What:** List the DLC of a Steam app with store details. Returns the DLC Steam's store lists for one app, in Steam's order, each with its store item: name, release date, review summary and price in the chosen country's currency. Apps without DLC return an empty list. dlc_appids repeats the ids Steam listed; unavailable names any the store returned no item for.
 - **Params:** `appid` (string, **required**) — Numeric Steam app id of the base game; `cc` (string, optional) — Store country code (ISO) that selects the price currency; `count` (integer, optional) — Most DLC to return, 1-100; `l` (string, optional) — Steam store language name
+
+### `steam_app_events`
+
+- **HTTP:** `GET /steam/app/events`
+- **What:** List every post on a Steam app's news hub. Returns every kind of post on one Steam app's news hub, newest first: news, in-game events, broadcasts, updates, releases and sales. Each has its category, publish and edit times, full text, language, votes and comment count. Filter by category or earliest day, and page back with cursor. For updates only, with their size, use /steam/app/updates.
+- **Params:** `appid` (string, **required**) — Numeric Steam app id; `category` (string, optional) — Kind of post, as Steam's own news hub groups them; `count` (integer, optional) — Posts per page; `cursor` (string, optional) — next_cursor of the previous page, to read older posts; `l` (string, optional) — Steam language name; an untranslated post keeps the developer's language; `maxlength` (integer, optional) — Maximum body length in characters; omit for the full text; `since` (string, optional) — Earliest day (UTC), YYYY-MM-DD; older posts are left out
+
+### `steam_app_followers`
+
+- **HTTP:** `GET /steam/app/followers`
+- **What:** Get how many people follow a Steam game. Returns the follower count of one Steam game, read from the game's official group on Steam Community, with the followers online, in a game and in the group's chat now, and the group's name, description and pictures. A DLC or an app without a group returns not found.
+- **Params:** `appid` (string, **required**) — Numeric Steam app id of a game
+
+### `steam_app_info`
+
+- **HTTP:** `GET /steam/app/info`
+- **What:** Get the Steam client record of an app. Returns what the Steam client itself knows about one app: type, release state, developers, publishers, franchises, platforms, install folder, launch options, tags, categories, languages, DLC ids, review score, ratings, achievements and Deck compatibility. It covers games, DLC, demos, tools, servers and hardware, including apps without a store page. Everything else in the record is in record. For store text, prices and pictures, use /steam/app.
+- **Params:** `appid` (string, **required**) — Numeric Steam app id, e.g. 1245620
 
 ### `steam_app_media`
 
@@ -31481,11 +32055,41 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Discover public Steam app-hub media filters. Reads one app-hub media page and returns the public screenshots, artwork and video tabs, Steam's source browsefilter values, and the page size shown by the page.
 - **Params:** `appid` (string, **required**) — Numeric Steam app id
 
+### `steam_app_updates`
+
+- **HTTP:** `GET /steam/app/updates`
+- **What:** Get a Steam app's updates and patch notes. Returns the update posts of one Steam app, newest first: small updates and patch notes, regular updates and major updates, the same posts as the Updates view of Steam's news hub. Each has its type, publish and edit times, full text, language, votes, comment count and, where the developer linked one, the build id. Filter by type, patch-note tag or earliest day, and page back with cursor. For every kind of post, including news and events, use /steam/app/events.
+- **Params:** `appid` (string, **required**) — Numeric Steam app id; `count` (integer, optional) — Updates per page; `cursor` (string, optional) — next_cursor of the previous page; `l` (string, optional) — Steam language name; an untranslated update keeps the developer's language; `maxlength` (integer, optional) — Maximum body length in characters; omit for the full text; `patch_notes_only` (boolean, optional) — Keep only posts the developer tagged as patch notes; `since` (string, optional) — Earliest day as YYYY-MM-DD (UTC); `type` (string, optional) — Update size
+
+### `steam_bundle`
+
+- **HTTP:** `GET /steam/bundle`
+- **What:** Get a Steam bundle with its price and apps. Returns one Steam store bundle: its price in the chosen country with the bundle and combined discounts, whether it is sold only as a whole, and every app in it with that app's own price. The bundle id is the number in a store.steampowered.com/bundle/ URL. A bundle that is not sold in the country returns not found.
+- **Params:** `bundleid` (string, **required**) — Numeric Steam bundle id; `cc` (string, optional) — Store country code (ISO) that selects the prices; `l` (string, optional) — Steam store language name
+
+### `steam_catalog`
+
+- **HTTP:** `GET /steam/catalog`
+- **What:** Query the Steam store catalog by any filters. Queries the whole Steam catalog with any mix of filters: item type, release state and dates, community tags, store categories, price, discount and when it ends, review rating, Steam Deck rating, platforms, content descriptors, parent game and modded game. Order by top sellers, most wishlisted, most played, rating, release date, name or app id. Each title has its price, reviews, release, tags, platforms and pictures. Upcoming games and ending discounts are the two common uses beyond /steam/category.
+- **Params:** `any_tags` (string, optional) — Comma-separated community tag ids; a title must have at least one; `categories` (string, optional) — Comma-separated store category ids, such as features and player modes; a title must have every one. Find ids with /steam/categories; `cc` (string, optional) — Store country code (ISO) that sets prices and regional rankings. Default us; `content_descriptors` (string, optional) — Comma-separated content descriptor ids to require: 1 some nudity or sexual content, 2 frequent violence or gore, 3 adult only sexual content, 4 frequent nudity or sexual content, 5 general mature content; `count` (integer, optional) — Titles per page, 1-100. Default 25; `deck` (string, optional) — Comma-separated Steam Deck ratings to include: verified, playable, unsupported; `discount_ends_within` (integer, optional) — Only titles whose discount ends within this many hours, 1-168; `exclude_content_descriptors` (string, optional) — Comma-separated content descriptor ids to leave out (see content_descriptors); `exclude_tags` (string, optional) — Comma-separated community tag ids; a title must have none; `l` (string, optional) — Steam store language name for names. Default english; `min_discount` (integer, optional) — Smallest current discount, 1-100 percent; `min_rating` (string, optional) — Lowest review rating: overwhelmingly_negative, very_negative, negative, mostly_negative, mixed, mostly_positive, positive, very_positive or overwhelmingly_positive. Leaves out titles without enough reviews; `mod_for_appid` (string, optional) — Only mods made for this game. Set types=mod; `parent_appid` (string, optional) — Only items that belong to this app, such as its DLC, demos and soundtracks. Set types=all or name the kinds; `platforms` (string, optional) — Comma-separated platforms: windows, mac, linux. A title must run on at least one; `price` (string, optional) — Price filter: any, free or paid. Default any; `released_from` (string, optional) — Earliest release day (UTC), YYYY-MM-DD. A future day works for upcoming titles; `released_to` (string, optional) — Latest release day (UTC), YYYY-MM-DD; `sort` (string, optional) — Order: top_sellers (by revenue in the country), global_top_sellers, most_wishlisted, most_played, highest_rated, lowest_rated, newest, name or appid. Default top_sellers; `start` (integer, optional) — Zero-based offset. Default 0; `state` (string, optional) — Release state: released, coming_soon or all. Default released, or all when a release date is given; `tags` (string, optional) — Comma-separated community tag ids; a title must have every one. Find ids with /steam/tags/list; `types` (string, optional) — Comma-separated kinds to include: game, dlc, demo, software, music, mod, video, series, hardware, or all. Default game
+
+### `steam_categories`
+
+- **HTTP:** `GET /steam/categories`
+- **What:** List the Steam store categories. Lists every category Steam puts on a store page, with its id, name and icon: item types, player modes, features, accessibility options, controller support and cloud gaming. The ids go in the categories filter of /steam/catalog and are the category ids of /steam/app.
+- **Params:** `l` (string, optional) — Steam language name for the names. Default english
+
 ### `steam_category`
 
 - **HTTP:** `GET /steam/category/{slug}`
 - **What:** Browse a store category (tag) with weighted community tags. Returns a catalog slice for a community tag / category, carrying each item's WEIGHTED community tags, review-score breakdown, developer/publisher credits, release date, platforms and price. The slug is a numeric tag id or a tag name (case- and separator-insensitive, e.g. rogue_like); resolve ids via /steam/tags/list. Ordering is Steam's default relevance — for sorted or os/price-faceted browse use /steam/tags.
 - **Params:** `cc` (string, optional) — Store country code (ISO, selects currency); `coming_soon_only` (boolean, optional) — Only unreleased / coming-soon titles; `count` (integer, optional) — Results per page (max 100); `free` (boolean, optional) — Only free titles; `l` (string, optional) — Steam store language name; `released_only` (boolean, optional) — Only already-released titles; `slug` (string, **required**) — Community tag id (numeric) or tag name slug; `start` (integer, optional) — Result offset for pagination
+
+### `steam_changes`
+
+- **HTTP:** `GET /steam/changes`
+- **What:** List the latest changes to Steam apps and packages. Returns the Steam apps and packages whose record changed after a change number, newest first. Without since it returns the last 500 change numbers. Pass the response's change_number as since in the next call to follow changes without gaps. apps_complete and packages_complete are false when since is too old for Steam to list everything.
+- **Params:** `since` (integer, optional) — Change number; only later changes are returned. Pass the last response's change_number to continue. Default 500 numbers before the newest. Steam lists apps for about the last 5000 numbers and packages for somewhat longer
 
 ### `steam_charts_best_of_year`
 
@@ -31564,6 +32168,30 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /steam/creators/{profile}/workshop/discovery`
 - **What:** Discover a creator's Steam Workshop filters. Reads the selected public profile Workshop tab and returns its available app choices, tag names, views, sort and page-size values.
 - **Params:** `appid` (string, optional) — Filter tag choices to one public app; `profile` (string, **required**) — Steam vanity profile name or numeric 17-digit SteamID; `section` (string, optional) — Creator Workshop section
+
+### `steam_curator`
+
+- **HTTP:** `GET /steam/curator`
+- **What:** Get a Steam curator profile. Returns one Steam curator's profile: name, description, followers, number of reviews, usual tags, the websites and social profiles it links to, its Steam group and the day that group was founded.
+- **Params:** `curator_id` (string, **required**) — Numeric curator id, the number in a store.steampowered.com/curator/ URL, e.g. 1850. Find ids with /steam/curators
+
+### `steam_curator_lists`
+
+- **HTTP:** `GET /steam/curator/lists`
+- **What:** List a Steam curator's themed lists. Returns the themed lists one Steam curator made, such as a list of its favorite strategy games. Each list has its title, text, dates and every app in it with the curator's review. A curator without lists returns an empty list.
+- **Params:** `count` (integer, optional) — Lists per page, 1-50. Default 10; `curator_id` (string, **required**) — Numeric curator id, e.g. 1850. Find ids with /steam/curators; `start` (integer, optional) — Zero-based offset. Default 0
+
+### `steam_curator_reviews`
+
+- **HTTP:** `GET /steam/curator/reviews`
+- **What:** List a Steam curator's reviews. Returns the reviews of one Steam curator with the game, verdict, text, day, link to the full review, whether the product was free, and the game's current price and tags. Order by newest review, best-selling game, newest game or discount, and filter by verdict or community tag. It also counts the curator's reviews by verdict and by tag.
+- **Params:** `cc` (string, optional) — Store country code (ISO) that sets the prices. Default us; `count` (integer, optional) — Reviews per page, 1-100. Default 25; `curator_id` (string, **required**) — Numeric curator id, e.g. 1850. Find ids with /steam/curators; `sort` (string, optional) — Order: recent (newest review first), topsellers (best-selling games first), newreleases (newest games first) or discounted (games on sale). Default recent; `start` (integer, optional) — Zero-based offset. Default 0; `tags` (string, optional) — Comma-separated community tag ids; the game must have every one. The response's tag_counts lists the most common; `verdict` (string, optional) — Keep one verdict: all, recommended, not_recommended or informational. Default all
+
+### `steam_curators`
+
+- **HTTP:** `GET /steam/curators`
+- **What:** List Steam's top curators. Returns Steam's curator ranking. Each curator has its name, description, followers, number of reviews by verdict, last review time, links and up to eight recent reviews. By default it lists curators who reviewed something in recent months, as Steam does; state=all adds the rest. Steam offers no search by curator name.
+- **Params:** `count` (integer, optional) — Curators per page, 10-50. Default 25; `start` (integer, optional) — Zero-based offset. Default 0; `state` (string, optional) — Active lists curators who posted a review in recent months, as Steam's own list does; all includes the rest. Default active
 
 ### `steam_discussion_board_topics`
 
@@ -31685,11 +32313,35 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get Steam store details for a package. Returns details for a Steam package (a purchasable bundle): name, the apps it contains, price, platforms, and release date. cc selects the store region and price currency.
 - **Params:** `cc` (string, optional) — Store country code (ISO, selects currency); `l` (string, optional) — Language code; `packageid` (string, **required**) — Numeric Steam package id
 
+### `steam_package_contents`
+
+- **HTTP:** `GET /steam/package/contents`
+- **What:** List the apps and depots a Steam package grants. Returns every app and depot one Steam package (sub) grants, with its billing type, license type, status and sale rules. It covers free, promotional and retired packages the store no longer describes. For the price of a package on sale, use /steam/package.
+- **Params:** `packageid` (string, **required**) — Numeric Steam package (sub) id, e.g. 54029
+
 ### `steam_players`
 
 - **HTTP:** `GET /steam/players`
 - **What:** Get the current concurrent-player count for a Steam app. Returns the current number of concurrent players for a Steam app, given its numeric `appid` such as `570`. The response has `appid`, `player_count` and a `source_url`. An app with no player-count data returns 404.
 - **Params:** `appid` (string, **required**) — Numeric Steam app id
+
+### `steam_points_shop_apps`
+
+- **HTTP:** `GET /steam/points-shop/apps`
+- **What:** List games with Steam Points Shop items. Lists every game and Steam event that has Points Shop items, with whether anyone can buy some of them or only owners of the game. Filter to events or to entries open to everyone.
+- **Params:** `count` (integer, optional) — Entries per page, 1-5000. Default 1000; `events_only` (boolean, optional) — Keep only Steam events, such as seasonal sales. Default false; `open_only` (boolean, optional) — Keep only entries with items anyone can buy, without owning the game. Default false; `start` (integer, optional) — Zero-based offset. Default 0
+
+### `steam_points_shop_items`
+
+- **HTTP:** `GET /steam/points-shop/items`
+- **What:** List Steam Points Shop items. Lists the rewards of the Steam Points Shop: backgrounds, emoticons, stickers, chat effects, avatar frames, animated avatars, profiles, keyboard skins, startup movies, badges and bundles. Each has its price in points, game, dates, pictures and videos. Filter by game, kind, animation, name or community tag, and page with cursor.
+- **Params:** `appids` (string, optional) — Comma-separated appids; keeps the items of those games. Default every game. Find games with /steam/points-shop/apps; `count` (integer, optional) — Items per page, 1-100. Default 25; `cursor` (string, optional) — Next_cursor of the previous page. Keep the other parameters the same; `filter` (string, optional) — Filter: any, animated, still, profile_bundle (profiles sold as a set) or tiled (backgrounds that repeat). Default any; `include_unavailable` (boolean, optional) — Also list items that cannot be bought on their own, such as those sold only in a set. Default false; `l` (string, optional) — Steam language name for item names. Default english; `search` (string, optional) — Words to find in item names; `sort` (string, optional) — Order: newest or popular. Default newest; `tags` (string, optional) — Comma-separated community tag ids; the item's game must have every one. Find ids with /steam/tags/list; `type` (string, optional) — Kind of item: background, emoticon, sticker, chat_effect, mini_profile_background, avatar_frame, animated_avatar, profile, keyboard_skin, startup_movie, badge or bundle. Default every kind
+
+### `steam_promotions`
+
+- **HTTP:** `GET /steam/promotions`
+- **What:** List the messages Steam promotes now. Returns the messages Steam shows everyone in the pop-up of its client right now: seasonal sales, weekend and midweek deals, free weekends, new releases and pre-purchases. Each has its kind, start and end, the app, package, publisher or bundle it is about, its link and its content. There are often only a few, and past messages are not available.
+- **Params:** `cc` (string, optional) — Store country code (ISO); some messages are shown in chosen countries only. Default us
 
 ### `steam_reviews`
 
@@ -31709,11 +32361,41 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Search the Steam store by title. Resolves a search term to Steam apps via the store typeahead (title, appid, price, platforms, metascore). Best for title -> appid lookup; returns roughly ten results. For faceted, paginated search use /steam/search/results.
 - **Params:** `cc` (string, optional) — Store country code (ISO, selects currency); `l` (string, optional) — Language code; `term` (string, **required**) — Search term
 
+### `steam_search_filters`
+
+- **HTTP:** `GET /steam/search/filters`
+- **What:** List every Steam store search filter value. Lists every filter of Steam's store search with all of its values and labels: tags, item types, features, player modes, controller support, accessibility, platforms, languages, Deck compatibility, VR, price steps and sort orders. Filters are named like the parameters of /steam/tags, so a value can be sent there as it is. Read live from Steam's search page.
+- **Params:** `cc` (string, optional) — Store country code (ISO) for the price steps; `l` (string, optional) — Steam language name for the labels
+
 ### `steam_search_results`
 
 - **HTTP:** `GET /steam/search/results`
 - **What:** Faceted, paginated Steam store search. Runs the Steam store search with pagination and sorting and returns the result rows (appid, title, release date, review summary, price, platforms). Supports start/count paging and sort_by.
 - **Params:** `cc` (string, optional) — Store country code (ISO, selects currency); `count` (integer, optional) — Results per page (max 100); `l` (string, optional) — Language code; `sort_by` (string, optional) — Sort order; `start` (integer, optional) — Result offset for pagination; `term` (string, **required**) — Search term
+
+### `steam_stats_bandwidth`
+
+- **HTTP:** `GET /steam/stats/bandwidth`
+- **What:** Get the bandwidth of Steam downloads over 48 hours. Returns the bandwidth Steam's download servers used over the last 48 hours, in gigabits per second every ten minutes, for each of eight world regions, with the current value and the peak.
+- **Params:** _none_
+
+### `steam_stats_downloads`
+
+- **HTTP:** `GET /steam/stats/downloads`
+- **What:** Get Steam download traffic by country. Returns how many bytes Steam delivered to each country in the last 7 days and the average download speed there, plus the same for each US state. These are the numbers behind the map on Steam's download statistics page.
+- **Params:** _none_
+
+### `steam_stats_downloads_networks`
+
+- **HTTP:** `GET /steam/stats/downloads/networks`
+- **What:** Get Steam download speeds of a country's networks. Returns the largest internet providers of one country by Steam traffic, up to ten, with the average download speed of Steam clients on each.
+- **Params:** `country` (string, **required**) — Three-letter ISO country code, e.g. USA, DEU or JPN. /steam/stats/downloads lists the codes
+
+### `steam_stats_users`
+
+- **HTTP:** `GET /steam/stats/users`
+- **What:** Get how many users are logged in to Steam. Returns how many accounts are logged in to Steam now and at each sample of the last 48 hours, about one every five minutes. It is the series behind the chart on Steam's own stats page and covers all of Steam; for one game use /steam/players.
+- **Params:** _none_
 
 ### `steam_steamspy`
 
@@ -31725,7 +32407,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /steam/tags`
 - **What:** Browse the Steam store by community tag and store facets. Browses the store by the community-tag taxonomy (Roguelike, Metroidvania, Cozy...) and the store filter facets, with no free-text term. Filter by one or more tag ids, a store category id, platform (os), a maximum price, specials-only, and hide-free-to-play; sort and page the browse-rank rows. Each row includes its community tag ids (resolve names via /steam/tags/list). Pagination runs the full result set (total is the real, fully-pageable match count); paging past total returns an empty page.
-- **Params:** `category1` (string, optional) — Numeric Steam store category id (e.g. 998 games, 21 dlc); `category2` (string, optional) — Additional numeric store category id (feature); `category3` (string, optional) — Additional numeric store category id (feature); `cc` (string, optional) — Store country code (ISO, selects currency); `count` (integer, optional) — Results per page (max 100); `deck_compatibility` (string, optional) — Steam Deck compatibility filter: 1 unsupported, 2 playable, 3 verified; `filter` (string, optional) — Curated preset applied within the other facets; `hidef2p` (boolean, optional) — Hide free-to-play titles; `l` (string, optional) — Language code; `maxprice` (string, optional) — Maximum price as whole cents in the cc currency, or the literal 'free'; `os` (string, optional) — Comma-separated platform filter subset of: win, mac, linux; `sort_by` (string, optional) — Sort order; `specials` (boolean, optional) — Only discounted titles; `start` (integer, optional) — Result offset for pagination; `supportedlang` (string, optional) — Only titles supporting this Steam language name; `tags` (string, optional) — Comma-separated numeric community tag ids (all must match); resolve ids via /steam/tags/list; `untags` (string, optional) — Comma-separated numeric community tag ids to EXCLUDE; `vrsupport` (string, optional) — Comma-separated VR-support filter ids (e.g. 401 seated, 402 standing, 403 roomscale)
+- **Params:** `accessibility` (string, optional) — Comma-separated accessibility filter ids (e.g. 65 subtitle options); list them via /steam/search/filters; `category1` (string, optional) — Comma-separated item type ids, any may match (e.g. 998 games, 21 DLC); list them via /steam/search/filters; `category2` (string, optional) — Comma-separated feature ids (e.g. 22 Steam Achievements, 29 Steam Trading Cards); `category3` (string, optional) — Comma-separated player mode ids (e.g. 2 single-player, 9 co-op); `cc` (string, optional) — Store country code (ISO, selects currency); `controllersupport` (string, optional) — Comma-separated controller filter ids (e.g. 28 full support, 60 gamepad preferred); list them via /steam/search/filters; `count` (integer, optional) — Results per page (max 100); `deck_compatibility` (string, optional) — Comma-separated Steam Deck ratings: 2 playable, 3 verified; `developer` (string, optional) — Exact developer name as the store spells it, case included; `filter` (string, optional) — Curated preset applied within the other facets; `franchise` (string, optional) — Exact franchise name as the store spells it, case included; `hidef2p` (boolean, optional) — Hide free-to-play titles; `l` (string, optional) — Language code; `maxprice` (string, optional) — Maximum price as whole cents in the cc currency, or the literal 'free'; `os` (string, optional) — Comma-separated platform filter subset of: win, mac, linux; `publisher` (string, optional) — Exact publisher name as the store spells it, case included; `sort_by` (string, optional) — Sort order; `specials` (boolean, optional) — Only discounted titles; `start` (integer, optional) — Result offset for pagination; `supportedlang` (string, optional) — Only titles supporting this Steam language name; `tags` (string, optional) — Comma-separated numeric community tag ids (all must match); resolve ids via /steam/tags/list; `untags` (string, optional) — Comma-separated numeric community tag ids to EXCLUDE; `unvrsupport` (string, optional) — Comma-separated VR filter ids to EXCLUDE: 401 VR only, 402 VR supported; `vrsupport` (string, optional) — Comma-separated VR filter ids: 401 VR only, 402 VR supported
 
 ### `steam_tags_list`
 
@@ -31768,6 +32450,38 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /steam/workshop/items/{id}`
 - **What:** Get a Steam Workshop item or collection. Returns the public Workshop item's title, owner, description, tags, preview images and, for a collection, all child items displayed by Steam.
 - **Params:** `id` (string, **required**) — Numeric Steam published-file id
+
+## SteamCharts (5)
+
+### `steamcharts_app`
+
+- **HTTP:** `GET /steamcharts/app/{appid}`
+- **What:** Get a Steam game's monthly player stats. Returns one Steam game's concurrent-player figures from SteamCharts: players now, the 24-hour and all-time peaks, the last 30 days, and a table of every month since tracking began (July 2012 at the earliest) with average players, gain, percentage gain and peak. For the raw time series use /steamcharts/app/{appid}/history.
+- **Params:** `appid` (string, **required**) — Numeric Steam app id
+
+### `steamcharts_app_history`
+
+- **HTTP:** `GET /steamcharts/app/{appid}/history`
+- **What:** Get a Steam game's player count history. Returns one Steam game's whole concurrent-player series from SteamCharts, back to July 2012 for the oldest games: hourly samples for the last 30 days, daily peaks for the 60 days before them, and monthly peaks before that. Each point carries its time, player count and resolution (month, day or hour). For monthly averages and gains use /steamcharts/app/{appid}.
+- **Params:** `appid` (string, **required**) — Numeric Steam app id
+
+### `steamcharts_search`
+
+- **HTTP:** `GET /steamcharts/search`
+- **What:** Search Steam games with player trends. Finds Steam games by name on SteamCharts, highest 30-day average first, and returns each match's app id, current players, 30-day average players, and the gain on the 30 days before as a number and a percentage. The site returns at most 25 matches and has no further pages. Very short or common words such as "the" find nothing.
+- **Params:** `q` (string, **required**) — Game name or part of it
+
+### `steamcharts_top`
+
+- **HTTP:** `GET /steamcharts/top`
+- **What:** List Steam games by current players. Returns one page of SteamCharts' ranking of Steam games by current players, 25 a page and more than 13,000 games deep. Each game has its rank, app id, name, current players, 30-day peak, player hours over the last 30 days, and player hours for each of those days.
+- **Params:** `page` (integer, optional) — Page number, 25 games a page
+
+### `steamcharts_trending`
+
+- **HTTP:** `GET /steamcharts/trending`
+- **What:** Get trending Steam games and peak records. Returns the two lists on SteamCharts' front page: the games whose player count rose most over 24 hours, with the percentage change and current players, and the highest all-time concurrent-player peaks on Steam with the month each was set. Every game also carries its hourly player counts for the last 48 hours.
+- **Params:** _none_
 
 ## Steve Madden (11)
 
@@ -32407,6 +33121,14 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Taiwan Jobs (台灣就業通) job search. Searches 台灣就業通 (job.taiwanjobs.gov.tw), the national job board of Taiwan's Workforce Development Agency, with every criterion of its 找工作 search bar and 其他查詢條件 panel: keyword q, city and district codes, occupation codes, pay type with a minimum amount, special zone, update window, industry codes, work shifts, short-term work, rest days, education, experience and years, English, Japanese, Taiwanese, Hakka and another language's level, listed companies, meals, lodging, disability type, family-friendly items and online application; plus the result tab (all, full_time, part_time, or one partner job bank: 104, 1111, 518, cakeresume, yes123) and the sort. Codes come from taiwanjobs-codes, enum values from taiwanjobs-filters; list parameters repeat and are ORed. Each search runs in a fresh anonymous session. The site returns at most 1,000 rows per search: total is capped at 1,000 (capped=true when more match) and page*page_size must stay within it, so narrow by city, district, occupation or update window to reach the rest. Rows keep every field the site returns with lower-cased keys (employer_id, hire_id, compname, cjob_name, occu_desc, availreqnum, cityname, zipname, salarytp, salary_l, salary_u, edgrdesc, experience, job_detail, trandate, apply_cd, ...; partner bank rows: rid, comp_name, job_name, job_type, job_location, salary_type, req_edu, req_exp, upd_date, job_desc) plus url; Traditional Chinese text is kept as returned. A deep page is slow (the site takes about 0.07 s a row from the start). sort enum: `updated_desc`, `updated_asc`, `location`, `education_desc`, `education_asc`, `salary_type_desc`, `salary_type_asc`. source enum: `all`, `full_time`, `part_time`, `104`, `1111`, `518`, `cakeresume`, `yes123`. salary_type enum: `monthly`, `daily`, `hourly`, `piecework`. special_zone enum: `teenager`, `aborigine`, `foreignspouse`, `newlife`, `woman`. posted_within enum: `today`, `3_days`, `1_week`, `2_weeks`, `1_month`. shifts enum: `any`, `day`, `evening`, `night`, `two_shifts`, `three_shifts`, `four_shifts_two_rotations`, `part_time`. employment_term enum: `short_term`, `non_short_term`. rest_days enum: `two_day_weekend`, `rotating`, `company_rules`, `scheduled`. education enum: `any`, `doctorate`, `master`, `bachelor`, `associate`, `high_school`, `junior_high`, `elementary`. experience enum: `none`, `required`. language level enum: `none`, `basic`, `fair`, `fluent`. meals and lodging enum: `provided`, `not_provided`. disability enum: `any`, `visual`, `hearing`, `balance`, `voice_speech`, `limb`, `upper_limb`, `lower_limb`, `intellectual`, `organ_function`, `facial`, `dementia`, `autism`, `chronic_mental_illness`, `multiple`, `other`, `epilepsy`, `rare_disease`, `chromosomal`, `metabolic`. friendly_items enum: `1`, `1-1`, `1-2`, `1-3`, `1-4`, `2`, `2-1`, `2-2`, `2-3`, `2-4`, `2-5`, `2-6`, `3`, `3-1`, `3-2`, `3-3`, `3-4`, `3-5`, `4`, `4-1`, `4-2`, `4-3`, `4-4`, `5`, `5-1`, `5-2`, `5-3`.
 - **Params:** `cities` (array, optional) — Repeatable 2-digit city code (taiwanjobs-codes type=location); `disability` (string, optional) — Open to a disability type (taiwanjobs-filters); `districts` (array, optional) — Repeatable 3-digit district code (taiwanjobs-codes type=location); searched within its city; `education` (array, optional) — Repeatable education level; `employment_term` (string, optional) — Short-term work; `english` (string, optional) — English level; `experience` (string, optional) — Work experience; `experience_years` (integer, optional) — Years of experience, 1-99, with experience=required; `friendly_items` (array, optional) — Repeatable family-friendly item code (taiwanjobs-filters); `hakka` (string, optional) — Hakka level; `industries` (array, optional) — Repeatable industry section letter or 5-character code (taiwanjobs-codes type=industry); `japanese` (string, optional) — Japanese level; `listed_company` (boolean, optional) — Only listed (上市上櫃) companies; `lodging` (string, optional) — Lodging; `meals` (string, optional) — Meals; `min_salary` (integer, optional) — Minimum pay in NTD for salary_type; `occupations` (array, optional) — Repeatable 6-digit occupation or 2-digit category code (taiwanjobs-codes type=occupation); `online_apply` (boolean, optional) — Only jobs that take online applications; `other_language` (string, optional) — Another language's name (with other_language_level); `other_language_level` (string, optional) — Level of other_language; `page` (integer, optional) — 1-based page, default 1; `page_size` (integer, optional) — Rows per page, 1-100, default 20; page*page_size at most 1000; `posted_within` (string, optional) — Update window; `q` (string, optional) — Keyword, up to 100 characters; `rest_days` (string, optional) — Rest-day arrangement; `salary_type` (string, optional) — Pay type; `shifts` (array, optional) — Repeatable work shift; `sort` (string, optional) — Sort, default updated_desc; `source` (string, optional) — Result tab, default all; `special_zone` (string, optional) — Special zone (專區) tag; `taiwanese` (string, optional) — Taiwanese level
 
+## Taplink (1)
+
+### `taplink_page`
+
+- **HTTP:** `GET /taplink/page`
+- **What:** Get a Taplink page. Returns one Taplink (taplink.cc) page from the data its HTML embeds: window.account (account and profile ids, nickname, profile link, language, tariff, currency, theme, avatar descriptor, products, widgets, custom domain) and window.data (the page id and every block in order, each with its block type name such as avatar, text, link or product, its options such as the link title and target value, and its stat id). Field names are Taplink's own; unmodelled fields are returned in extras. Pass the page URL or the bare nickname. A nickname that is not a page returns 404.
+- **Params:** `nickname` (string, optional) — Taplink nickname, the path of taplink.cc/{nickname}; give url or nickname; `url` (string, optional) — Taplink page URL, https://taplink.cc/{nickname}; give url or nickname
+
 ## TapTap (7)
 
 ### `taptap_app`
@@ -32500,6 +33222,224 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /target/stores`
 - **What:** Find Target stores near a location. Returns Target's physical stores near a ZIP code, a free-text "city, state", or a "latitude,longitude" pair, including each store's store_id, status, distance, phone, address, service list, time zone, and two weeks of daily opening hours. Use the returned store_id values with the store_id parameter on target-search, target-category-products, target-filter-options, and target-product.
 - **Params:** `limit` (integer, optional) — Maximum stores to return (1-20); `place` (string, **required**) — ZIP code, city/state, or latitude,longitude; `within` (integer, optional) — Search radius in miles (1-5000)
+
+## tcdb (36)
+
+### `tcdb_birthdays`
+
+- **HTTP:** `GET /tcdb/birthdays`
+- **What:** List TCDB birthdays. Lists the people with trading cards who were born on one day of the year.
+- **Params:** `day` (integer, **required**) — Day of the month 1-31; `limit` (integer, optional) — Most people to return, default 25, max 100; `month` (integer, **required**) — Month 1-12
+
+### `tcdb_card`
+
+- **HTTP:** `GET /tcdb/card`
+- **What:** Get a TCDB card. Returns one card: number, name, team, set, tags and front and back images. Give path, url, or both set_id and card_id.
+- **Params:** `card_id` (string, optional) — Numeric TCDB card id; needs set_id; `path` (string, optional) — TCDB card page path, used instead of the ids; `set_id` (string, optional) — Numeric TCDB set id; needs card_id; `url` (string, optional) — Full https://www.tcdb.com card page URL, used instead of the ids
+
+### `tcdb_card_of_the_day`
+
+- **HTTP:** `GET /tcdb/card-of-the-day`
+- **What:** List TCDB cards of the day. Lists the card TCDB featured each day, newest first, with the member's comment and image.
+- **Params:** `limit` (integer, optional) — Most cards to return, default 25, max 100; `page` (integer, optional) — Page number, default 1; 10 cards a page, newest first
+
+### `tcdb_card_prices`
+
+- **HTTP:** `GET /tcdb/card/prices`
+- **What:** List a TCDB card's price reports. Lists the prices members reported for one card, split into ungraded, graded and autographed, with the median TCDB calculates.
+- **Params:** `card_id` (string, **required**) — Numeric TCDB card id; `set_id` (string, **required**) — Numeric TCDB set id
+
+### `tcdb_card_rankings`
+
+- **HTTP:** `GET /tcdb/card-rankings`
+- **What:** Rank a person's or set's cards. Ranks the cards of one person or set by how often they won TCDB's visitor votes between two cards. Give exactly one of person_id and set_id.
+- **Params:** `page` (integer, optional) — Page number, default 1; 100 cards a page; `person_id` (string, optional) — Numeric TCDB person id; use this or set_id; `set_id` (string, optional) — Numeric TCDB set id; use this or person_id
+
+### `tcdb_card_search`
+
+- **HTTP:** `GET /tcdb/card-search`
+- **What:** Search TCDB cards by field. Finds cards in one sport by any mix of year, set name, set type, card number, person, team and note. Give at least one of them besides sport.
+- **Params:** `name` (string, optional) — Person on the card; `note` (string, optional) — Note code on the card, such as RC; `number` (string, optional) — Card number; `page` (integer, optional) — Page number, default 1; 100 cards a page; `set_name` (string, optional) — Words in the set name; `set_type` (string, optional) — Set type code for the sport, from tcdb/set-types; `sport` (string, **required**) — Sport or category; `team` (string, optional) — Team name; `year` (string, optional) — Year of the set
+
+### `tcdb_card_show`
+
+- **HTTP:** `GET /tcdb/card-show`
+- **What:** Get a card show. Returns one card show: date, hours, address, organiser's notes and website.
+- **Params:** `id` (string, **required**) — Numeric show id
+
+### `tcdb_card_shows`
+
+- **HTTP:** `GET /tcdb/card-shows`
+- **What:** List upcoming card shows. Lists upcoming trading card shows. Without a region it returns the next shows everywhere and the regions that have any.
+- **Params:** `country` (string, optional) — Country of the region; default United States; `state` (string, optional) — Region code or name from the regions field, such as CA or Ontario
+
+### `tcdb_companies`
+
+- **HTTP:** `GET /tcdb/companies`
+- **What:** List trading card companies. Lists card manufacturers with the website and other links TCDB has for each.
+- **Params:** `limit` (integer, optional) — Most companies to return, default 25, max 100
+
+### `tcdb_filter_options`
+
+- **HTTP:** `GET /tcdb/filter-options`
+- **What:** List TCDB card filter values. Lists the years, card types, teams, brands and notes that exist for one person or team. They are the values the person and team routes accept. Give exactly one of person_id and team_id.
+- **Params:** `person_id` (string, optional) — Numeric TCDB person id; use this or team_id; `set_names` (boolean, optional) — Also return every set name; can be tens of thousands of values; `team_id` (string, optional) — Numeric TCDB team id; use this or person_id
+
+### `tcdb_glossary`
+
+- **HTTP:** `GET /tcdb/glossary`
+- **What:** Look up TCDB note codes. Explains the note codes TCDB puts on cards, such as RC or AU, for one first letter or digit.
+- **Params:** `letter` (string, **required**) — First letter A-Z or digit 0-9
+
+### `tcdb_hall_of_fame`
+
+- **HTTP:** `GET /tcdb/hall-of-fame`
+- **What:** List a hall of fame's members. Lists the members of one sports hall of fame by induction year, with their TCDB person ids.
+- **Params:** `hall` (string, **required**) — Hall of fame
+
+### `tcdb_in_memoriam`
+
+- **HTTP:** `GET /tcdb/in-memoriam`
+- **What:** List people who died on TCDB. Lists people with trading cards who have died, with birth and death year and age. It covers all sports newest first, or one sport and year.
+- **Params:** `page` (integer, optional) — Page number over all sports, default 1; not with sport; `sport` (string, optional) — Only this sport; `year` (integer, optional) — 4-digit year; needs sport
+
+### `tcdb_names`
+
+- **HTTP:** `GET /tcdb/names`
+- **What:** Browse people on TCDB. Lists every person in a sport under one first letter. The letter applies to the last name or, with group_by, to the birth city, country, state or college.
+- **Params:** `group_by` (string, optional) — What the letter applies to: name, city, country, state or college; default name; `letter` (string, **required**) — First letter A-Z; `sport` (string, **required**) — Sport or category
+
+### `tcdb_person`
+
+- **HTTP:** `GET /tcdb/person`
+- **What:** List a person's TCDB cards. Returns the cards of one athlete or other person. Without filters it returns the 10 cards on the overview page; with a filter or page it returns the full matching list, 50 cards a page. Give one of id, path and url.
+- **Params:** `brand` (string, optional) — Only this brand; `card_type` (string, optional) — Only this set or card type, as a code from tcdb/filter-options, such as Y for major releases, N for inserts, P for parallels or RC for rookie cards; `id` (string, optional) — Numeric TCDB person id; required when path and url are omitted; `limit` (integer, optional) — Most cards to return, max 100; default is every card on the page; `note` (string, optional) — Only cards with this note code, such as RC or AU; `number` (string, optional) — Only this card number; `page` (integer, optional) — Page number, default 1; 50 cards a page; `path` (string, optional) — TCDB page path, used instead of id; `set_name` (string, optional) — Only sets with this name; `team` (string, optional) — Only cards for this team, as a team id from tcdb/filter-options, or NoTeam; `url` (string, optional) — Full https://www.tcdb.com page URL, used instead of id; `year` (string, optional) — Only cards of this year, written as TCDB lists it, such as 1986 or 1986-87
+
+### `tcdb_publication`
+
+- **HTTP:** `GET /tcdb/publication`
+- **What:** Get a card hobby magazine issue. Returns one magazine or price guide issue: title, date, cover image and the people on it.
+- **Params:** `id` (string, **required**) — Numeric publication id
+
+### `tcdb_publications`
+
+- **HTTP:** `GET /tcdb/publications`
+- **What:** List card hobby magazines. Lists card collecting magazines and price guides of a sport. Without a filter it returns the available years and titles; with a year or a title it returns the issues.
+- **Params:** `sport` (string, **required**) — Sport or category; `title` (string, optional) — Magazine title from the titles field; use this or year; `year` (integer, optional) — 4-digit year; use this or title
+
+### `tcdb_releases`
+
+- **HTTP:** `GET /tcdb/releases`
+- **What:** List TCDB release dates. Lists set release dates: the current calendar, or one month.
+- **Params:** `limit` (integer, optional) — Most releases to return, default 25, max 100; `month` (integer, optional) — Month 1-12; needs year; `year` (integer, optional) — 4-digit year; needs month
+
+### `tcdb_search`
+
+- **HTTP:** `GET /tcdb/search`
+- **What:** Search Trading Card Database. Searches Trading Card Database (TCDB) in one sport or category and returns the best match plus sets, people and teams, each with its id.
+- **Params:** `category` (string, optional) — Sport or category, default Baseball; `limit` (integer, optional) — Most results in each group, default 25, max 100; `q` (string, **required**) — Search text
+
+### `tcdb_set`
+
+- **HTTP:** `GET /tcdb/set`
+- **What:** Get a TCDB set. Returns one card set: title, sport, year, number of cards, rating, size, notes, and the cards previewed on its overview page. Give one of id, path and url.
+- **Params:** `id` (string, optional) — Numeric TCDB set id; required when path and url are omitted; `limit` (integer, optional) — Most cards to return, default 25, max 100; `path` (string, optional) — TCDB page path, used instead of id; `url` (string, optional) — Full https://www.tcdb.com page URL, used instead of id
+
+### `tcdb_set_checklist`
+
+- **HTTP:** `GET /tcdb/set/checklist`
+- **What:** Get a TCDB set checklist. Returns the full checklist of a set, page by page, with number, name, notes, team and printed variations. It can also return only the rookies, the hall of famers, the errors and variations, one team or one note.
+- **Params:** `note` (string, optional) — Only cards with this note code, from tcdb/set/filters; `page` (integer, optional) — Page number, default 1; 100 cards a page; `set_id` (string, **required**) — Numeric TCDB set id; `team_id` (string, optional) — Only this team, from tcdb/set/filters; `view` (string, optional) — Which cards: all, rookies, hall_of_fame or errors_variations; default all
+
+### `tcdb_set_filters`
+
+- **HTTP:** `GET /tcdb/set/filters`
+- **What:** List a TCDB set's filters. Lists the teams and the note codes that appear in a set. They are the values the set checklist accepts as team_id and note.
+- **Params:** `set_id` (string, **required**) — Numeric TCDB set id
+
+### `tcdb_set_images`
+
+- **HTTP:** `GET /tcdb/set/images`
+- **What:** List a TCDB set's packaging images. Lists the photos of a set's packs, boxes and albums, and its sell sheets and advertisements.
+- **Params:** `set_id` (string, **required**) — Numeric TCDB set id
+
+### `tcdb_set_index`
+
+- **HTTP:** `GET /tcdb/set-index`
+- **What:** List TCDB years and brands. Lists every year that has sets in a sport, and the brands whose names start with one letter or digit.
+- **Params:** `letter` (string, optional) — First letter A-Z or digit 0-9 of the brands, default A; `sport` (string, **required**) — Sport or category
+
+### `tcdb_set_inserts`
+
+- **HTTP:** `GET /tcdb/set/inserts`
+- **What:** List a TCDB set's inserts. Lists the insert, parallel and related sets of a card set, with the odds or other detail TCDB prints for each.
+- **Params:** `set_id` (string, **required**) — Numeric TCDB set id
+
+### `tcdb_set_prices`
+
+- **HTTP:** `GET /tcdb/set/prices`
+- **What:** List a TCDB set's card prices. Lists the cards of a set with the price members reported for each, ungraded and graded.
+- **Params:** `page` (integer, optional) — Page number, default 1; 100 cards a page; `set_id` (string, **required**) — Numeric TCDB set id
+
+### `tcdb_set_types`
+
+- **HTTP:** `GET /tcdb/set-types`
+- **What:** List TCDB set and card types. Lists the set type codes that card search accepts for one sport, and the extra card type codes that person and team filters use.
+- **Params:** `sport` (string, **required**) — Sport or category
+
+### `tcdb_sets`
+
+- **HTTP:** `GET /tcdb/sets`
+- **What:** List TCDB sets by year or brand. Lists the card sets of a sport for one year or one brand, with TCDB's own group for each set. Give exactly one of year and brand.
+- **Params:** `brand` (string, optional) — Brand name from tcdb/set-index; use this or year; `limit` (integer, optional) — Most sets on a page to return, default 25, max 100; `page` (integer, optional) — Page number, default 1; the page size is limit; `sport` (string, **required**) — Sport or category; `year` (string, optional) — 4-digit year; use this or brand
+
+### `tcdb_tagged`
+
+- **HTTP:** `GET /tcdb/tagged`
+- **What:** List TCDB cards by tag. Lists the cards with one tag, for all sports or one. Give one of id, path and url.
+- **Params:** `id` (string, optional) — Numeric TCDB tag id; required when path and url are omitted; `limit` (integer, optional) — Most cards to return, default 25, max 100; `page` (integer, optional) — Page number, default 1; 10 cards a page; `path` (string, optional) — TCDB page path, used instead of id; `sport` (string, optional) — Only this sport; `url` (string, optional) — Full https://www.tcdb.com page URL, used instead of id
+
+### `tcdb_tags`
+
+- **HTTP:** `GET /tcdb/tags`
+- **What:** List TCDB card tags. Lists every tag TCDB members put on cards, such as Airborne or Practice Jersey, with its id.
+- **Params:** _none_
+
+### `tcdb_team`
+
+- **HTTP:** `GET /tcdb/team`
+- **What:** List a team's TCDB cards. Returns the cards of one team. Without filters it returns the 10 cards on the overview page; with a filter or page it returns the full matching list, 50 cards a page. Give one of id, path and url.
+- **Params:** `brand` (string, optional) — Only this brand; `card_type` (string, optional) — Only this set or card type, as a code from tcdb/filter-options, such as Y for major releases, N for inserts, P for parallels or RC for rookie cards; `id` (string, optional) — Numeric TCDB team id; required when path and url are omitted; `limit` (integer, optional) — Most cards to return, max 100; default is every card on the page; `note` (string, optional) — Only cards with this note code, such as RC or AU; `number` (string, optional) — Only this card number; `page` (integer, optional) — Page number, default 1; 50 cards a page; `path` (string, optional) — TCDB page path, used instead of id; `set_name` (string, optional) — Only sets with this name; `url` (string, optional) — Full https://www.tcdb.com page URL, used instead of id; `year` (string, optional) — Only cards of this year, written as TCDB lists it, such as 1986 or 1986-87
+
+### `tcdb_team_people`
+
+- **HTTP:** `GET /tcdb/team/people`
+- **What:** List a TCDB team's people. Lists the people of one team: the current roster, everyone with a card for the team, or its hall of famers.
+- **Params:** `team_id` (string, **required**) — Numeric TCDB team id; `view` (string, optional) — Which people: roster, all or hall_of_fame; default roster; `year` (string, optional) — Only people with a card of this year, such as 1986-87; not for the roster
+
+### `tcdb_teams`
+
+- **HTTP:** `GET /tcdb/teams`
+- **What:** List TCDB teams by league. Lists every team of a sport, grouped by league.
+- **Params:** `sport` (string, **required**) — Sport or category
+
+### `tcdb_top_collectors`
+
+- **HTTP:** `GET /tcdb/top-collectors`
+- **What:** List a person's or team's collectors. Lists the TCDB members who own the most different cards of one person or team. Give exactly one of person_id and team_id.
+- **Params:** `person_id` (string, optional) — Numeric TCDB person id; use this or team_id; `team_id` (string, optional) — Numeric TCDB team id; use this or person_id
+
+### `tcdb_top_searches`
+
+- **HTTP:** `GET /tcdb/top-searches`
+- **What:** List TCDB's top searches. Lists what visitors searched for most in the last 24 hours, 7 days, 30 days or 6 months.
+- **Params:** `period` (string, optional) — 24h, 7d, 30d or 6m; default 24h
+
+### `tcdb_top_sets`
+
+- **HTTP:** `GET /tcdb/top-sets`
+- **What:** List TCDB's top-rated sets. Lists the sets members rate highest, over all sports or for one sport or brand.
+- **Params:** `brand` (string, optional) — Only this brand, from the brands field; needs sport; `limit` (integer, optional) — Most sets to return, default 25, max 100; `page` (integer, optional) — Page number, default 1; 100 sets a page; `sport` (string, optional) — Only this sport; needed with brand
 
 ## TCGplayer (9)
 
@@ -34005,7 +34945,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **What:** Get Tiffany & Co. search-box suggestions. Returns Tiffany & Co.'s own search-box suggestions (typeahead) for a partial query -- a flat list of suggested search phrases, each with its own live total result count on the product catalog. Not product data.
 - **Params:** `query` (string, **required**) — Partial search query
 
-## TikTok (69)
+## TikTok (77)
 
 ### `tiktok_category`
 
@@ -34054,6 +34994,18 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /tiktok/explore/{id}`
 - **What:** Retrieve the TikTok explore feed for a category. Returns the TikTok explore feed for a category, given its category type `id` from the category endpoint. The response has `itemList` with the videos, `hasMore` and a `cursor`. A feed that comes back empty is reported as an upstream error, not as an empty list.
 - **Params:** `id` (integer, **required**) — Category type id returned by the category endpoint
+
+### `tiktok_live_categories`
+
+- **HTTP:** `GET /tiktok/live/categories`
+- **What:** List the TikTok LIVE category drawer. Returns the category drawer of www.tiktok.com/live as the page loads it. scene 0 (default) returns every top tab (Gaming, Lifestyle and the hidden setting section) with its sub_tabs; scene 1 returns the flat Recommended categories strip. Each sub-tab carries tab_name, tab_type, rank_type, viewer_count, position and a cover_url. A sub-tab's tab_type is the tag tiktok-live-feed takes: a Gaming sub-tab with tab=gaming, a Lifestyle sub-tab with tab=lifestyle, a section sub-tab with tab=section. The games, sub-tabs and viewer counts change as streams start and end, so read them rather than hard-coding them.
+- **Params:** `scene` (integer, optional) — 0 the full category drawer, 1 the Recommended categories strip
+
+### `tiktok_live_feed`
+
+- **HTTP:** `GET /tiktok/live/feed`
+- **What:** List rooms live now on one TikTok LIVE tab. Returns one batch of live rooms for a www.tiktok.com/live tab: for_you (the default, about 20 rooms), recommended, gaming, lifestyle or section. Each data entry is passed through as TikTok's webcast feed returns it, with the room in data: id and id_str, title, owner (id, nickname, avatar, bio), user_count, stats, like_count, cover, stream_url and the room's tags; extra carries has_more and total. tag narrows a tab to one sub-tab from tiktok-live-categories: a game for gaming (omit it for all games), a lifestyle sub-tab such as chatting or fashion for lifestyle (default lifestyle) and a section such as Esports for section, where it is required. A sub-tab with nobody live returns an empty data list; a tab without a tag always has rooms. This is a refresh feed with no cursor: each call returns a fresh batch, so call again for more rooms. Use tiktok-mobile-live-room with a room id for full room detail. The Following tab is the signed-in viewer's own feed and is not offered.
+- **Params:** `tab` (string, optional) — LIVE tab; `tag` (string, optional) — Sub-tab tab_type from tiktok-live-categories (gaming, lifestyle, section)
 
 ### `tiktok_mobile_anchor_list`
 
@@ -34354,6 +35306,42 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 - **HTTP:** `GET /tiktok/search/user`
 - **What:** Search TikTok users. Searches TikTok users for `keyword`, with `cursor` (default 0) for paging. The response has `user_list` with the matching accounts, plus a `cursor` and `has_more` to continue. Pass the returned `cursor` back to fetch the next page.
 - **Params:** `cursor` (integer, optional) — Pagination cursor; `keyword` (string, **required**) — Search keyword
+
+### `tiktok_shortdrama_categories`
+
+- **HTTP:** `GET /tiktok/shortdrama/categories`
+- **What:** List the TikTok short-drama filter taxonomy. Returns the filter rows of www.tiktok.com/shortdrama exactly as the page loads them: four rows (setting/genre, characters, stories, releases), each led by its "all" option. Every value carries categoryFilterType (1 the row's all-option, 2 a tag, 3 a release window), name and starlingKey; tags carry the categoryID to pass as genre (row 1), character (row 2) or story (row 3) to tiktok-shortdrama-list, and release values carry recentDays (7 or 30) for its released parameter. This is the discovery endpoint for those filters; the set is served by TikTok and can change, so read it rather than hard-coding ids.
+- **Params:** _none_
+
+### `tiktok_shortdrama_creator`
+
+- **HTTP:** `GET /tiktok/shortdrama/creator`
+- **What:** List one page of a TikTok creator's short dramas. Returns one page of the short dramas a creator publishes, as their profile's short-drama tab loads them: a dramaList of cards (dramaID, dramaName, description, cover and zoomCover, numVideos, numWatched, totalDuration, themes, isLimitedFree, metadataLanguageCode) with a cursor and hasMore. Take sec_uid from author.user.secUid on any short-drama card, or from tiktok-profile. A creator with no short dramas returns an empty page.
+- **Params:** `count` (integer, optional) — Titles per page, 1-100; `cursor` (string, optional) — cursor from the previous page; omit for the first page; `sec_uid` (string, **required**) — Creator secUid
+
+### `tiktok_shortdrama_detail`
+
+- **HTTP:** `GET /tiktok/shortdrama/detail`
+- **What:** Get one TikTok short drama. Returns one short drama's detail card as the www.tiktok.com drama page loads it: dramaID, dramaName, description, cover and zoomCover image links, numVideos, numWatched, totalDuration, themes, isLimitedFree, metadataLanguageCode, authorUID and the creator's author object (user and stats). Take drama_id from any short-drama list. An id TikTok does not know is answered upstream with a card that echoes only the id, which is returned as not found.
+- **Params:** `drama_id` (string, **required**) — dramaID from any short-drama list
+
+### `tiktok_shortdrama_episodes`
+
+- **HTTP:** `GET /tiktok/shortdrama/episodes`
+- **What:** List one page of a TikTok short drama's episodes. Returns one page of a short drama's episodes in order, as the drama page's player loads them, with totalEpisodeCount. Each episode is the full TikTok video item passed through: id, desc, createTime, video (cover image links and duration), stats, author and a dramaInfo block with the episode's position. TikTok sends no play or download address for short-drama episodes, and width and height are 0. Image links expire after about two days. Pass cursor back unchanged to read the next page while hasMore is true. A title with no episodes (or an unknown drama_id) is returned as not found.
+- **Params:** `count` (integer, optional) — Episodes per page, 1-100; `cursor` (string, optional) — cursor from the previous page; omit for the first page; `drama_id` (string, **required**) — dramaID from any short-drama list
+
+### `tiktok_shortdrama_list`
+
+- **HTTP:** `GET /tiktok/shortdrama/list`
+- **What:** List one page of TikTok short dramas. Returns one page of the www.tiktok.com/shortdrama catalogue for one of the page's tabs: all (themeType 10, the default), trending and new (the Rankings tab's two toggles, themeType 7 and 8, which also return rankingUpdateTsp) or latest (themeType 9). Each title in dramaList is passed through as TikTok returns it: dramaID, dramaName, description, cover and zoomCover image links, numVideos, numWatched, totalDuration, themes, the isLimitedFree/labelHot/labelNew badges, authorUID and the creator's author object. genre, character and story take categoryIDs from tiktok-shortdrama-categories and narrow the all and latest tabs (an id TikTok does not know returns an empty page); released (7 or 30) narrows the all tab. The ranking tabs ignore every filter upstream, so a filter sent with them is rejected. Pass cursor back unchanged to read the next page while hasMore is true. Take a dramaID to tiktok-shortdrama-detail or tiktok-shortdrama-episodes.
+- **Params:** `character` (string, optional) — Character categoryID from tiktok-shortdrama-categories row 2 (all and latest tabs); `count` (integer, optional) — Titles per page, 1-100; `cursor` (string, optional) — cursor from the previous page; omit for the first page; `genre` (string, optional) — Setting/genre categoryID from tiktok-shortdrama-categories row 1 (all and latest tabs); `released` (integer, optional) — Release window in days (all tab); `story` (string, optional) — Story categoryID from tiktok-shortdrama-categories row 3 (all and latest tabs); `tab` (string, optional) — Catalogue tab
+
+### `tiktok_shortdrama_recommendations`
+
+- **HTTP:** `GET /tiktok/shortdrama/recommendations`
+- **What:** List the short dramas TikTok recommends next to one title. Returns the "more like this" list the drama page shows beside one title: a dramaList of cards in the same shape as tiktok-shortdrama-list. TikTok requires both the title's dramaID and its creator's authorUID (both are on every card), so pass the pair from the same card. There is no cursor: the upstream returns one list.
+- **Params:** `author_uid` (string, **required**) — authorUID from the same card; `drama_id` (string, **required**) — dramaID from any short-drama list
 
 ### `tiktok_top_ads_analysis`
 
@@ -35834,7 +36822,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `usptoppubs_search`
 
 - **HTTP:** `GET /usptoppubs/search`
-- **What:** Search USPTO's own patent full-text search index. Searches USPTO Patent Public Search's full-text index of granted patents and published applications, returning bibliographic results (title, applicant/assignee, inventors, filing and publication dates, application number, IPC/CPC classifications, page count). q accepts USPTO's full Advanced Search query syntax -- field-specific search (e.g. battery.ti., Microsoft.as.), date ranges (@pd>=20200101<=20241231), boolean and proximity operators, and wildcards -- see the markdown doc for the full field-code table and syntax reference.
+- **What:** Search USPTO's own patent full-text search index. Searches USPTO Patent Public Search's full-text index of granted patents and published applications, returning bibliographic results (title, applicant/assignee, inventors, filing and publication dates, application number, IPC/CPC classifications, page count). q accepts USPTO's full Advanced Search query syntax -- field-specific search (e.g. battery.ti., Microsoft.as.), date ranges (@pd>=20200101<=20241231), boolean and proximity operators, and wildcards. Two or more plain words find documents with all of them in one paragraph, best match first; every other query is sent as written, newest first -- see the markdown doc for the full field-code table and syntax reference.
 - **Params:** `databases` (string, optional) — Comma-separated subset of databases to search. Allowed values: US-PGPUB, USPAT, USOCR. Defaults to all three; `num` (integer, optional) — Results to return, default 20, max 100; `page` (integer, optional) — Results page, 0-indexed, default 0; `q` (string, **required**) — Search query text -- accepts USPTO's full Advanced Search (BRS) query syntax: field codes, date ranges, boolean/proximity operators, wildcards
 
 ## Vanguard (5)
@@ -36786,7 +37774,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /wallapop/search`
 - **What:** Search Wallapop public listings. Returns one page of public Wallapop listing cards with title, price, currency, images, coarse location, taxonomy, shipping state, and a public item URL. q is a free-text search. latitude and longitude are required caller-provided coordinates because Wallapop otherwise infers location from the server's network location. category_id accepts any ID returned by /wallapop/categories, including descendants. sort is one of closest, most_relevance, newest, price_low_to_high, or price_high_to_low. When category_id is supplied, discover condition values from /wallapop/filters; categories can add values beyond the base set. Use /wallapop/filter-options for remote filter values. Pass next_cursor back as cursor by itself to fetch the next page.
-- **Params:** `category_id` (integer, optional) — Any live search taxonomy ID from /wallapop/categories; `condition` (string, optional) — Repeatable or comma-separated condition values. With category_id, use the current values from /wallapop/filters; without category_id, base values are new, as_good_as_new, good, fair, and has_given_it_all.; `cursor` (string, optional) — Opaque next_cursor returned by a previous response. Use it alone, without initial search parameters.; `distance_in_km` (integer, optional) — Maximum distance from the supplied coordinates, 0 through 1000 km; `filter` (array, optional) — Repeatable category-specific key:value pair discovered from /wallapop/filters, e.g. brand:BMW, color:Black, has_warranty:true, storage_capacity:128gb, item_language:english, or fashion_size:3,4. For remote values use IDs returned by /wallapop/filter-options.; `is_shippable` (string, optional) — Pass true to limit to shipping-capable listings; omit to include all. false is rejected because Wallapop ignores it.; `latitude` (number, **required**) — Caller-provided search latitude, -90 through 90; `longitude` (number, **required**) — Caller-provided search longitude, -180 through 180; `max_price` (number, optional) — Maximum sale price; `min_price` (number, optional) — Minimum sale price; `q` (string, **required**) — Free-text listing search, 2 to 200 characters; `sort` (string, optional) — Wallapop sort order; `time_filter` (string, optional) — Listing date window
+- **Params:** `category_id` (integer, optional) — Any live search taxonomy ID from /wallapop/categories; `condition` (string, optional) — Repeatable or comma-separated condition values. With category_id, use the current values from /wallapop/filters; without category_id, base values are new, as_good_as_new, good, fair, and has_given_it_all.; `cursor` (string, optional) — Opaque next_cursor returned by a previous response. Use it alone: a request that also sends any search parameter is rejected.; `distance_in_km` (integer, optional) — Maximum distance from the supplied coordinates, 0 through 1000 km; `filter` (array, optional) — Repeatable category-specific key:value pair discovered from /wallapop/filters, e.g. brand:BMW, color:Black, has_warranty:true, storage_capacity:128gb, item_language:english, or fashion_size:3,4. For remote values use IDs returned by /wallapop/filter-options.; `is_shippable` (string, optional) — Pass true to limit to shipping-capable listings; omit to include all. false is rejected because Wallapop ignores it.; `latitude` (number, optional) — Caller-provided search latitude, -90 through 90. Required for a new search; omit with cursor.; `longitude` (number, optional) — Caller-provided search longitude, -180 through 180. Required for a new search; omit with cursor.; `max_price` (number, optional) — Maximum sale price; `min_price` (number, optional) — Minimum sale price; `q` (string, optional) — Free-text listing search, 2 to 200 characters. Required for a new search; omit with cursor.; `sort` (string, optional) — Wallapop sort order; `time_filter` (string, optional) — Listing date window
 
 ### `wallapop_seller`
 
@@ -37207,8 +38195,8 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `whatnot_browse`
 
 - **HTTP:** `GET /whatnot/browse`
-- **What:** Browse Whatnot live shows by category. Returns the live and upcoming shows currently listed under a Whatnot category: seller, title, status, start time, thumbnail, and tags.
-- **Params:** `category` (string, **required**) — Whatnot category slug. See GET /whatnot/categories for the full list.
+- **What:** Browse Whatnot live shows by category. Returns the live and upcoming shows listed under a Whatnot category, live shows first: seller, title, status, start time, viewers, country, currency, thumbnail and tags. Set `country` to list only shows shipped from one country, for example `GB`; without it most non-US shows are left out. Page on with `next_cursor`, passed back as `cursor`.
+- **Params:** `category` (string, **required**) — Whatnot category slug. See GET /whatnot/categories for the full list.; `country` (string, optional) — Only shows shipped from this country; `cursor` (string, optional) — next_cursor from the previous page, with the same category and country; `limit` (integer, optional) — Shows per page, 1 to 50
 
 ### `whatnot_categories`
 
@@ -37219,8 +38207,8 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `whatnot_live`
 
 - **HTTP:** `GET /whatnot/live/{id}`
-- **What:** Get a Whatnot live show's current shop feed. Returns a Whatnot live show's current shop feed: every product, auction, and giveaway listing currently visible in the show, each with its seller's rating.
-- **Params:** `id` (string, **required**) — Whatnot live show id, e.g. from a browse result's id field
+- **What:** Get a Whatnot live show's current shop feed. Returns a Whatnot live show's current shop feed: the show itself, its product, auction and giveaway listings, and its breaks with each spot's team or player name and whether it is sold. Prices are asking or starting prices: Whatnot does not show bids or final prices without an account.
+- **Params:** `cursor` (string, optional) — next_cursor from the previous page of this show's products; `id` (string, **required**) — Whatnot live show id, e.g. from a browse result's id field
 
 ### `whatnot_seller`
 
@@ -37813,8 +38801,8 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `xiaohongshu_explore`
 
 - **HTTP:** `GET /xiaohongshu/explore`
-- **What:** Anonymous Xiaohongshu explore/channel feed. Returns one page of the anonymous Xiaohongshu explore feed as normalized note cards: note id, a note_url carrying its short-lived xsec_token, type, title, cover image, like count, a public author card, and the site that produced the cards. Omit channel_id for the upstream default recommendation feed; use channel_id with an id from the channels list returned by this endpoint for a category feed. The upstream serves one server-rendered page per channel (typically 20-35 cards) and has no credential-free cursor, so there is no pagination. Search, user profiles, comments, and note detail without a feed token are not available on this anonymous surface. The xsec_token in note_url is short-lived; call /xiaohongshu/note promptly with the returned note_url, and re-run this endpoint for a fresh token when it expires. The mainland site serves its feed only to mainland-China network regions and redirects everyone else to its international sibling, so source chooses which site answers: mainland (default) reads only the mainland feed and reports that regional redirect as an upstream 503; international reads only the international feed; auto reads the mainland feed and falls back to the international one only when that regional redirect is the reason it failed. The response's source field always names the site that actually answered, and the two sites are different corpora with no shared notes, so a caller that needs mainland cards must not accept source=rednote. International cards carry https://www.rednote.com/discovery/item/<id> note_urls, which /xiaohongshu/note does not accept; read them with /rednote/note.
-- **Params:** `channel_id` (string, optional) — Optional explore channel id from the channels list in a previous response. Unknown values are rejected; omit for the default feed.; `source` (string, optional) — Which site answers: mainland (default), international, or auto (mainland, falling back to international only on the regional redirect). Response source always names the site that answered.
+- **What:** Anonymous Xiaohongshu explore/channel feed. Returns one page of the anonymous Xiaohongshu explore feed as normalized note cards: note id, a note_url carrying its short-lived xsec_token, type, title, cover image, like count, a public author card, and the site that produced the cards. Omit channel_id for the upstream default recommendation feed; use channel_id with an id from the channels list returned by this endpoint for a category feed. The upstream serves one server-rendered page per channel (typically 20-35 cards) and has no credential-free cursor, so there is no pagination. Search, user profiles, comments, and note detail without a feed token are not available on this anonymous surface. The xsec_token in note_url is short-lived; call /xiaohongshu/note promptly with the returned note_url, and re-run this endpoint for a fresh token when it expires. The mainland site serves its feed only to mainland-China network regions and redirects everyone else to its international sibling, so source chooses which site answers: auto (default) reads the mainland feed and falls back to the international one only when that regional redirect is the reason it failed; mainland reads only the mainland feed and reports the redirect as an upstream 503; international reads only the international feed. The response's source field always names the site that actually answered, and the two sites are different corpora with no shared notes, so a caller that needs mainland cards must send source=mainland or reject source=rednote. International cards carry https://www.rednote.com/discovery/item/<id> note_urls, which /xiaohongshu/note does not accept; read them with /rednote/note.
+- **Params:** `channel_id` (string, optional) — Optional explore channel id from the channels list in a previous response. Unknown values are rejected; omit for the default feed.; `source` (string, optional) — Which site answers: auto (default: mainland, falling back to international only on the regional redirect), mainland, or international. Response source always names the site that answered.
 
 ### `xiaohongshu_note`
 
@@ -39076,7 +40064,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 
 - **HTTP:** `GET /yuyutei/search`
 - **What:** Search Yuyu-tei card prices. Searches one game's selling (sell) or buy-back (buy) price list and returns each card's name, rarity, collector number, yen price, previous price, stock, set, page and image URL (image URL only, no image bytes). One call returns everything the site returns, at most 600 cards (truncated says so) with no paging, so narrow with set, rarity or filter. The site matches Japanese text only. Give at least one of q, set, rarity, card_type, filter, in_stock, sale_only or a price range. Rarity, card type, set and filter values are checked against the game's live form (see sets and filters). condition=damaged searches the sell list's damaged stock, with sort and a price range.
-- **Params:** `card_type` (string, optional) — Card type from filters (cannot be combined with several rarities, filter, word_type or damaged); `condition` (string, optional) — Card condition; damaged is sell list only; `filter` (array, optional) — Attribute filter field:value from filters, for example colors[]:赤 or atk_min:2000; repeat for several; `game` (string, **required**) — Game code; `in_stock` (boolean, optional) — Only items in stock (sell list, normal condition); `list` (string, optional) — Price list; `max_price` (integer, optional) — Damaged only: highest price in yen; `min_price` (integer, optional) — Damaged only: lowest price in yen; `q` (string, optional) — Japanese keyword, 1-100 characters; `rarity` (array, optional) — Rarity from filters; repeat for several (at most 30); `sale_only` (boolean, optional) — Only special-price items (sell list); `set` (array, optional) — Set code from sets; repeat for several sets (at most 30); `sort` (integer, optional) — Damaged only: 1 price high to low, 2 price low to high, 3 earliest arrival, 4 latest arrival; `word_type` (string, optional) — What q is matched against, from filters word_types (name, text, ...)
+- **Params:** `card_type` (string, optional) — Card type from filters (cannot be combined with several rarities, filter, word_type or damaged); `condition` (string, optional) — Card condition; damaged is sell list only; `filter` (array, optional) — Attribute filter field:value from filters, for example colors[]:赤 or atk_min:2000; repeat for several; `game` (string, **required**) — Game code; `in_stock` (boolean, optional) — Only items in stock (sell list, normal condition); `list` (string, optional) — Price list; `max_price` (integer, optional) — Damaged only: highest price in yen; `min_price` (integer, optional) — Damaged only: lowest price in yen; `q` (string, optional) — Japanese keyword, 1-100 characters; `rarity` (array, optional) — Rarity from filters; repeat for several (at most 30); `sale_only` (boolean, optional) — Only special-price items (sell list); `set` (array, optional) — Set code from sets; repeat for several sets (at most 30); `sort` (integer, optional) — Damaged only: 1 price high to low, 2 price low to high, 3 newest arrival first, 4 oldest arrival first (inside each rarity section; the arrival time is not shown, so cards that arrived together keep the site order); `word_type` (string, optional) — What q is matched against, from filters word_types (name, text, ...)
 
 ### `yuyutei_set`
 

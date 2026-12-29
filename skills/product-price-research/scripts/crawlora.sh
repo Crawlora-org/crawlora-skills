@@ -83,7 +83,10 @@ case "$path" in
   /aliexpress/trending-searches) route_allowed=true ;;
   /amazon/charts) route_allowed=true ;;
   /amazon/charts/categories) route_allowed=true ;;
+  /amazon/deals) route_allowed=true ;;
   /amazon/search) route_allowed=true ;;
+  /amazon/search/departments) route_allowed=true ;;
+  /amazon/search/filters) route_allowed=true ;;
   /bestbuy/brands) route_allowed=true ;;
   /bestbuy/categories) route_allowed=true ;;
   /bestbuy/categories/trending) route_allowed=true ;;
@@ -122,6 +125,12 @@ case "$path" in
   /cvs/category) route_allowed=true ;;
   /cvs/search) route_allowed=true ;;
   /cvs/store-locator) route_allowed=true ;;
+  /ebay/app/deals) route_allowed=true ;;
+  /ebay/app/item-media) route_allowed=true ;;
+  /ebay/app/search) route_allowed=true ;;
+  /ebay/app/status) route_allowed=true ;;
+  /ebay/app/taxonomy) route_allowed=true ;;
+  /ebay/autosuggest) route_allowed=true ;;
   /ebay/live/streams) route_allowed=true ;;
   /ebay/live/streams/batch) route_allowed=true ;;
   /ebay/search) route_allowed=true ;;
@@ -282,6 +291,9 @@ esac
 if [ "$route_allowed" = false ]; then
   route_regexes=(
   '^/amazon/product/[^/]+$'
+  '^/amazon/product/[^/]+/offers$'
+  '^/amazon/seller/[^/]+$'
+  '^/amazon/seller/[^/]+/feedback$'
   '^/amazon/suggest/[^/]+$'
   '^/costco/product/[^/]+$'
   '^/costco/product/[^/]+/availability$'
@@ -364,8 +376,14 @@ route_method_regexes=(
   '^GET:/aliexpress/trending-searches$'
   '^GET:/amazon/charts$'
   '^GET:/amazon/charts/categories$'
+  '^GET:/amazon/deals$'
   '^GET:/amazon/product/[^/]+$'
+  '^GET:/amazon/product/[^/]+/offers$'
   '^GET:/amazon/search$'
+  '^GET:/amazon/search/departments$'
+  '^GET:/amazon/search/filters$'
+  '^GET:/amazon/seller/[^/]+$'
+  '^GET:/amazon/seller/[^/]+/feedback$'
   '^GET:/amazon/suggest/[^/]+$'
   '^GET:/bestbuy/brands$'
   '^GET:/bestbuy/categories$'
@@ -410,6 +428,12 @@ route_method_regexes=(
   '^GET:/cvs/product/[^/]+$'
   '^GET:/cvs/search$'
   '^GET:/cvs/store-locator$'
+  '^GET:/ebay/app/deals$'
+  '^GET:/ebay/app/item-media$'
+  '^GET:/ebay/app/search$'
+  '^GET:/ebay/app/status$'
+  '^GET:/ebay/app/taxonomy$'
+  '^GET:/ebay/autosuggest$'
   '^GET:/ebay/item/[^/]+$'
   '^GET:/ebay/live/streams$'
   '^GET:/ebay/live/streams/[^/]+$'
