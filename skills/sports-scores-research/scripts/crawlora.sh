@@ -340,8 +340,6 @@ case "$path" in
   /sportskeeda/wiki-activity) route_allowed=true ;;
   /sportskeeda/wiki-article) route_allowed=true ;;
   /sportskeeda/wiki-categories) route_allowed=true ;;
-  /sportskeeda/wiki-contributors) route_allowed=true ;;
-  /sportskeeda/wiki-issues) route_allowed=true ;;
   /sportskeeda/wiki-options) route_allowed=true ;;
   /sportskeeda/wiki-pages) route_allowed=true ;;
   /sportskeeda/wiki-summary) route_allowed=true ;;
