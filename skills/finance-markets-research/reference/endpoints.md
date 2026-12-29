@@ -201,7 +201,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `yahoo_finance_ticker_quote`
 
 - **HTTP:** `GET /yahoo-finance/ticker/{symbol}/quote`
-- **What:** Yahoo Finance ticker quote. Returns fast quote fields for one Yahoo Finance `symbol` such as `AAPL`, for example `regularMarketPrice`, in a `quotes` list alongside the requested `symbols`. The symbol is the only input.
+- **What:** Retrieve quick Yahoo Finance quote fields for one symbol such as AAPL. Returns the requested symbols and a quotes array with available fields such as regularMarketPrice. Use yahoo_finance_ticker_history for historical price rows.
 - **Params:** `symbol` (string, **required**) — Yahoo Finance symbol such as AAPL
 
 ### `yahoo_finance_ticker_sec_filings`
@@ -257,7 +257,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `sec_company_search`
 
 - **HTTP:** `GET /sec/company/search`
-- **What:** Resolve a ticker or company name to EDGAR companies. Resolves a ticker symbol or company-name query to SEC EDGAR companies (CIK, ticker, name).
+- **What:** Find SEC EDGAR company identifiers by ticker symbol or company-name query `q`. Returns matching companies with CIK, ticker, and name. `limit` defaults to 10 and supports up to 100 matches. Use the CIK with sec_company_submissions to retrieve filing history.
 - **Params:** `limit` (integer, optional) — Max matches, default 10, max 100; `q` (string, **required**) — Ticker symbol or company name
 
 ### `sec_company_submissions`
@@ -363,7 +363,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `coingecko_exchange`
 
 - **HTTP:** `GET /coingecko/exchange/{id}`
-- **What:** CoinGecko exchange detail. Returns profile stats and market rows from a CoinGecko exchange page. This endpoint supports the documented `vs_currency` enum.
+- **What:** Get a single CoinGecko exchange profile and its market rows using an exchange id such as binance. Select vs_currency for the quote currency and limit to control rows, default and maximum 100. Use coingecko_exchanges to discover exchange IDs and coingecko_coin to look up an asset instead.
 - **Params:** `id` (string, **required**) — CoinGecko exchange id such as binance; `limit` (integer, optional) — Rows to return, default 100, max 100; `vs_currency` (string, optional) — Quote currency
 
 ### `coingecko_exchanges`
@@ -399,7 +399,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `coingecko_markets`
 
 - **HTTP:** `GET /coingecko/markets`
-- **What:** CoinGecko markets. Returns cryptocurrency market rows from CoinGecko. This endpoint supports the documented `vs_currency` enum and is not intended for real-time trading.
+- **What:** Browse CoinGecko's cryptocurrency market snapshots. Returns coin IDs and symbols plus rank, price, market cap, 24-hour volume, and price changes when available. `page` starts at 1, `limit` defaults to 100 and caps at 100, and `vs_currency` selects a supported quote currency such as usd. Use coingecko_coin when you need details for one coin.
 - **Params:** `limit` (integer, optional) — Rows to return, default 100, max 100; `page` (integer, optional) — Page number, default 1; `vs_currency` (string, optional) — Quote currency
 
 ### `coingecko_new_coins`

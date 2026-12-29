@@ -79,5 +79,5 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `itchio_tags`
 
 - **HTTP:** `GET /itchio/tags/{classification}`
-- **What:** Get native itch.io picker options. Reads public itch.io catalog metadata without account keys, purchases or creator administration.
+- **What:** Get the public itch.io tag picker for one website classification, such as games, tools or game-assets. Returns the source picker options with names, facets, URLs and primary markers, preserving additional source fields. Use the options to discover catalog filters. The picker also accepts free-form creator tags.
 - **Params:** `classification` (string, **required**) — Website catalog context

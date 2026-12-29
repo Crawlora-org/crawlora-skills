@@ -103,7 +103,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `sportskeeda_guessing_game_entities`
 
 - **HTTP:** `GET /sportskeeda/guessing-game-entities`
-- **What:** List players for a Sportskeeda guessing game. Returns the live public entity list used by a discovered player-guessing game, including the game-specific team, position, and profile fields.
+- **What:** Read the public participant list behind one Sportskeeda player guessing game. Pass the host-free `slug` from sportskeeda_guessing_games for WWE Brainbuster or NFL Gridle. Returns the current player or entity list with the names and game-specific teams, positions, and profile attributes published for that game.
 - **Params:** `slug` (string, **required**) — Discovered host-free game page path
 
 ### `sportskeeda_guessing_games`

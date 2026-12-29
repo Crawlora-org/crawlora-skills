@@ -43,7 +43,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `shopify_product_recommendations`
 
 - **HTTP:** `GET /shopify/products/{handle}/recommendations`
-- **What:** List Shopify product recommendations. Returns recommended products from Shopify's product recommendations.
+- **What:** Get public Shopify product recommendations for a seed handle on the storefront specified by url. The intent is related by default or complementary by request. Returns normalized product recommendations, up to 20, with a default of 10. Use shopify_product to look up the seed product on the same storefront.
 - **Params:** `handle` (string, **required**) — Product handle; `intent` (string, optional) — Recommendation intent. Allowed values: related, complementary; `limit` (integer, optional) — Maximum products, defaults to 10 and supports up to 20; `url` (string, **required**) — Shopify storefront URL
 
 ### `shopify_products`
@@ -73,7 +73,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `shopify_store`
 
 - **HTTP:** `GET /shopify/store`
-- **What:** Get Shopify store metadata. Resolves a public Shopify storefront and returns its metadata.
+- **What:** Resolve a public Shopify storefront from its full HTTP or HTTPS `url`. Returns the requested and resolved storefront URLs plus store name, currency, country, and published catalog counts when exposed. For product records use shopify_products, or shopify_product for a known product handle.
 - **Params:** `url` (string, **required**) — Shopify storefront URL
 
 ## Allbirds (11)
@@ -383,7 +383,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `fashionnova_product_recommendations`
 
 - **HTTP:** `GET /fashionnova/products/{handle}/recommendations`
-- **What:** List Fashion Nova product recommendations. Returns recommended products for one Fashion Nova (https://www.fashionnova.com) product handle. The storefront URL is fixed server-side.
+- **What:** Find public Fashion Nova storefront recommendations for a seed product handle. Select related or complementary intent and return up to 20 products, default 10. Returns normalized recommended products. Use fashionnova_product or fashionnova_products to find seed handles, and shopify_product_recommendations for a different Shopify storefront.
 - **Params:** `handle` (string, **required**) — Product handle; `intent` (string, optional) — Recommendation intent. Allowed values: related, complementary; `limit` (integer, optional) — Maximum products, defaults to 10 and supports up to 20
 
 ### `fashionnova_products`
@@ -563,7 +563,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `kyliecosmetics_product_recommendations`
 
 - **HTTP:** `GET /kyliecosmetics/products/{handle}/recommendations`
-- **What:** List Kylie Cosmetics product recommendations. Returns recommended products for one Kylie Cosmetics (https://www.kyliecosmetics.com) product handle. The storefront URL is fixed server-side.
+- **What:** Get Kylie Cosmetics recommendations for an existing product `handle`. Returns normalized product listings for the selected `intent` (related by default or complementary). `limit` defaults to 10 and caps at 20. Use kyliecosmetics_product for the source product or kyliecosmetics_products to browse the storefront catalog.
 - **Params:** `handle` (string, **required**) — Product handle; `intent` (string, optional) — Recommendation intent. Allowed values: related, complementary; `limit` (integer, optional) — Maximum products, defaults to 10 and supports up to 20
 
 ### `kyliecosmetics_products`

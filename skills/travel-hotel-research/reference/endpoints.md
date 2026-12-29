@@ -91,7 +91,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `expedia_properties_filters`
 
 - **HTTP:** `POST /expedia/properties/filters`
-- **What:** Expedia search filters. Returns the sort and filter facets (amenities, star rating, neighborhood, nightly price range, sort options) available for a Stays search.
+- **What:** Discover the filters and sort choices Expedia displays for a stays search. In `option`, provide a destination and check-in and check-out dates as YYYY-MM-DD, with checkout after check-in. Optional adults, rooms, currency, and locale refine the search context. Returns sections of filter options and price-range bounds. Use expedia_properties_search to retrieve property cards for the same stay.
 - **Params:** `option` (object, **required**) — Property filters payload
 - **REST body:** Send the value of the MCP argument `option` directly as the JSON body; do not wrap it in a `option` property.
 
@@ -183,7 +183,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `tripadvisor_place`
 
 - **HTTP:** `GET /tripadvisor/place`
-- **What:** Get TripAdvisor place. Returns a rich TripAdvisor place profile.
+- **What:** Look up one public Tripadvisor place by its page URL or location id. Returns a normalized profile with the listing type, title, address, rating, review count, photos and type-specific details when available. Supports places such as destinations, attractions, bookable tours, restaurants and hotels. Use tripadvisor_hotels for hotel discovery.
 - **Params:** `id` (string, optional) — TripAdvisor location id fallback; `url` (string, optional) — TripAdvisor place URL
 
 ### `tripadvisor_reviews`

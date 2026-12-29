@@ -495,7 +495,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `tiktok_top_ads_suggestions`
 
 - **HTTP:** `GET /tiktok/top-ads/suggestions`
-- **What:** Retrieve TikTok Top Ads suggestions. Returns Top Ads search suggestions from TikTok Creative Center. `count` is the maximum number of suggestions (default 50) and `scenario` picks the suggestion scenario id (default 1). The `query` list can be empty for the default scenario.
+- **What:** Get suggested search terms from TikTok Creative Center Top Ads. Set count to cap suggestions, default 50, and scenario to select the suggestion context, default 1. Returns suggested strings in query, which can be empty. Use tiktok_top_ads_list to find matching ads or tiktok_top_ads_recommend for related ads when you have a material ID.
 - **Params:** `count` (integer, optional) — Maximum number of suggestions to return; `scenario` (integer, optional) — Suggestion scenario id
 
 ### `tiktok_trending`
@@ -583,7 +583,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `bluesky_follows`
 
 - **HTTP:** `GET /bluesky/follows`
-- **What:** Accounts a Bluesky account follows. Returns a page of the accounts a Bluesky account follows.
+- **What:** List the accounts a Bluesky actor follows. Pass `actor` as a handle such as bsky.app or a DID. Returns the subject account, followed account profiles, and a cursor when more results are available. Set `limit` from 1 to 100 and reuse the response `cursor` for the next page. Use bluesky_followers to look up who follows the actor.
 - **Params:** `actor` (string, **required**) — A handle (e.g. bsky.app) or DID; `cursor` (string, optional) — Pagination cursor from a previous response's cursor field; `limit` (integer, optional) — Page size, 1-100
 
 ### `bluesky_post_likes`
@@ -619,7 +619,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `bluesky_profile`
 
 - **HTTP:** `GET /bluesky/profile`
-- **What:** A Bluesky account's full public profile. Returns a Bluesky account's public profile: display name, description, avatar/banner images, and follower/follows/posts counts.
+- **What:** Retrieve one public Bluesky account profile by actor handle or DID. Returns identity and profile fields, such as display name, bio and avatar, plus follower, following and post counts where available. Use bluesky_search_actors to discover accounts, bluesky_author_feed for their posts or bluesky_followers and bluesky_follows for their relationships.
 - **Params:** `actor` (string, **required**) — A handle (e.g. bsky.app) or DID (e.g. did:plc:z72i7hdynmk6r22z27h6tvur)
 
 ### `bluesky_search_actors`

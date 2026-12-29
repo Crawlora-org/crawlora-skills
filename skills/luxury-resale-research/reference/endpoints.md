@@ -787,7 +787,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `vestiaire_suggest`
 
 - **HTTP:** `GET /vestiaire/suggest`
-- **What:** Vestiaire Collective search-box autocomplete. Returns Vestiaire Collective's own search-box autocomplete suggestions for a partial query: matching brands plus completed search phrases. Public data, sourced from Vestiaire Collective's own search-suggestions service.
+- **What:** Autocomplete a partial search-box query `q` on Vestiaire Collective. Returns matching brands with their IDs and completed search phrases. Pass a brand ID as `brand_id` or use a completed phrase in vestiaire_search to look up product listings. A valid query can return empty suggestions.
 - **Params:** `q` (string, **required**) — Partial search query to autocomplete
 
 ## YOOX (4)

@@ -25,7 +25,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `spotify_albums_search`
 
 - **HTTP:** `GET /spotify/albums/search`
-- **What:** Search Spotify albums. Returns Spotify album search results for a search term. Caller-supplied Spotify bearer or client tokens are not required.
+- **What:** Search Spotify album metadata by q. Use offset and limit to paginate, with limit clamped to 1–50. Optional flags request pre-release and other context where available. Returns album search results without requiring a Spotify token. Use spotify_tracks_search for tracks.
 - **Params:** `include_album_pre_releases` (boolean, optional) — Include album pre-release results; `include_audiobooks` (boolean, optional) — Include audiobook context where available; `include_authors` (boolean, optional) — Include authors; `include_episode_content_ratings_v2` (boolean, optional) — Include Spotify episode content ratings v2; `include_pre_releases` (boolean, optional) — Include pre-release results; `limit` (integer, optional) — Album result limit, clamped to 1-50; `number_of_top_results` (integer, optional) — Top result limit, clamped to 1-50; `offset` (integer, optional) — Search offset; `q` (string, **required**) — Search term
 
 ### `spotify_artist`
@@ -115,7 +115,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `spotify_playlists_search`
 
 - **HTTP:** `GET /spotify/playlists/search`
-- **What:** Search Spotify playlists. Returns Spotify playlist search results for a search term. Caller-supplied Spotify bearer or client tokens are not required.
+- **What:** Search Spotify playlists by keyword `q`. Returns playlist matches with Spotify URIs, titles, and links when available, plus a deduplicated cross-entity results view. Use `offset` for paging, `limit` for playlist matches (default 10), and `number_of_top_results` for top matches (default 5). Both limits cap at 50. Use spotify_search for broader catalog results across entity types.
 - **Params:** `include_album_pre_releases` (boolean, optional) — Include album pre-release results; `include_audiobooks` (boolean, optional) — Include audiobook context where available; `include_authors` (boolean, optional) — Include authors; `include_episode_content_ratings_v2` (boolean, optional) — Include Spotify episode content ratings v2; `include_pre_releases` (boolean, optional) — Include pre-release results; `limit` (integer, optional) — Playlist result limit, clamped to 1-50; `number_of_top_results` (integer, optional) — Top result limit, clamped to 1-50; `offset` (integer, optional) — Search offset; `q` (string, **required**) — Search term
 
 ### `spotify_popular_by_country`

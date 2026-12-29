@@ -121,7 +121,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `mlb_statcast_arm_strength`
 
 - **HTTP:** `GET /mlb/statcast-arm-strength`
-- **What:** Get Baseball Savant Arm Strength leaderboard data. Returns the player or team Arm Strength leaderboard with verified year, team, position metric, minimum throws, local sort, and pagination filters. The player detail route returns individual throw records.
+- **What:** Get Baseball Savant Statcast arm-strength leaderboard rows for players or teams. Filter by season, team, position metric, and minimum number of throws. Use `sort`, `sort_dir`, zero-based `offset`, and `limit` (1–500) to select rows. Returns throw counts and arm-strength metrics when published. Use mlb_statcast_arm_strength_player for individual throws or mlb_statcast_arm_value for the run-value leaderboard.
 - **Params:** `limit` (integer, optional) — Rows per page (1-500); `min_throws` (string, optional) — Minimum throws; `offset` (integer, optional) — Zero-based row offset; `position` (string, optional) — Position metric; `sort` (string, optional) — Local sort field; `sort_dir` (string, optional) — Sort direction; `team_id` (string, optional) — MLB team id; `type` (string, optional) — Leaderboard row type; `year` (string, optional) — Season or all years
 
 ### `mlb_statcast_arm_strength_player`

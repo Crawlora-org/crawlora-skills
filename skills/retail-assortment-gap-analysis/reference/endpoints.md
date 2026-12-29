@@ -37,7 +37,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `shopify_store`
 
 - **HTTP:** `GET /shopify/store`
-- **What:** Get Shopify store metadata. Resolves a public Shopify storefront and returns its metadata.
+- **What:** Resolve a public Shopify storefront from its full HTTP or HTTPS `url`. Returns the requested and resolved storefront URLs plus store name, currency, country, and published catalog counts when exposed. For product records use shopify_products, or shopify_product for a known product handle.
 - **Params:** `url` (string, **required**) — Shopify storefront URL
 
 ## Target (3)

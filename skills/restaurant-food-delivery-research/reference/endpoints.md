@@ -93,13 +93,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `yelp_business_menu`
 
 - **HTTP:** `GET /yelp/business/{id}/menu`
-- **What:** Get Yelp business menu. Fetches menu items for a Yelp business.
+- **What:** Read a Yelp business menu by `id`, using the alias or encoded business ID from yelp_search. Returns item names, descriptions, listed prices, review counts, and photos when present. An empty list indicates no menu items on file. Use yelp_business for the business profile or yelp_business_reviews for customer reviews.
 - **Params:** `id` (string, **required**) — Yelp business alias or encoded id
 
 ### `yelp_business_photos`
 
 - **HTTP:** `GET /yelp/business/{id}/photos`
-- **What:** Get Yelp business photos. Fetches the photo gallery for a Yelp business.
+- **What:** Get the public Yelp photo gallery for a business alias or encoded ID. Set limit from 1 to 50 and use offset for subsequent pages. Returns total, pagination and photo entries with URLs, captions, dimensions and timestamps where available. Use yelp_business_reviews for review text or yelp_business_menu for menu data.
 - **Params:** `id` (string, **required**) — Yelp business alias or encoded id; `limit` (integer, optional) — Max photos to return, 1-50; `offset` (integer, optional) — Pagination offset
 
 ### `yelp_business_review_highlights`
@@ -111,7 +111,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `yelp_business_reviews`
 
 - **HTTP:** `GET /yelp/business/{id}/reviews`
-- **What:** Get Yelp business reviews. Fetches reviews for a Yelp business.
+- **What:** Read individual Yelp reviews for one business. Pass the business alias or encoded ID as `id`, obtainable from yelp_search. Returns review text, ratings, language, authors, and share URLs when present. Use `limit` (1–50, default 20) and `offset` to page through reviews. For the aggregate rating and business profile, use yelp_business.
 - **Params:** `id` (string, **required**) — Yelp business alias or encoded id; `limit` (integer, optional) — Max reviews to return, 1-50; `offset` (integer, optional) — Pagination offset
 
 ### `yelp_business_reviews_search`
@@ -129,7 +129,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `yelp_search`
 
 - **HTTP:** `GET /yelp/search`
-- **What:** Search Yelp businesses. Searches Yelp businesses for a term and location.
+- **What:** Find Yelp businesses by `term` and `location` (neighborhood, city, state, or ZIP code). Returns business IDs, names, categories, addresses, coordinates, photos, ratings, and review counts where available. `limit` defaults to 20 and caps at 50. Use `offset` for another result window. Pass a returned business ID to yelp_business for details or yelp_business_reviews for review text.
 - **Params:** `limit` (integer, optional) — Max results to return, 1-50; `location` (string, **required**) — Neighborhood, city, state, or zip code; `offset` (integer, optional) — Pagination offset; `term` (string, **required**) — Search term
 
 ## UberEats (5)
@@ -1069,7 +1069,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `papajohns_allergens`
 
 - **HTTP:** `GET /papajohns/allergens`
-- **What:** Get Papa John's full allergen guide. Returns Papa John's complete published item x allergen matrix (crusts, sauces, cheeses, meats, veggies, and more), grouped by section, each item flagged for peanut, tree nut, egg, milk, wheat, soy, fish, shellfish, and sesame content.
+- **What:** Get Papa John's published allergen guide in one call, with no inputs. Returns the full item-by-allergen matrix grouped by menu section, including crusts, sauces, cheeses, meats and vegetables. Each row carries source flags for peanut, tree nut, egg, milk, wheat, soy, fish, shellfish and sesame.
 - **Params:** _none_
 
 ### `papajohns_colombia_menu`

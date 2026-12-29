@@ -6349,7 +6349,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `timeslive_news`
 
 - **HTTP:** `GET /timeslive/news`
-- **What:** Get TimesLIVE top stories. Returns current TimesLIVE stories, including section-specific headlines. Article access can vary by story.
+- **What:** Get current headline metadata from the South African TimesLIVE top-stories feed. Takes no arguments and returns items with headlines, links, summaries, publication times, and bylines when available. Use timeslive_headlines with a section from timeslive_sections for coverage of that section, or send a story URL to timeslive_article for its body.
 - **Params:** _none_
 
 ### `timeslive_sections`

@@ -268,7 +268,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `google_trends_explore`
 
 - **HTTP:** `POST /google/trends/explore`
-- **What:** Google Trends explore data. Returns Google Trends keyword analytics: interest over time, interest by region, related queries, and related topics when available.
+- **What:** Compare relative Google Trends search interest for one to five distinct keywords. Pass keywords inside request and optionally choose geography, time range, search type and category. Returns available interest-over-time, regional interest, related-query and related-topic data together. Use google_trends_explore_interest_over_time when you need only the timeline.
 - **Params:** `request` (object, **required**) — Explore request
 - **REST body:** Send the value of the MCP argument `request` directly as the JSON body; do not wrap it in a `request` property.
 

@@ -29,7 +29,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `sec_company_search`
 
 - **HTTP:** `GET /sec/company/search`
-- **What:** Resolve a ticker or company name to EDGAR companies. Resolves a ticker symbol or company-name query to SEC EDGAR companies (CIK, ticker, name).
+- **What:** Find SEC EDGAR company identifiers by ticker symbol or company-name query `q`. Returns matching companies with CIK, ticker, and name. `limit` defaults to 10 and supports up to 100 matches. Use the CIK with sec_company_submissions to retrieve filing history.
 - **Params:** `limit` (integer, optional) — Max matches, default 10, max 100; `q` (string, **required**) — Ticker symbol or company name
 
 ### `sec_company_submissions`
