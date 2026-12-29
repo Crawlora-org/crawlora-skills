@@ -25,7 +25,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `anime_character_search`
 
 - **HTTP:** `GET /anime/character/search`
-- **What:** Search anime & manga characters. Searches anime and manga characters by name. Returns character summaries (name, native name, image, favourites), paginated.
+- **What:** Search public AniList anime and manga characters by name, such as Frieren. Returns paginated character IDs, names, native names, images and favorite counts where available. Page numbering starts at 1. per_page defaults to 10 and supports up to 50. Use anime_character with a returned ID for the detailed profile.
 - **Params:** `page` (integer, optional) — 1-based page number, default 1; `per_page` (integer, optional) — Results per page, default 10, max 50; `query` (string, **required**) — Search text
 
 ### `anime_rankings`

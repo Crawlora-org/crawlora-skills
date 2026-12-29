@@ -74,5 +74,5 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `yelp_search`
 
 - **HTTP:** `GET /yelp/search`
-- **What:** Search Yelp businesses. Searches Yelp businesses for a term and location.
+- **What:** Find Yelp businesses by `term` and `location` (neighborhood, city, state, or ZIP code). Returns business IDs, names, categories, addresses, coordinates, photos, ratings, and review counts where available. `limit` defaults to 20 and caps at 50. Use `offset` for another result window. Pass a returned business ID to yelp_business for details or yelp_business_reviews for review text.
 - **Params:** `limit` (integer, optional) — Max results to return, 1-50; `location` (string, **required**) — Neighborhood, city, state, or zip code; `offset` (integer, optional) — Pagination offset; `term` (string, **required**) — Search term

@@ -67,7 +67,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `shop_app_search`
 
 - **HTTP:** `GET /shop-app/search`
-- **What:** Search Shop.app products. Searches Shop.app product results. Limit defaults to 20 and accepts values up to 50.
+- **What:** Find Shop.app products by keyword `query`. Returns result groups and product cards with product and variant IDs, titles, URLs, shops, and prices. `limit` defaults to 20 and caps at 50. `in_stock` defaults to true and `on_sale` to false. The compatibility flag `deep_search` leaves results unchanged. Use shop_app_product to inspect a selected product.
 - **Params:** `deep_search` (boolean, optional) — Accepted for compatibility; Shop.app no longer offers a separate deep search mode, so results are unchanged; `in_stock` (boolean, optional) — Request in-stock products; `limit` (integer, optional) — Maximum products, defaults to 20 and supports up to 50; `on_sale` (boolean, optional) — Request sale products; `query` (string, **required**) — Search query
 
 ### `shop_app_shop`

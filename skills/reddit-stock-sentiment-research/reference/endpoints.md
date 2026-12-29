@@ -37,7 +37,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `yahoo_finance_ticker_quote`
 
 - **HTTP:** `GET /yahoo-finance/ticker/{symbol}/quote`
-- **What:** Yahoo Finance ticker quote. Returns fast quote fields for one Yahoo Finance `symbol` such as `AAPL`, for example `regularMarketPrice`, in a `quotes` list alongside the requested `symbols`. The symbol is the only input.
+- **What:** Retrieve quick Yahoo Finance quote fields for one symbol such as AAPL. Returns the requested symbols and a quotes array with available fields such as regularMarketPrice. Use yahoo_finance_ticker_history for historical price rows.
 - **Params:** `symbol` (string, **required**) — Yahoo Finance symbol such as AAPL
 
 ## Reddit (4)

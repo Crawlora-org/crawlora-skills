@@ -79,7 +79,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `appstore_search`
 
 - **HTTP:** `GET /appstore/search`
-- **What:** Search the App Store. Returns App Store search results for a term. Set `ids_only=true` to return only app IDs. `platform` enum: `phone`, `pad`, `mac`.
+- **What:** Search Apple's App Store by `term`, with optional country and language. Choose the phone, pad, or mac catalog. Returns app records or track IDs only when `ids_only` is true. `num` defaults to 50 and `page` starts at 1. Pages slice Apple's first 200 results. Use appstore_suggest for autocomplete or appstore_app to look up a known track ID.
 - **Params:** `country` (string, optional) — Two-letter storefront country code; `ids_only` (boolean, optional) — Return only app IDs; `lang` (string, optional) — Result language tag; `num` (integer, optional) — Number of apps per page; `page` (integer, optional) — Search page number (1-based); `platform` (string, optional) — App Store catalog to search: phone, pad, mac; `term` (string, **required**) — Search term
 
 ### `appstore_similar`

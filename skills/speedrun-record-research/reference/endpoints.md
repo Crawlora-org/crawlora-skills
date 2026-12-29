@@ -43,7 +43,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `speedrun_level_categories`
 
 - **HTTP:** `GET /speedrun/levels/{id}/categories`
-- **What:** Get Speedrun level categories. Returns complete native level categories and context. Use game/category/level discovery IDs, not mutable abbreviations. Metadata embeds preserve their native wrappers; account/profile embeds are excluded. Records count places and preserve ties, empty boards and native pagination. Variable resources return every applicable value and its source scope.
+- **What:** List the per-level categories for an opaque Speedrun.com level id from speedrun_levels. Returns category IDs, names, types, rules and miscellaneous flags, with optional game or variables embeds. Filter by miscellaneous, including explicit false, or sort by name, miscellaneous or pos. Pass the category ID to speedrun_level_leaderboard to query a specific board.
 - **Params:** `direction` (string, optional) — Native order direction; `embed` (array, optional) — Native metadata embeds, comma-separated; `id` (string, **required**) — Native level ID, opaque alphanumeric; `miscellaneous` (boolean, optional) — Select source miscellaneous flag, preserving explicit false; `orderby` (string, optional) — Native contextual order
 
 ### `speedrun_level_leaderboard`
@@ -55,13 +55,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `speedrun_level_variables`
 
 - **HTTP:** `GET /speedrun/levels/{id}/variables`
-- **What:** Get Speedrun level variables. Returns complete native level variables and context. Use game/category/level discovery IDs, not mutable abbreviations. Metadata embeds preserve their native wrappers; account/profile embeds are excluded. Records count places and preserve ties, empty boards and native pagination. Variable resources return every applicable value and its source scope.
+- **What:** List the variables that apply to an opaque Speedrun.com level id from speedrun_levels. Returns variable IDs, scopes, mandatory and user-defined flags and every source value ID and label. Supports the game embed and native ordering. Use this to build filters for speedrun_level_leaderboard, or call speedrun_category_variables for variables in one category.
 - **Params:** `direction` (string, optional) — Native order direction; `embed` (array, optional) — Native metadata embeds, comma-separated; `id` (string, **required**) — Native level ID, opaque alphanumeric; `orderby` (string, optional) — Native contextual order
 
 ### `speedrun_levels`
 
 - **HTTP:** `GET /speedrun/games/{id}/levels`
-- **What:** Get native game levels. Reads anonymous Speedrun.com v1 metadata and preserves native opaque identifiers, run context and pagination. Source attribution: Speedrun.com.
+- **What:** List Speedrun.com levels for an opaque game `id` from speedrun_games. Returns the site's level IDs, names, URLs, and links for stages used by per-level categories and leaderboards. Sort by name or native position (pos), choose asc or desc, and optionally embed categories or variables.
 - **Params:** `direction` (string, optional) — Native order direction; `embed` (array, optional) — Metadata embeds; `id` (string, **required**) — Native opaque alphanumeric game ID; `orderby` (string, optional) — Native level order
 
 ### `speedrun_run`

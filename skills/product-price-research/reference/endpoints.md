@@ -210,7 +210,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `shopify_product_recommendations`
 
 - **HTTP:** `GET /shopify/products/{handle}/recommendations`
-- **What:** List Shopify product recommendations. Returns recommended products from Shopify's product recommendations.
+- **What:** Get public Shopify product recommendations for a seed handle on the storefront specified by url. The intent is related by default or complementary by request. Returns normalized product recommendations, up to 20, with a default of 10. Use shopify_product to look up the seed product on the same storefront.
 - **Params:** `handle` (string, **required**) — Product handle; `intent` (string, optional) — Recommendation intent. Allowed values: related, complementary; `limit` (integer, optional) — Maximum products, defaults to 10 and supports up to 20; `url` (string, **required**) — Shopify storefront URL
 
 ### `shopify_products`
@@ -240,7 +240,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `shopify_store`
 
 - **HTTP:** `GET /shopify/store`
-- **What:** Get Shopify store metadata. Resolves a public Shopify storefront and returns its metadata.
+- **What:** Resolve a public Shopify storefront from its full HTTP or HTTPS `url`. Returns the requested and resolved storefront URLs plus store name, currency, country, and published catalog counts when exposed. For product records use shopify_products, or shopify_product for a known product handle.
 - **Params:** `url` (string, **required**) — Shopify storefront URL
 
 ## Shop.app (16)
@@ -302,7 +302,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `shop_app_search`
 
 - **HTTP:** `GET /shop-app/search`
-- **What:** Search Shop.app products. Searches Shop.app product results. Limit defaults to 20 and accepts values up to 50.
+- **What:** Find Shop.app products by keyword `query`. Returns result groups and product cards with product and variant IDs, titles, URLs, shops, and prices. `limit` defaults to 20 and caps at 50. `in_stock` defaults to true and `on_sale` to false. The compatibility flag `deep_search` leaves results unchanged. Use shop_app_product to inspect a selected product.
 - **Params:** `deep_search` (boolean, optional) — Accepted for compatibility; Shop.app no longer offers a separate deep search mode, so results are unchanged; `in_stock` (boolean, optional) — Request in-stock products; `limit` (integer, optional) — Maximum products, defaults to 20 and supports up to 50; `on_sale` (boolean, optional) — Request sale products; `query` (string, **required**) — Search query
 
 ### `shop_app_shop`

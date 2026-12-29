@@ -13,7 +13,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `polymarket_event_detail`
 
 - **HTTP:** `GET /polymarket/event/{slug}`
-- **What:** Get Polymarket event detail. Returns one Polymarket event. This endpoint does not require a Polymarket user token, wallet signature, cookies, or personal account authentication.
+- **What:** Look up one public Polymarket event by its `slug`, such as world-cup-winner. Returns the event ID, title, status, published metrics, and nested market summaries where available. Find event slugs with polymarket_search or polymarket_events. Use polymarket_market_detail when you need a single market rather than the enclosing event.
 - **Params:** `slug` (string, **required**) — Polymarket event slug
 
 ### `polymarket_market_detail`
@@ -25,7 +25,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `polymarket_search`
 
 - **HTTP:** `GET /polymarket/search`
-- **What:** Search Polymarket events. Searches Polymarket and returns event results. The `status` enum accepts `open`, `closed`, and `all`; the `sort` enum accepts `relevance`, `volume24hr`, `volume`, `liquidity`, and `endDate`.
+- **What:** Find public Polymarket events by keyword `q`. Returns matching events and their nested markets, with optional tag or profile matches. `status` defaults to open and also accepts closed or all. Sort by relevance, volume24hr, volume, liquidity, or endDate. `limit` defaults to 10 and caps at 50. Use polymarket_event_detail to retrieve a selected event by slug.
 - **Params:** `ascending` (boolean, optional) — Sort ascending when true; `include_profiles` (boolean, optional) — Include matching profiles; `include_tags` (boolean, optional) — Include matching tags; `limit` (integer, optional) — Maximum events, defaults to 10 and supports up to 50; `q` (string, **required**) — Search query; `sort` (string, optional) — Search sort; `status` (string, optional) — Event status filter
 
 ### `polymarket_token_midpoint`
@@ -89,7 +89,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `metaculus_question_forecast_history`
 
 - **HTTP:** `GET /metaculus/question/{id}/forecast-history`
-- **What:** Metaculus question forecast history. Returns public aggregation forecast history points for one Metaculus question. The `method` enum accepts `recency_weighted`, `unweighted`, and `single_aggregation`.
+- **What:** Read the public aggregate forecast timeline for a Metaculus question or post `id`. Returns timestamp bounds, forecaster counts, and center and interval values for each point. `method` defaults to recency_weighted and also accepts unweighted or single_aggregation. `max_points` selects up to 2,000 recent points (default 500). Use metaculus_question_forecasts for the current aggregate.
 - **Params:** `id` (string, **required**) — Metaculus question or post id; `max_points` (integer, optional) — Maximum history points to return, default 500, max 2000; `method` (string, optional) — Aggregation method
 
 ### `metaculus_question_forecasts`
@@ -113,5 +113,5 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `metaculus_questions`
 
 - **HTTP:** `GET /metaculus/questions`
-- **What:** Metaculus questions. Returns Metaculus question rows. The endpoint fails closed, returning an error instead of partial data, when the source responds with an authenticated-only response or a challenge page.
+- **What:** Discover forecasting questions from the public Metaculus feed, optionally filtered by topic slug. Returns public question records and available aggregate forecast fields. limit defaults to 10 and supports up to 25. Source challenges or authentication-only pages produce an upstream error. Use metaculus_category_questions for a category feed or metaculus_question for one question.
 - **Params:** `limit` (integer, optional) — Rows to return, default 10, max 25; `topic` (string, optional) — Optional Metaculus topic slug

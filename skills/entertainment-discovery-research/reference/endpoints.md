@@ -237,13 +237,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `justwatch_new`
 
 - **HTTP:** `GET /justwatch/new`
-- **What:** Get new JustWatch titles. Returns newly available movies and shows. Type accepts only `all`, `movie`, or `show`; limit defaults to 20 and clamps to 50.
+- **What:** List newly available JustWatch movies and shows in a regional catalog. Returns title IDs, names, years, and paths. `country` and `language` default to US and en. `type` is all, movie, or show, and `limit` defaults to 20 and caps at 50. Use justwatch_popular to browse by popularity or justwatch_search to find a title by name.
 - **Params:** `country` (string, optional) — Two-letter country code; `language` (string, optional) — Two-letter language code; `limit` (integer, optional) — Maximum results, defaults to 20 and clamps to 50; `type` (string, optional) — Title type: all, movie, show
 
 ### `justwatch_popular`
 
 - **HTTP:** `GET /justwatch/popular`
-- **What:** Get popular JustWatch titles. Returns popular movies and shows. Type accepts only `all`, `movie`, or `show`; limit defaults to 20 and clamps to 50.
+- **What:** Browse popular JustWatch movies and shows in a regional catalog. Returns title IDs, names, years, paths, and compact streaming offers when available. `country` defaults to US, `language` to en, and `type` accepts all, movie, or show. `limit` defaults to 20 and caps at 50. Pass the returned `next_cursor` as `cursor` to continue. Use justwatch_new for recently added titles.
 - **Params:** `country` (string, optional) — Two-letter country code; `cursor` (string, optional) — Opaque next_cursor from the prior response; omit for the first page; `language` (string, optional) — Two-letter language code; `limit` (integer, optional) — Maximum results, defaults to 20 and clamps to 50; `type` (string, optional) — Title type: all, movie, show
 
 ### `justwatch_provider_titles`
@@ -261,7 +261,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `justwatch_search`
 
 - **HTTP:** `GET /justwatch/search`
-- **What:** Search JustWatch titles. Searches JustWatch titles. Country must be a two-letter ISO code such as `US`; language must be a two-letter code such as `en`.
+- **What:** Find movies and series on JustWatch by title text in query. Set country and language with two-letter codes such as US and en to localize results. Limit defaults to 10 and is capped at 25. Returns matching title cards with streaming offers where available. Use justwatch_discover, justwatch_popular or justwatch_new to browse catalogs without a title query.
 - **Params:** `country` (string, optional) — Two-letter country code; `language` (string, optional) — Two-letter language code; `limit` (integer, optional) — Maximum results, defaults to 10 and clamps to 25; `query` (string, **required**) — Search query
 
 ### `justwatch_season_by_id`

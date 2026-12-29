@@ -31,7 +31,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `justwatch_search`
 
 - **HTTP:** `GET /justwatch/search`
-- **What:** Search JustWatch titles. Searches JustWatch titles. Country must be a two-letter ISO code such as `US`; language must be a two-letter code such as `en`.
+- **What:** Find movies and series on JustWatch by title text in query. Set country and language with two-letter codes such as US and en to localize results. Limit defaults to 10 and is capped at 25. Returns matching title cards with streaming offers where available. Use justwatch_discover, justwatch_popular or justwatch_new to browse catalogs without a title query.
 - **Params:** `country` (string, optional) — Two-letter country code; `language` (string, optional) — Two-letter language code; `limit` (integer, optional) — Maximum results, defaults to 10 and clamps to 25; `query` (string, **required**) — Search query
 
 ### `justwatch_season_episodes`

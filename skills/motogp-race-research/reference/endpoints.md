@@ -31,7 +31,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `motogp_circuit_records`
 
 - **HTTP:** `GET /motogp/circuit-records`
-- **What:** Get native circuit record metadata. Reads anonymous native result metadata. Result UUID namespaces and source report/record variants are preserved.
+- **What:** Get MotoGP records for one circuit UUID, which is available in the circuit context of motogp_events. Returns circuit identity and records by racing class, including fastest lap, top speed, best pole, circuit record, most wins, and most poles when published. Use motogp_event_files for report links from a specific event and class.
 - **Params:** `circuit_uuid` (string, **required**) — Result UUID from the corresponding discovery resource
 
 ### `motogp_circuit_wins`
@@ -43,7 +43,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `motogp_classifications`
 
 - **HTTP:** `GET /motogp/classifications`
-- **What:** Get a native MotoGP session classification. Reads anonymous MotoGP results metadata using the result UUID namespace. Historical categories and test events retain their native source fields.
+- **What:** Get the rider classification for one MotoGP session. Pass session_uuid from motogp_sessions and set test=true for a test session, default false. Returns native position, rider, team, bike, timing and status fields as supplied for that session type. A historical session can have an empty classification. Use motogp_world_standings for championship standings.
 - **Params:** `session_uuid` (string, **required**) — Result UUID from the corresponding discovery resource; `test` (boolean, optional) — Native test-session flag; defaults to false
 
 ### `motogp_content_categories`
@@ -79,13 +79,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `motogp_event_files`
 
 - **HTTP:** `GET /motogp/event-files`
-- **What:** Get native event and category report links. Reads anonymous native result metadata. Result UUID namespaces and source report/record variants are preserved.
+- **What:** List MotoGP result report links for a specific event and racing class. Pass `event_uuid` from motogp_events and `category_uuid` from motogp_categories. Returns the event/category report map with native filenames, menu positions, and URLs for published results reports. Use motogp_circuit_records for circuit records.
 - **Params:** `category_uuid` (string, **required**) — Result UUID from the corresponding discovery resource; `event_uuid` (string, **required**) — Result UUID from the corresponding discovery resource
 
 ### `motogp_events`
 
 - **HTTP:** `GET /motogp/events`
-- **What:** List native season events. Reads anonymous MotoGP results metadata using the result UUID namespace. Historical categories and test events retain their native source fields.
+- **What:** List MotoGP events for a result season using season_uuid from motogp_seasons. Returns native event UUIDs, names, circuits, dates, test flags and report metadata. The optional is_finished selector distinguishes omission, true and false. True also includes the current weekend. Use returned event UUIDs in motogp_categories, motogp_sessions and motogp_event_files.
 - **Params:** `is_finished` (boolean, optional) — Native selector; omitted, true and false are distinct; true also includes the current weekend; `season_uuid` (string, **required**) — Result UUID from the corresponding discovery resource
 
 ### `motogp_latest_session`
@@ -139,7 +139,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `motogp_standings_files`
 
 - **HTTP:** `GET /motogp/standings-files`
-- **What:** Get native standings report links. Reads anonymous native result metadata. Result UUID namespaces and source report/record variants are preserved.
+- **What:** List published MotoGP standings report links for a season and category. Pass season_uuid from motogp_seasons and category_uuid from motogp_categories. Returns native riders_results and riders_championship link groups, preserving empty URLs. Use motogp_world_standings for standings values. The linked reports themselves are outside this response.
 - **Params:** `category_uuid` (string, **required**) — Result UUID from the corresponding discovery resource; `season_uuid` (string, **required**) — Result UUID from the corresponding discovery resource
 
 ### `motogp_starting_grid`

@@ -970,7 +970,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `anime_character_search`
 
 - **HTTP:** `GET /anime/character/search`
-- **What:** Search anime & manga characters. Searches anime and manga characters by name. Returns character summaries (name, native name, image, favourites), paginated.
+- **What:** Search public AniList anime and manga characters by name, such as Frieren. Returns paginated character IDs, names, native names, images and favorite counts where available. Page numbering starts at 1. per_page defaults to 10 and supports up to 50. Use anime_character with a returned ID for the detailed profile.
 - **Params:** `page` (integer, optional) — 1-based page number, default 1; `per_page` (integer, optional) — Results per page, default 10, max 50; `query` (string, **required**) — Search text
 
 ### `anime_rankings`
@@ -1390,7 +1390,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `appstore_search`
 
 - **HTTP:** `GET /appstore/search`
-- **What:** Search the App Store. Returns App Store search results for a term. Set `ids_only=true` to return only app IDs. `platform` enum: `phone`, `pad`, `mac`.
+- **What:** Search Apple's App Store by `term`, with optional country and language. Choose the phone, pad, or mac catalog. Returns app records or track IDs only when `ids_only` is true. `num` defaults to 50 and `page` starts at 1. Pages slice Apple's first 200 results. Use appstore_suggest for autocomplete or appstore_app to look up a known track ID.
 - **Params:** `country` (string, optional) — Two-letter storefront country code; `ids_only` (boolean, optional) — Return only app IDs; `lang` (string, optional) — Result language tag; `num` (integer, optional) — Number of apps per page; `page` (integer, optional) — Search page number (1-based); `platform` (string, optional) — App Store catalog to search: phone, pad, mac; `term` (string, **required**) — Search term
 
 ### `appstore_similar`
@@ -2873,7 +2873,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `bluesky_follows`
 
 - **HTTP:** `GET /bluesky/follows`
-- **What:** Accounts a Bluesky account follows. Returns a page of the accounts a Bluesky account follows.
+- **What:** List the accounts a Bluesky actor follows. Pass `actor` as a handle such as bsky.app or a DID. Returns the subject account, followed account profiles, and a cursor when more results are available. Set `limit` from 1 to 100 and reuse the response `cursor` for the next page. Use bluesky_followers to look up who follows the actor.
 - **Params:** `actor` (string, **required**) — A handle (e.g. bsky.app) or DID; `cursor` (string, optional) — Pagination cursor from a previous response's cursor field; `limit` (integer, optional) — Page size, 1-100
 
 ### `bluesky_post_likes`
@@ -2909,7 +2909,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `bluesky_profile`
 
 - **HTTP:** `GET /bluesky/profile`
-- **What:** A Bluesky account's full public profile. Returns a Bluesky account's public profile: display name, description, avatar/banner images, and follower/follows/posts counts.
+- **What:** Retrieve one public Bluesky account profile by actor handle or DID. Returns identity and profile fields, such as display name, bio and avatar, plus follower, following and post counts where available. Use bluesky_search_actors to discover accounts, bluesky_author_feed for their posts or bluesky_followers and bluesky_follows for their relationships.
 - **Params:** `actor` (string, **required**) — A handle (e.g. bsky.app) or DID (e.g. did:plc:z72i7hdynmk6r22z27h6tvur)
 
 ### `bluesky_search_actors`
@@ -4343,13 +4343,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `chesscom_match_live_board`
 
 - **HTTP:** `GET /chesscom/live-match/{id}/{board}`
-- **What:** Get a live team match board. Returns source game and score data for one board of a caller-selected live team match. This standalone service is not affiliated with Chess.com. Do not use these results for AI model training or dataset creation.
+- **What:** Get one Live Chess team match board by positive numeric match `id` and `board` number. Returns board scores and game records with players, FEN, PGN, time control, and game URLs when available. Use chesscom_match_live for the full match overview or chesscom_match_board for a Daily Chess board. Independent of Chess.com. Results may not be used for AI model training or dataset creation.
 - **Params:** `board` (integer, **required**) — Source board number; `id` (integer, **required**) — Positive Chess.com live team match ID
 
 ### `chesscom_player_clubs`
 
 - **HTTP:** `GET /chesscom/player/{username}/clubs`
-- **What:** Get a player’s public clubs. Returns the public club records Chess.com lists for one caller-selected player. This standalone service is not affiliated with Chess.com. Do not use these results for AI model training or dataset creation.
+- **What:** List the public Chess.com clubs a player belongs to by username. Returns membership rows with club names, API IDs, club URLs, icons and available join and activity times. Use the final segment of a club URL with chesscom_club_profile, chesscom_club_members or chesscom_club_matches. This service is independent of Chess.com. Use of results for AI training or dataset creation is prohibited.
 - **Params:** `username` (string, **required**) — Chess.com username
 
 ### `chesscom_player_game_archives`
@@ -4385,7 +4385,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `chesscom_player_live_games`
 
 - **HTTP:** `GET /chesscom/player/{username}/games/live/{base_time}/{increment}`
-- **What:** Get live games by time control. Returns one source-native finished live-game archive for the caller-selected player and base-time/increment pair. This standalone service is not affiliated with Chess.com. Do not use these results for AI model training or dataset creation.
+- **What:** List completed Chess.com live games for one player and time control. Pass username, base_time and increment in seconds, such as 180 and 2 for 3|2. Returns source game entries with available ratings, results, accuracy, ECO, FEN, PGN and game URLs. Use chesscom_player_game_month to browse monthly archives. This service is independent of Chess.com. Use of results for AI training or dataset creation is prohibited.
 - **Params:** `base_time` (integer, **required**) — Base time in seconds; `increment` (integer, **required**) — Increment in seconds; `username` (string, **required**) — Chess.com username
 
 ### `chesscom_player_matches`
@@ -4445,7 +4445,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `chesscom_tournament_round`
 
 - **HTTP:** `GET /chesscom/tournament/{slug}/{round}`
-- **What:** Get a tournament round. Returns source participant and group data for one caller-selected tournament round. This standalone service is not affiliated with Chess.com. Do not use these results for AI model training or dataset creation.
+- **What:** Read one Chess.com tournament round by tournament `slug` and positive `round` number. Returns the round's players and group URLs. Use chesscom_tournament for tournament settings or the round list, and chesscom_tournament_round_group for games and points in a selected group. Independent of Chess.com. Results may not be used for AI model training or dataset creation.
 - **Params:** `round` (integer, **required**) — Source round number; `slug` (string, **required**) — Chess.com tournament URL ID
 
 ### `chesscom_tournament_round_group`
@@ -5151,7 +5151,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `coingecko_exchange`
 
 - **HTTP:** `GET /coingecko/exchange/{id}`
-- **What:** CoinGecko exchange detail. Returns profile stats and market rows from a CoinGecko exchange page. This endpoint supports the documented `vs_currency` enum.
+- **What:** Get a single CoinGecko exchange profile and its market rows using an exchange id such as binance. Select vs_currency for the quote currency and limit to control rows, default and maximum 100. Use coingecko_exchanges to discover exchange IDs and coingecko_coin to look up an asset instead.
 - **Params:** `id` (string, **required**) — CoinGecko exchange id such as binance; `limit` (integer, optional) — Rows to return, default 100, max 100; `vs_currency` (string, optional) — Quote currency
 
 ### `coingecko_exchanges`
@@ -5187,7 +5187,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `coingecko_markets`
 
 - **HTTP:** `GET /coingecko/markets`
-- **What:** CoinGecko markets. Returns cryptocurrency market rows from CoinGecko. This endpoint supports the documented `vs_currency` enum and is not intended for real-time trading.
+- **What:** Browse CoinGecko's cryptocurrency market snapshots. Returns coin IDs and symbols plus rank, price, market cap, 24-hour volume, and price changes when available. `page` starts at 1, `limit` defaults to 100 and caps at 100, and `vs_currency` selects a supported quote currency such as usd. Use coingecko_coin when you need details for one coin.
 - **Params:** `limit` (integer, optional) — Rows to return, default 100, max 100; `page` (integer, optional) — Page number, default 1; `vs_currency` (string, optional) — Quote currency
 
 ### `coingecko_new_coins`
@@ -6292,7 +6292,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `cricinfo_stats`
 
 - **HTTP:** `GET /cricinfo/stats`
-- **What:** Query Cricinfo Statsguru. Returns a bounded Statsguru table. `class` must be one of `1`, `2`, `3`, `4`, `5`, `6`, `8`, `9`, `10`, `11`, `12`, `20`, `21`, `22`, or `23`; `type` must be one of `batting`, `bowling`, `fielding`, `allround`, `fow`, `team`, `official`, or `aggregate`; `view` may be `innings`, `match`, `series`, `ground`, `host`, `opposition`, `year`, or `season`.
+- **What:** Query Cricinfo Statsguru for a bounded statistical table. Pass a match class and statistic type, such as class=1 and type=batting, and optionally narrow by numeric player, team, opposition, ground or host IDs, season or date span. Select a view or sort and set limit from 1 to 100. Returns source column headers and normalized rows for the selected view.
 - **Params:** `class` (integer, **required**) — Statsguru match-class. Allowed values: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 20, 21, 22, 23; `ground` (string, optional) — Numeric ground identifier; `host` (string, optional) — Numeric host-country identifier; `limit` (integer, optional) — Maximum rows returned, from 1 to 100; `opposition` (string, optional) — Numeric opposition team identifier; `orderby` (string, optional) — Statsguru sort column; `orderby_desc` (boolean, optional) — Sort descending when true; `player` (string, optional) — Numeric Cricinfo player identifier; `season` (string, optional) — Season formatted as YYYY or YYYY/YY; `span_max` (string, optional) — Statsguru ending date; `span_min` (string, optional) — Statsguru starting date; `team` (string, optional) — Numeric Cricinfo team identifier; `type` (string, **required**) — Statsguru statistic family; `view` (string, optional) — Statsguru table view
 
 ### `cricinfo_story`
@@ -7042,7 +7042,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `defillama_fee_summary`
 
 - **HTTP:** `GET /defillama/summary/fees/{slug}`
-- **What:** One protocol's fee and revenue summary. Returns one protocol's fee and revenue summary from the keyless /summary/fees/{protocol} API.
+- **What:** Get a single DeFiLlama protocol's fees and revenue summary by its slug. Optionally select data_type, such as dailyFees, dailyRevenue or dailyHoldersRevenue. Returns available period totals including 24-hour, 7-day and all-time values, with methodology and audit fields. Use defillama_fees to discover protocol slugs or compare protocols.
 - **Params:** `data_type` (string, optional) — Fee metric; `slug` (string, **required**) — DefiLlama protocol slug
 
 ### `defillama_fees`
@@ -7264,25 +7264,25 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `dexscreener_pair`
 
 - **HTTP:** `GET /dexscreener/pairs/{chain_id}/{pair_id}`
-- **What:** Get DEX Screener pairs. Returns pair market data for one chain and one to 30 comma-separated pair identifiers from DEX Screener's public API.
+- **What:** Get market records for one to 30 DEX Screener trading pairs on a single `chain_id`. Supply the pair addresses as a comma-separated `pair_id` string. Results include pair identity, tokens, and prices, volume, or liquidity when published. Use dexscreener_search to find pair addresses or dexscreener_token_pairs when you only know the token address.
 - **Params:** `chain_id` (string, **required**) — DEX Screener chain id; `pair_id` (string, **required**) — One to 30 comma-separated pair identifiers on the selected chain
 
 ### `dexscreener_search`
 
 - **HTTP:** `GET /dexscreener/search`
-- **What:** Search DEX Screener pairs. Returns the pair matches from DEX Screener's public market-data search API.
+- **What:** Search DEX Screener's public market pairs using a token name, symbol, token address or pair address of at least two characters. Returns matching pairs with their chain, exchange, token and available trading metrics. An empty list is valid. Use dexscreener_pair for a known chain and pair or dexscreener_token_pairs to list pairs for a specific token.
 - **Params:** `q` (string, **required**) — Token name, symbol, address, or pair address; at least 2 characters
 
 ### `dexscreener_token_boosts`
 
 - **HTTP:** `GET /dexscreener/token-boosts`
-- **What:** List DEX Screener boosted tokens. Returns the latest or top boosted tokens from DEX Screener's public token-boosts API.
+- **What:** List the latest public DEX Screener promotional token boosts, or set top=true for the top boosts. Returns token addresses, chain IDs, published profile links and boost amounts. Use dexscreener_orders for a specific token's paid orders or dexscreener_token_pairs for its trading pairs.
 - **Params:** `top` (boolean, optional) — Return the top boosted tokens instead of the latest boosts
 
 ### `dexscreener_token_pairs`
 
 - **HTTP:** `GET /dexscreener/token-pairs/{chain_id}/{token_address}`
-- **What:** List pairs for a token. Returns the pair records for one token on a DEX Screener chain.
+- **What:** List the DEX Screener trading pairs for a single `token_address` on the specified `chain_id`. Returns pair records, including pair addresses, DEX identifiers, base and quote tokens, and price, volume, or liquidity when available. Use dexscreener_pair for known pair addresses or dexscreener_tokens for a batch of token addresses on one chain.
 - **Params:** `chain_id` (string, **required**) — DEX Screener chain id; `token_address` (string, **required**) — Token address on the selected chain
 
 ### `dexscreener_token_profiles`
@@ -7544,7 +7544,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `domain_rdap_domain`
 
 - **HTTP:** `GET /domain/rdap/domain/{domain}`
-- **What:** Get domain registration data. Uses the IANA RDAP DNS bootstrap and the selected registry's domain lookup.
+- **What:** Look up a domain registration record at the authoritative RDAP registry. Pass a bare DNS hostname as `domain`. Subdomains are normalized to their registrable domain. Returns registry-provided registrar, dates, statuses, nameservers, and DNSSEC details as available. Contacts may be redacted and unknown registrations return not_found. Use domain_dns_resolve for DNS lookups or domain_rdap_ip for IP registration.
 - **Params:** `domain` (string, **required**) — Bare DNS hostname
 
 ### `domain_rdap_ip`
@@ -9009,7 +9009,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `expedia_properties_filters`
 
 - **HTTP:** `POST /expedia/properties/filters`
-- **What:** Expedia search filters. Returns the sort and filter facets (amenities, star rating, neighborhood, nightly price range, sort options) available for a Stays search.
+- **What:** Discover the filters and sort choices Expedia displays for a stays search. In `option`, provide a destination and check-in and check-out dates as YYYY-MM-DD, with checkout after check-in. Optional adults, rooms, currency, and locale refine the search context. Returns sections of filter options and price-range bounds. Use expedia_properties_search to retrieve property cards for the same stay.
 - **Params:** `option` (object, **required**) — Property filters payload
 - **REST body:** Send the value of the MCP argument `option` directly as the JSON body; do not wrap it in a `option` property.
 
@@ -10002,7 +10002,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `fashionnova_product_recommendations`
 
 - **HTTP:** `GET /fashionnova/products/{handle}/recommendations`
-- **What:** List Fashion Nova product recommendations. Returns recommended products for one Fashion Nova (https://www.fashionnova.com) product handle. The storefront URL is fixed server-side.
+- **What:** Find public Fashion Nova storefront recommendations for a seed product handle. Select related or complementary intent and return up to 20 products, default 10. Returns normalized recommended products. Use fashionnova_product or fashionnova_products to find seed handles, and shopify_product_recommendations for a different Shopify storefront.
 - **Params:** `handle` (string, **required**) — Product handle; `intent` (string, optional) — Recommendation intent. Allowed values: related, complementary; `limit` (integer, optional) — Maximum products, defaults to 10 and supports up to 20
 
 ### `fashionnova_products`
@@ -12216,7 +12216,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `futgg_fc27_players`
 
 - **HTTP:** `GET /futgg/fc27/players`
-- **What:** Search native FC27 player cards. Preserves source card, page/next and capped total metadata. Native definition predicates qualify position/body/foot/gender/acceleration filters; base accelerateType is not a substitute for possible chemistry-style types.
+- **What:** Browse EA Sports FC 27 Ultimate Team player cards from FUT.GG. Filter by name, club, league, nation, rarity, campaign squad, positions, stars, or rating and price ranges. `page` is one-based and `count` accepts 1–100. Returns cards and native pagination, including currentPage, next, and total. Use futgg_fc27_catalog for EA IDs, futgg_fc27_campaign_squads for campaign IDs, and futgg_fc27_player_sorts for signed sort keys.
 - **Params:** `accelerate_types` (array, optional) — Comma-separated possible chemistry-style codes:1 explosive,2 lengthy,3 controlled; OR within selection; `body_types` (array, optional) — Comma-separated native body-type codes:1,2,3,4,5,6,7,8,9,10; OR within selection; `club_id` (integer, optional) — Native grouped-club eaId from the catalog; `count` (integer, optional) — API result count bound, 1 to 100; `excluded_rarity_squad_id` (array, optional) — Native campaign-squad id values to exclude; CSV selection; `foot` (array, optional) — Comma-separated strong-foot codes:1 right,2 left; OR within selection; `gender` (array, optional) — Comma-separated native gender codes:1 male,2 female; OR within selection; `grading_score__gte` (integer, optional) — Native inclusive lower bound: Min Item Score (console); zero is forwarded unchanged; `grading_score__lte` (integer, optional) — Native inclusive upper bound: Max Item Score (console); zero is forwarded unchanged; `holographic_type` (array, optional) — Comma-separated native types:1 Regular (holographic),2 Pristine; OR within selection; `league_id` (integer, optional) — League eaId from the catalog; `name` (string, optional) — Native player name search text, up to 1024 bytes; `nation_id` (integer, optional) — Nation eaId from the catalog; `number_of_positions__gte` (integer, optional) — Native inclusive lower bound: Min Positions (console); zero is forwarded unchanged; `number_of_positions__lte` (integer, optional) — Native inclusive upper bound: Max Positions (console); zero is forwarded unchanged; `overall__gte` (integer, optional) — Native inclusive lower bound: Min OVR (console); zero is forwarded unchanged; `overall__lte` (integer, optional) — Native inclusive upper bound: Max OVR (console); zero is forwarded unchanged; `page` (integer, optional) — Native one-based page; `pc_price__gte` (integer, optional) — Native inclusive lower bound: Min Price (pc); zero is forwarded unchanged; `pc_price__lte` (integer, optional) — Native inclusive upper bound: Max Price (pc); zero is forwarded unchanged; `playstyles_count__gte` (integer, optional) — Native inclusive lower bound: Min PlayStyles (console); zero is forwarded unchanged; `playstyles_count__lte` (integer, optional) — Native inclusive upper bound: Max PlayStyles (console); zero is forwarded unchanged; `playstyles_plus_count__gte` (integer, optional) — Native inclusive lower bound: Min PlayStyles+ (console); zero is forwarded unchanged; `playstyles_plus_count__lte` (integer, optional) — Native inclusive upper bound: Max PlayStyles+ (console); zero is forwarded unchanged; `positions` (array, optional) — Comma-separated primary/alternative positions:0,3,5,7,10,12,14,16,18,23,25,27; OR within selection; `price__gte` (integer, optional) — Native inclusive lower bound: Min Price (console); zero is forwarded unchanged; `price__lte` (integer, optional) — Native inclusive upper bound: Max Price (console); zero is forwarded unchanged; `rarity_id` (integer, optional) — Rarity eaId from the catalog; `rarity_squad_id` (array, optional) — Native campaign-squad id values from campaign-squads; CSV OR selection, distinct from rarity/player EA IDs; `role_plus_count__gte` (integer, optional) — Native inclusive lower bound: Min Roles+ (console); zero is forwarded unchanged; `role_plus_count__lte` (integer, optional) — Native inclusive upper bound: Max Roles+ (console); zero is forwarded unchanged; `role_plus_plus_count__gte` (integer, optional) — Native inclusive lower bound: Min Roles++ (console); zero is forwarded unchanged; `role_plus_plus_count__lte` (integer, optional) — Native inclusive upper bound: Max Roles++ (console); zero is forwarded unchanged; `show_holographics` (string, optional) — Omit for native Hide mode; true includes holographics,only restricts to holographics; `skill_moves` (array, optional) — Comma-separated exact star selections:1,2,3,4,5; OR within selection; `sorts` (string, optional) — Single native signed key from player-sorts discovery; omit for native GG-rating order; `weak_foot` (array, optional) — Comma-separated exact star selections:1,2,3,4,5; OR within selection
 
 ### `futgg_fc27_price_index`
@@ -13885,7 +13885,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `google_trends_explore`
 
 - **HTTP:** `POST /google/trends/explore`
-- **What:** Google Trends explore data. Returns Google Trends keyword analytics: interest over time, interest by region, related queries, and related topics when available.
+- **What:** Compare relative Google Trends search interest for one to five distinct keywords. Pass keywords inside request and optionally choose geography, time range, search type and category. Returns available interest-over-time, regional interest, related-query and related-topic data together. Use google_trends_explore_interest_over_time when you need only the timeline.
 - **Params:** `request` (object, **required**) — Explore request
 - **REST body:** Send the value of the MCP argument `request` directly as the JSON body; do not wrap it in a `request` property.
 
@@ -16564,7 +16564,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `itchio_tags`
 
 - **HTTP:** `GET /itchio/tags/{classification}`
-- **What:** Get native itch.io picker options. Reads public itch.io catalog metadata without account keys, purchases or creator administration.
+- **What:** Get the public itch.io tag picker for one website classification, such as games, tools or game-assets. Returns the source picker options with names, facets, URLs and primary markers, preserving additional source fields. Use the options to discover catalog filters. The picker also accepts free-form creator tags.
 - **Params:** `classification` (string, **required**) — Website catalog context
 
 ### `itchio_top_rated`
@@ -17130,13 +17130,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `justwatch_new`
 
 - **HTTP:** `GET /justwatch/new`
-- **What:** Get new JustWatch titles. Returns newly available movies and shows. Type accepts only `all`, `movie`, or `show`; limit defaults to 20 and clamps to 50.
+- **What:** List newly available JustWatch movies and shows in a regional catalog. Returns title IDs, names, years, and paths. `country` and `language` default to US and en. `type` is all, movie, or show, and `limit` defaults to 20 and caps at 50. Use justwatch_popular to browse by popularity or justwatch_search to find a title by name.
 - **Params:** `country` (string, optional) — Two-letter country code; `language` (string, optional) — Two-letter language code; `limit` (integer, optional) — Maximum results, defaults to 20 and clamps to 50; `type` (string, optional) — Title type: all, movie, show
 
 ### `justwatch_popular`
 
 - **HTTP:** `GET /justwatch/popular`
-- **What:** Get popular JustWatch titles. Returns popular movies and shows. Type accepts only `all`, `movie`, or `show`; limit defaults to 20 and clamps to 50.
+- **What:** Browse popular JustWatch movies and shows in a regional catalog. Returns title IDs, names, years, paths, and compact streaming offers when available. `country` defaults to US, `language` to en, and `type` accepts all, movie, or show. `limit` defaults to 20 and caps at 50. Pass the returned `next_cursor` as `cursor` to continue. Use justwatch_new for recently added titles.
 - **Params:** `country` (string, optional) — Two-letter country code; `cursor` (string, optional) — Opaque next_cursor from the prior response; omit for the first page; `language` (string, optional) — Two-letter language code; `limit` (integer, optional) — Maximum results, defaults to 20 and clamps to 50; `type` (string, optional) — Title type: all, movie, show
 
 ### `justwatch_provider_titles`
@@ -17154,7 +17154,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `justwatch_search`
 
 - **HTTP:** `GET /justwatch/search`
-- **What:** Search JustWatch titles. Searches JustWatch titles. Country must be a two-letter ISO code such as `US`; language must be a two-letter code such as `en`.
+- **What:** Find movies and series on JustWatch by title text in query. Set country and language with two-letter codes such as US and en to localize results. Limit defaults to 10 and is capped at 25. Returns matching title cards with streaming offers where available. Use justwatch_discover, justwatch_popular or justwatch_new to browse catalogs without a title query.
 - **Params:** `country` (string, optional) — Two-letter country code; `language` (string, optional) — Two-letter language code; `limit` (integer, optional) — Maximum results, defaults to 10 and clamps to 25; `query` (string, **required**) — Search query
 
 ### `justwatch_season_by_id`
@@ -17326,7 +17326,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `kalshi_historical_markets`
 
 - **HTTP:** `GET /kalshi/historical/markets`
-- **What:** Kalshi historical markets. Returns settled Kalshi historical market rows. `tickers`, `event_ticker`, and `series_ticker` are mutually exclusive. The `mve_filter` enum accepts `exclude`.
+- **What:** Browse settled markets in Kalshi's public historical archive. Supply at most one filter among comma-separated tickers, event_ticker and series_ticker. Set mve_filter=exclude to omit multivariate events. Returns market rows and a cursor for the next page, with limit defaulting to 25 and capped at 1,000. Use kalshi_historical_market for a single historical market.
 - **Params:** `cursor` (string, optional) — Pagination cursor from a previous Kalshi response; `event_ticker` (string, optional) — Kalshi event ticker filter. Mutually exclusive with tickers and series_ticker.; `limit` (integer, optional) — Rows to return, default 25, max 1000; `mve_filter` (string, optional) — Multivariate event filter; `series_ticker` (string, optional) — Kalshi series ticker filter. Mutually exclusive with tickers and event_ticker.; `tickers` (string, optional) — Comma-separated Kalshi market tickers. Mutually exclusive with event_ticker and series_ticker.
 
 ### `kalshi_historical_trades`
@@ -18174,7 +18174,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `kyliecosmetics_product_recommendations`
 
 - **HTTP:** `GET /kyliecosmetics/products/{handle}/recommendations`
-- **What:** List Kylie Cosmetics product recommendations. Returns recommended products for one Kylie Cosmetics (https://www.kyliecosmetics.com) product handle. The storefront URL is fixed server-side.
+- **What:** Get Kylie Cosmetics recommendations for an existing product `handle`. Returns normalized product listings for the selected `intent` (related by default or complementary). `limit` defaults to 10 and caps at 20. Use kyliecosmetics_product for the source product or kyliecosmetics_products to browse the storefront catalog.
 - **Params:** `handle` (string, **required**) — Product handle; `intent` (string, optional) — Recommendation intent. Allowed values: related, complementary; `limit` (integer, optional) — Maximum products, defaults to 10 and supports up to 20
 
 ### `kyliecosmetics_products`
@@ -20518,7 +20518,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `metaculus_category_questions`
 
 - **HTTP:** `GET /metaculus/category/{slug}/questions`
-- **What:** Metaculus category questions. Returns Metaculus question rows for a category. Allowed category slugs: artificial-intelligence, computing-and-math, cryptocurrencies, economy-business, elections, environment-climate, geopolitics, health-pandemics, law, metaculus, natural-sciences, nuclear, politics, social-sciences, space, sports-entertainment, technology.
+- **What:** Browse public Metaculus forecasting questions in one category feed. Pass a category slug such as artificial-intelligence, geopolitics or space. Returns up to 25 question rows, default 10, with public forecast fields when available. Use metaculus_project_questions for questions under a particular project or metaculus_question for a single question.
 - **Params:** `limit` (integer, optional) — Rows to return, default 10, max 25; `slug` (string, **required**) — Metaculus category slug
 
 ### `metaculus_project_questions`
@@ -20536,7 +20536,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `metaculus_question_forecast_history`
 
 - **HTTP:** `GET /metaculus/question/{id}/forecast-history`
-- **What:** Metaculus question forecast history. Returns public aggregation forecast history points for one Metaculus question. The `method` enum accepts `recency_weighted`, `unweighted`, and `single_aggregation`.
+- **What:** Read the public aggregate forecast timeline for a Metaculus question or post `id`. Returns timestamp bounds, forecaster counts, and center and interval values for each point. `method` defaults to recency_weighted and also accepts unweighted or single_aggregation. `max_points` selects up to 2,000 recent points (default 500). Use metaculus_question_forecasts for the current aggregate.
 - **Params:** `id` (string, **required**) — Metaculus question or post id; `max_points` (integer, optional) — Maximum history points to return, default 500, max 2000; `method` (string, optional) — Aggregation method
 
 ### `metaculus_question_forecasts`
@@ -20560,7 +20560,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `metaculus_questions`
 
 - **HTTP:** `GET /metaculus/questions`
-- **What:** Metaculus questions. Returns Metaculus question rows. The endpoint fails closed, returning an error instead of partial data, when the source responds with an authenticated-only response or a challenge page.
+- **What:** Discover forecasting questions from the public Metaculus feed, optionally filtered by topic slug. Returns public question records and available aggregate forecast fields. limit defaults to 10 and supports up to 25. Source challenges or authentication-only pages produce an upstream error. Use metaculus_category_questions for a category feed or metaculus_question for one question.
 - **Params:** `limit` (integer, optional) — Rows to return, default 10, max 25; `topic` (string, optional) — Optional Metaculus topic slug
 
 ### `metaculus_tournament_questions`
@@ -20904,7 +20904,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `mlb_statcast_arm_strength`
 
 - **HTTP:** `GET /mlb/statcast-arm-strength`
-- **What:** Get Baseball Savant Arm Strength leaderboard data. Returns the player or team Arm Strength leaderboard with verified year, team, position metric, minimum throws, local sort, and pagination filters. The player detail route returns individual throw records.
+- **What:** Get Baseball Savant Statcast arm-strength leaderboard rows for players or teams. Filter by season, team, position metric, and minimum number of throws. Use `sort`, `sort_dir`, zero-based `offset`, and `limit` (1–500) to select rows. Returns throw counts and arm-strength metrics when published. Use mlb_statcast_arm_strength_player for individual throws or mlb_statcast_arm_value for the run-value leaderboard.
 - **Params:** `limit` (integer, optional) — Rows per page (1-500); `min_throws` (string, optional) — Minimum throws; `offset` (integer, optional) — Zero-based row offset; `position` (string, optional) — Position metric; `sort` (string, optional) — Local sort field; `sort_dir` (string, optional) — Sort direction; `team_id` (string, optional) — MLB team id; `type` (string, optional) — Leaderboard row type; `year` (string, optional) — Season or all years
 
 ### `mlb_statcast_arm_strength_player`
@@ -21228,7 +21228,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `modrinth_check_project`
 
 - **HTTP:** `GET /modrinth/project/{id}/check`
-- **What:** Resolve a project ID or slug. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Confirm that a Modrinth project exists and resolve a slug to the canonical project id. Pass the project id or slug as id. The response is the compact validation object, including the project id. A missing project returns 404. Use modrinth_project for the full project record.
 - **Params:** `id` (string, **required**) — Native id
 
 ### `modrinth_collection`
@@ -21259,54 +21259,54 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `modrinth_file_update`
 
 - **HTTP:** `POST /modrinth/version_file/{hash}/update`
-- **What:** Resolve a compatible update for a file. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Find the latest compatible Modrinth version for one installed file hash. Pass hash and the required body object. Use an empty body for native defaults or add loaders and game_versions arrays to constrain compatibility. Set algorithm to sha1 or sha512 when known. Returns a version object with its version number, compatibility and files. Use modrinth_file_version to identify the currently installed version by hash.
 - **Params:** `algorithm` (string, optional) — File-hash algorithm; omitted uses native auto-detection; `body` (object, **required**) — Native metadata lookup body; `hash` (string, **required**) — Native hash
 - **REST body:** Send the value of the MCP argument `body` directly as the JSON body; do not wrap it in a `body` property.
 
 ### `modrinth_file_version`
 
 - **HTTP:** `GET /modrinth/version_file/{hash}`
-- **What:** Resolve a version by file hash. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Resolve one Modrinth file hash to the version that contains it and return that version's native object with its project id, version number, loaders, game versions and file hashes. Pass a SHA-1 (40 hexadecimal characters) or SHA-512 (128 hexadecimal characters) hash and optionally its algorithm; omit algorithm for native auto-detection. An unknown hash returns 404.
 - **Params:** `algorithm` (string, optional) — File-hash algorithm; omitted uses native auto-detection; `hash` (string, **required**) — Native hash
 
 ### `modrinth_file_versions`
 
 - **HTTP:** `POST /modrinth/version_files`
-- **What:** Resolve file hashes to versions. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Resolve several file hashes to their current Modrinth version records. Put the hashes array in body, optionally with algorithm set to sha1 or sha512. Use 40-character SHA-1 or 128-character SHA-512 hexadecimal hashes. The response maps each recognized hash to its version object, including project id, version number and files. Unknown hashes are omitted. Use modrinth_file_version for one hash.
 - **Params:** `body` (object, **required**) — Native metadata lookup body
 - **REST body:** Send the value of the MCP argument `body` directly as the JSON body; do not wrap it in a `body` property.
 
 ### `modrinth_files_update`
 
 - **HTTP:** `POST /modrinth/version_files/update`
-- **What:** Resolve compatible updates for files. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Find the latest compatible Modrinth version for each supplied file hash using the same compatibility filters for the whole batch. Pass body with hashes and optional loaders, game_versions and algorithm. Returns a hash-to-version map and omits unknown hashes. Use modrinth_files_update_individual for different filters per file or modrinth_files_update_many for every matching version.
 - **Params:** `body` (object, **required**) — Native metadata lookup body
 - **REST body:** Send the value of the MCP argument `body` directly as the JSON body; do not wrap it in a `body` property.
 
 ### `modrinth_files_update_individual`
 
 - **HTTP:** `POST /modrinth/version_files/update_individual`
-- **What:** Resolve updates with per-file filters. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Find the latest compatible Modrinth update for each file with independent compatibility filters. Pass body with a hashes array of objects. Each object contains hash and can set loaders and game_versions. Set algorithm once at the body level if needed. Returns a map from each matched hash to its version object. Use modrinth_files_update when the whole batch shares filters.
 - **Params:** `body` (object, **required**) — Native metadata lookup body
 - **REST body:** Send the value of the MCP argument `body` directly as the JSON body; do not wrap it in a `body` property.
 
 ### `modrinth_files_update_many`
 
 - **HTTP:** `POST /modrinth/version_files/update_many`
-- **What:** List compatible update versions for files. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** List all compatible Modrinth update versions for several files under shared compatibility filters. Pass body with a hashes array and optional loaders, game_versions and algorithm. The response maps hashes to arrays of matching version objects, with an empty array valid for a file with no matching version. Use modrinth_files_update if you only need the latest compatible version per file.
 - **Params:** `body` (object, **required**) — Native metadata lookup body
 - **REST body:** Send the value of the MCP argument `body` directly as the JSON body; do not wrap it in a `body` property.
 
 ### `modrinth_forge_updates`
 
 - **HTTP:** `GET /modrinth/updates/{id}/forge_updates.json`
-- **What:** Get native Forge update metadata. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Fetch a Modrinth project's launcher-compatible Forge update document. Pass the project id or slug as id. Returns the homepage and a promos map of promoted release versions. Omit neoforge for the Forge default, use include to add NeoForge promotions, or use only for NeoForge promotions. Use modrinth_project_versions for complete version records and file metadata.
 - **Params:** `id` (string, **required**) — Native id; `neoforge` (string, optional) — Native NeoForge selection; omitted retains Forge default
 
 ### `modrinth_license`
 
 - **HTTP:** `GET /modrinth/tag/license/{id}`
-- **What:** Get source license title and text. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Retrieve the title and full license text for an exact Modrinth license id. Discover valid ids with modrinth_tags and type=license, or use the license id on an existing project record. NOASSERTION can return empty text. Use modrinth_project to find the license attached to a particular project.
 - **Params:** `id` (string, **required**) — Native id
 
 ### `modrinth_metadata_link_platforms`
@@ -21360,7 +21360,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `modrinth_project`
 
 - **HTTP:** `GET /modrinth/project/{id}`
-- **What:** Get a Modrinth project. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Get the public detail record for one Modrinth project by id or slug. Returns its title, description, project type, client or server compatibility, categories, loaders, game versions, license, download and follow counters, and available links and gallery. Use modrinth_search to discover the id or slug or modrinth_project_versions to inspect its releases and files.
 - **Params:** `id` (string, **required**) — Native id
 
 ### `modrinth_project_disclosures`
@@ -21384,31 +21384,31 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `modrinth_project_version`
 
 - **HTTP:** `GET /modrinth/project/{id}/version/{number}`
-- **What:** Get a project version by number or ID. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Get one version of one Modrinth project by the project's id or slug plus a version number or version id, returning the same native version object as modrinth_version. Use this when you already know the project, and get the number from modrinth_project_versions; an unknown number returns 404.
 - **Params:** `id` (string, **required**) — Native id; `number` (string, **required**) — Native number
 
 ### `modrinth_project_versions`
 
 - **HTTP:** `GET /modrinth/project/{id}/version`
-- **What:** List project versions. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** List releases for one Modrinth project by id or slug, including version ids, release dates and channels, loaders, game versions, featured flags, downloads and file URLs and hashes. Supply optional loaders and game_versions as JSON-encoded array strings, for example ["fabric"] and ["1.21.1"]. include_changelog defaults to true. Use modrinth_tags to discover valid filter values.
 - **Params:** `featured` (boolean, optional) — Native featured selector; false is distinct from omission; `game_versions` (string, optional) — JSON array of game versions from the game_version tag catalog; `id` (string, **required**) — Native id; `include_changelog` (boolean, optional) — Include changelog fields; `loaders` (string, optional) — JSON array of loader names from the loader tag catalog
 
 ### `modrinth_projects`
 
 - **HTTP:** `GET /modrinth/projects`
-- **What:** Get native multiple-project metadata. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Get multiple Modrinth projects in one native batch read from a JSON-encoded array of project ids or slugs, returning the matching project metadata rows in the site's own order. Absent members are omitted and an empty array is a valid empty result; get ids from modrinth_search. Use this instead of repeated modrinth_project calls when resolving several projects at once.
 - **Params:** `ids` (string, **required**) — JSON-encoded array of native identifiers; absent members are omitted
 
 ### `modrinth_random_projects`
 
 - **HTTP:** `GET /modrinth/projects_random`
-- **What:** Get native random projects. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** List one to one hundred random public Modrinth projects with the same native project metadata rows as modrinth_projects. Use this for sampling or discovery when no search term applies; the set is chosen by the upstream on each call, so results are not stable between requests.
 - **Params:** `count` (integer, **required**) — Number of random projects, 1 to 100
 
 ### `modrinth_search`
 
 - **HTTP:** `GET /modrinth/search`
-- **What:** Search Modrinth projects. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Search Modrinth for public mods, modpacks, plugins and other projects. Returns project ids, slugs, titles, authors, compatibility and popularity fields plus offset, limit and total_hits. Pass optional query text and facets as a JSON-encoded string, for example [["project_type:mod"],["categories:optimization"]]. Facets within a group are ORed and groups are ANDed. Use modrinth_project for full details.
 - **Params:** `facets` (string, optional) — Native JSON array of OR groups joined by AND; see the full facet reference; `index` (string, optional) — Native search order; `limit` (integer, optional) — Native result limit, zero to 100; `offset` (integer, optional) — Native result offset, at least zero; `query` (string, optional) — Search text
 
 ### `modrinth_search_v3`
@@ -21433,13 +21433,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `modrinth_statistics`
 
 - **HTTP:** `GET /modrinth/statistics`
-- **What:** Get Modrinth instance statistics. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Get Modrinth's instance-wide public statistics: the total projects, versions, authors and files currently hosted. Takes no input; use this for a catalog-size snapshot rather than per-project counters, which modrinth_project returns.
 - **Params:** _none_
 
 ### `modrinth_tags`
 
 - **HTTP:** `GET /modrinth/tag/{type}`
-- **What:** Discover Modrinth catalog values. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** List valid Modrinth values for one catalog by type. Choose category, loader, game_version, license, donation_platform, report_type, project_type or side_type. Use loader and game_version values to filter modrinth_project_versions or modrinth_file_update and license ids with modrinth_license.
 - **Params:** `type` (string, **required**) — Native type
 
 ### `modrinth_team_members`
@@ -21481,13 +21481,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `modrinth_version`
 
 - **HTTP:** `GET /modrinth/version/{id}`
-- **What:** Get a version by ID. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Get one Modrinth version by its own version id and return its native metadata: id, project_id, name, version_number, channel, date_published, loaders, game_versions, featured flag, downloads and every file with filename, primary flag, size, hashes and CDN URL. Get version ids from modrinth_project_versions or modrinth_versions.
 - **Params:** `id` (string, **required**) — Native id
 
 ### `modrinth_versions`
 
 - **HTTP:** `GET /modrinth/versions`
-- **What:** Get native multiple-version metadata. Returns the native public Modrinth metadata for this resource. See the endpoint reference for exact request and response behavior.
+- **What:** Get multiple Modrinth versions in one native batch read from a JSON-encoded array of version ids, returning the matching version objects in the site's own order. Absent members are omitted and an empty array is a valid empty result; get version ids from modrinth_project_versions.
 - **Params:** `ids` (string, **required**) — JSON-encoded array of native identifiers; absent members are omitted
 
 ## Moncler (6)
@@ -21583,7 +21583,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `motogp_circuit_records`
 
 - **HTTP:** `GET /motogp/circuit-records`
-- **What:** Get native circuit record metadata. Reads anonymous native result metadata. Result UUID namespaces and source report/record variants are preserved.
+- **What:** Get MotoGP records for one circuit UUID, which is available in the circuit context of motogp_events. Returns circuit identity and records by racing class, including fastest lap, top speed, best pole, circuit record, most wins, and most poles when published. Use motogp_event_files for report links from a specific event and class.
 - **Params:** `circuit_uuid` (string, **required**) — Result UUID from the corresponding discovery resource
 
 ### `motogp_circuit_wins`
@@ -21595,7 +21595,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `motogp_classifications`
 
 - **HTTP:** `GET /motogp/classifications`
-- **What:** Get a native MotoGP session classification. Reads anonymous MotoGP results metadata using the result UUID namespace. Historical categories and test events retain their native source fields.
+- **What:** Get the rider classification for one MotoGP session. Pass session_uuid from motogp_sessions and set test=true for a test session, default false. Returns native position, rider, team, bike, timing and status fields as supplied for that session type. A historical session can have an empty classification. Use motogp_world_standings for championship standings.
 - **Params:** `session_uuid` (string, **required**) — Result UUID from the corresponding discovery resource; `test` (boolean, optional) — Native test-session flag; defaults to false
 
 ### `motogp_content_categories`
@@ -21631,13 +21631,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `motogp_event_files`
 
 - **HTTP:** `GET /motogp/event-files`
-- **What:** Get native event and category report links. Reads anonymous native result metadata. Result UUID namespaces and source report/record variants are preserved.
+- **What:** List MotoGP result report links for a specific event and racing class. Pass `event_uuid` from motogp_events and `category_uuid` from motogp_categories. Returns the event/category report map with native filenames, menu positions, and URLs for published results reports. Use motogp_circuit_records for circuit records.
 - **Params:** `category_uuid` (string, **required**) — Result UUID from the corresponding discovery resource; `event_uuid` (string, **required**) — Result UUID from the corresponding discovery resource
 
 ### `motogp_events`
 
 - **HTTP:** `GET /motogp/events`
-- **What:** List native season events. Reads anonymous MotoGP results metadata using the result UUID namespace. Historical categories and test events retain their native source fields.
+- **What:** List MotoGP events for a result season using season_uuid from motogp_seasons. Returns native event UUIDs, names, circuits, dates, test flags and report metadata. The optional is_finished selector distinguishes omission, true and false. True also includes the current weekend. Use returned event UUIDs in motogp_categories, motogp_sessions and motogp_event_files.
 - **Params:** `is_finished` (boolean, optional) — Native selector; omitted, true and false are distinct; true also includes the current weekend; `season_uuid` (string, **required**) — Result UUID from the corresponding discovery resource
 
 ### `motogp_latest_session`
@@ -21691,7 +21691,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `motogp_standings_files`
 
 - **HTTP:** `GET /motogp/standings-files`
-- **What:** Get native standings report links. Reads anonymous native result metadata. Result UUID namespaces and source report/record variants are preserved.
+- **What:** List published MotoGP standings report links for a season and category. Pass season_uuid from motogp_seasons and category_uuid from motogp_categories. Returns native riders_results and riders_championship link groups, preserving empty URLs. Use motogp_world_standings for standings values. The linked reports themselves are outside this response.
 - **Params:** `category_uuid` (string, **required**) — Result UUID from the corresponding discovery resource; `season_uuid` (string, **required**) — Result UUID from the corresponding discovery resource
 
 ### `motogp_starting_grid`
@@ -22195,13 +22195,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_box_score_scoring`
 
 - **HTTP:** `GET /nba/box-score-scoring`
-- **What:** NBA scoring-distribution box score for one game. Returns the scoring-distribution box score for one game. Verified statistic keys are percentageFieldGoalsAttempted2pt, percentageFieldGoalsAttempted3pt, percentagePoints2pt, percentagePoints3pt, percentagePointsFastBreak and percentagePointsPaint.
+- **What:** Get one NBA game's scoring-distribution box score: home_team and away_team, each with team_id, tricode and per-player rows with shares such as percentageFieldGoalsAttempted2pt, percentageFieldGoalsAttempted3pt, percentagePoints2pt, percentagePoints3pt, percentagePointsFastBreak and percentagePointsPaint. Pass the ten-digit game_id from nba_scoreboard; optional start_period/end_period (0 to 14) bound the periods. Use nba_box_score_misc for raw fast-break, paint and second-chance point totals.
 - **Params:** `end_period` (integer, optional) — Last period to include, 0 to 14; 0 means through the end; `game_id` (string, **required**) — Ten-digit game id from nba-scoreboard; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `start_period` (integer, optional) — First period to include, 0 to 14; 0 means from the start
 
 ### `nba_box_score_summary`
 
 - **HTTP:** `GET /nba/box-score-summary`
-- **What:** Returns the game summary tables for one game: the game summary itself plus the other summary result sets the upstream returns (line scores and officials among them). Returns the game summary tables for one game: the game summary itself plus the other summary result sets the upstream returns (line scores and officials among them).
+- **What:** Get the summary tables for one NBA game, including the game status and identifiers, line scores and officials when available. Pass the ten-digit game_id from nba_scoreboard. Use nba_box_score for individual player lines or nba_game_detail for venue and attendance from the game page.
 - **Params:** `game_id` (string, **required**) — Ten-digit game id from nba-scoreboard
 
 ### `nba_box_score_usage`
@@ -22291,13 +22291,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_homepage_v2`
 
 - **HTTP:** `GET /nba/homepage-v2`
-- **What:** Returns the homepagev2 leader board for one stat type, scope and subject. Returns the homepagev2 leader board for one stat type, scope and subject. The board carries generic ranked slots (HomePageStat1..HomePageStat5) rather than per-category columns.
+- **What:** Get the homepagev2 leader board as tables with headers and rows: PLAYER_ID, TEAM_ID, PTS, REB, AST and generic ranked slots HOMEPAGESTAT1 to HOMEPAGESTAT5 rather than per-category columns. Optional season (YYYY-YY, current by default), season_type, stat_type (Traditional default, Advanced or Tracking), game_scope, player_scope and player_or_team (Player default, or Team). Use nba_homepage_leaders for a named category such as Points or Rebounds.
 - **Params:** `game_scope` (string, optional) — Game window; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `player_or_team` (string, optional) — Subject; `player_scope` (string, optional) — Player pool; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type; `stat_type` (string, optional) — Statistic family
 
 ### `nba_hustle_player`
 
 - **HTTP:** `GET /nba/hustle-player`
-- **What:** Returns the league's player hustle table: contested shots, deflections, charges drawn, screen assists and points, loose balls recovered and box-outs, one row per player. Returns the league's player hustle table: contested shots, deflections, charges drawn, screen assists and points, loose balls recovered and box-outs, one row per player.
+- **What:** Get the league's player hustle table for a season, one row per player: PLAYER_ID, PLAYER_NAME, TEAM_ID, TEAM_ABBREVIATION, AGE, G, MIN, contested shots (overall, two- and three-point), deflections, charges drawn, screen assists and their points, loose balls recovered and box-outs. Optional season (YYYY-YY, current by default), season_type and per_mode. Use nba_hustle_team for team rows or nba_hustle_stats for one game.
 - **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `per_mode` (string, optional) — Aggregation; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type
 
 ### `nba_hustle_stats`
@@ -22309,7 +22309,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_hustle_team`
 
 - **HTTP:** `GET /nba/hustle-team`
-- **What:** Returns the league's team hustle table: contested shots, deflections, charges drawn, screen assists and points, loose balls recovered and box-outs. Returns the league's team hustle table: contested shots, deflections, charges drawn, screen assists and points, loose balls recovered and box-outs.
+- **What:** Get the league's team hustle table for a season, one row per team: TEAM_ID, TEAM_NAME, MINUTES, contested shots (overall, two- and three-point), deflections, charges drawn, screen assists and their points, offensive, defensive and total loose balls recovered, and box-outs. Optional season (YYYY-YY, current by default), season_type and per_mode. Use nba_hustle_player for player rows, nba_hustle_stats for one game or nba_team_stats for the traditional team table.
 - **Params:** `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `per_mode` (string, optional) — Optional aggregation.; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.
 
 ### `nba_league_game_log`
@@ -22327,7 +22327,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_lineup_shot_chart`
 
 - **HTTP:** `GET /nba/lineup-shot-chart`
-- **What:** Returns the shot chart for one team's five-man lineups: one row per lineup shot with the lineup id, the game, the shooter, the period, action and shot type, the zone, distance, court coordinates and the made flag. Returns the shot chart for one team's five-man lineups: one row per lineup shot with the lineup id, the game, the shooter, the period, action and shot type, the zone, distance, court coordinates and the made flag.
+- **What:** Get the shot chart for one team's five-man lineups: one row per lineup shot with GROUP_ID plus the same shot columns as nba_shot_chart (game, shooter, period, action and shot type, zone, distance, court coordinates and made flag). team_id from nba_standings is required; optional season, season_type, context_measure (FG_PCT default, or FGA), group_quantity (5) and period (0, the whole game). Use nba_lineups for each lineup's totals.
 - **Params:** `context_measure` (string, optional) — Shot-chart base event; `group_quantity` (integer, optional) — Lineup size; only 5 is verified; `league_id` (string, optional) — League id; only 00 (NBA) is verified; `period` (integer, optional) — Period selector; 0 means the whole game; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type; `team_id` (integer, **required**) — Team id from nba-standings
 
 ### `nba_lineups`
@@ -22345,7 +22345,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_opp_pt_shot`
 
 - **HTTP:** `GET /nba/opp-pt-shot`
-- **What:** Returns the league's opponent shooting table: one row per team with the shooting it allows, split overall and from three. Returns the league's opponent shooting table: one row per team with the shooting it allows, split overall and from three.
+- **What:** Get the league's team-level opponent shooting table for a season, one row per team: TEAM_ID, TEAM_NAME, TEAM_ABBREVIATION, GP, G, FREQ, FGA, FGM, FG_PCT, FG3A, FG3M, FG3_PCT and PTS for the shots it allows. Optional season (YYYY-YY, current by default), season_type and per_mode. It has no player columns: use nba_team_pt_shot for a team's own shooting or nba_player_pt_shot for players.
 - **Params:** `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `per_mode` (string, optional) — Optional aggregation.; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.
 
 ### `nba_play_by_play`
@@ -22375,7 +22375,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_player_clutch`
 
 - **HTTP:** `GET /nba/player-clutch`
-- **What:** Returns the league's clutch player table for one clutch window and score margin: the players' clutch shooting and counting stats. Returns the league's clutch player table for one clutch window and score margin: the players' clutch shooting and counting stats.
+- **What:** Get the league's clutch player table for one clutch window and score margin, one row per player with clutch shooting and counting stats. clutch_time is one of seven windows from Last 5 Minutes (default) to Last 10 Seconds, ahead_behind is Ahead or Behind (default), Behind or Tied or Ahead or Tied, and point_diff is 1 to 100 (default 5); season, season_type, per_mode and measure_type are optional. Use nba_player_dash_by_clutch for one player's clutch splits.
 - **Params:** `ahead_behind` (string, optional) — Optional score-margin filter; `clutch_time` (string, optional) — Optional clutch window; `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `measure_type` (string, optional) — Optional statistic family.; `per_mode` (string, optional) — Optional aggregation.; `point_diff` (integer, optional) — Optional point margin, 1 to 100; defaults to 5; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.
 
 ### `nba_player_compare`
@@ -22387,25 +22387,25 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_player_dash_by_clutch`
 
 - **HTTP:** `GET /nba/player-dash-by-clutch`
-- **What:** Returns one player's by clutch splits as several result sets. Returns one player's by clutch splits as several result sets.
+- **What:** Get one NBA player's clutch-split dashboard: the upstream's own result sets (tables with headers and rows) splitting that player's stats in late-game clutch situations; set names and columns pass through as returned. player_id from nba_players or nba_team_roster is required; optional season (YYYY-YY, current by default), season_type, per_mode and measure_type (Base by default, since the upstream requires one). Use nba_player_clutch to rank every player in one clutch window.
 - **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; required upstream; `per_mode` (string, optional) — Aggregation; `player_id` (integer, **required**) — Player id from nba-players or nba-team-roster; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type
 
 ### `nba_player_dash_by_game_splits`
 
 - **HTTP:** `GET /nba/player-dash-by-game-splits`
-- **What:** Returns one player's by game splits splits as several result sets. Returns one player's by game splits splits as several result sets.
+- **What:** Get one NBA player's statistics broken down by half and quarter, returned as named tables with headers and rows. Pass player_id from nba_players or nba_team_roster. Optional season uses YYYY-YY and defaults to the current season. Set measure_type for a statistic family such as Advanced or Scoring (default Base). Use nba_player_game_logs for a separate line per game.
 - **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; required upstream; `per_mode` (string, optional) — Aggregation; `player_id` (integer, **required**) — Player id from nba-players or nba-team-roster; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type
 
 ### `nba_player_dash_by_last_n_games`
 
 - **HTTP:** `GET /nba/player-dash-by-last-n-games`
-- **What:** Returns one player's by last n games splits as several result sets. Returns one player's by last n games splits as several result sets.
+- **What:** Compare one NBA player's performance across the predefined recent-game windows returned by the NBA, as named tables with headers and rows. Pass player_id from nba_players or nba_team_roster, plus an optional season (YYYY-YY, current by default) and measure_type (default Base). The NBA sets the window sizes. Use nba_player_game_logs to choose and aggregate individual games yourself.
 - **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; required upstream; `per_mode` (string, optional) — Aggregation; `player_id` (integer, **required**) — Player id from nba-players or nba-team-roster; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type
 
 ### `nba_player_dash_by_opponent`
 
 - **HTTP:** `GET /nba/player-dash-by-opponent`
-- **What:** Returns one player's by opponent splits as several result sets. Returns one player's by opponent splits as several result sets.
+- **What:** Compare one NBA player's statistics against different opposing teams. Returns named tables with headers and rows. Pass player_id from nba_players or nba_team_roster, and optionally season (YYYY-YY, current by default) and measure_type (default Base). Use nba_player_game_logs to inspect the specific games against an opponent.
 - **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; required upstream; `per_mode` (string, optional) — Aggregation; `player_id` (integer, **required**) — Player id from nba-players or nba-team-roster; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type
 
 ### `nba_player_dash_pt_pass`
@@ -22447,7 +22447,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_player_pt_shot`
 
 - **HTTP:** `GET /nba/player-pt-shot`
-- **What:** Returns the league's player shooting table: one row per player with the shooting line, split overall and from three. Returns the league's player shooting table: one row per player with the shooting line, split overall and from three.
+- **What:** Get the league's player shooting table for a season, one row per player: PLAYER_ID, PLAYER_NAME, TEAM_ID, TEAM_ABBREVIATION, GP, G, FREQ, FGA, FGM, FG_PCT, FG3A, FG3M and FG3_PCT. Optional season (YYYY-YY, current by default), season_type and per_mode. Use nba_player_dash_pt_shots for one player's shot breakdowns or nba_team_pt_shot for team rows.
 - **Params:** `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `per_mode` (string, optional) — Optional aggregation.; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.
 
 ### `nba_player_stats`
@@ -22459,7 +22459,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_player_streak_finder`
 
 - **HTTP:** `GET /nba/player-streak-finder`
-- **What:** Returns player game streaks for a season: the streak rows the upstream computes, one row per streak, with the player identity and streak totals. Returns player game streaks for a season: the streak rows the upstream computes, one row per streak, with the player identity and streak totals.
+- **What:** Find NBA player game streaks for a season: the streak rows the upstream computes, one row per streak, with PLAYER_ID, PLAYER_NAME, PLAYER_NAME_LAST_FIRST and PTS verified. Optional season (YYYY-YY, current by default), season_type, player_id from nba_players to narrow to one player, and min_games for the shortest streak to keep. Use nba_player_game_logs to see the games behind a streak.
 - **Params:** `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `min_games` (integer, optional) — Optional minimum streak length in games.; `player_id` (integer, optional) — Optional player id from nba-players; narrows the streaks to one player.; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.
 
 ### `nba_players`
@@ -22519,31 +22519,31 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_team_dash_by_clutch`
 
 - **HTTP:** `GET /nba/team-dash-by-clutch`
-- **What:** Returns one team's by clutch splits as several result sets. Returns one team's by clutch splits as several result sets.
+- **What:** Get an NBA team's late-game clutch statistics as named tables with headers and rows. Pass team_id from nba_standings, and optionally season (YYYY-YY, current by default) and measure_type (default Base). Use nba_team_dash_by_game_splits for ordinary half and quarter totals or nba_player_dash_by_clutch for a single player.
 - **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; required upstream; `per_mode` (string, optional) — Aggregation; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type; `team_id` (integer, **required**) — Team id from nba-standings
 
 ### `nba_team_dash_by_game_splits`
 
 - **HTTP:** `GET /nba/team-dash-by-game-splits`
-- **What:** Returns one team's by game splits splits as several result sets. Returns one team's by game splits splits as several result sets.
+- **What:** Compare an NBA team's statistics across halves and quarters. Returns the NBA's named tables with headers and rows. Pass team_id from nba_standings and optionally season (YYYY-YY, current by default) and measure_type (default Base). Use nba_team_game_logs for the team's results by game or nba_team_dash_by_clutch for late-game splits.
 - **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; required upstream; `per_mode` (string, optional) — Aggregation; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type; `team_id` (integer, **required**) — Team id from nba-standings
 
 ### `nba_team_dash_by_last_n_games`
 
 - **HTTP:** `GET /nba/team-dash-by-last-n-games`
-- **What:** Returns one team's by last n games splits as several result sets. Returns one team's by last n games splits as several result sets.
+- **What:** Compare one NBA team's performance across the predefined recent-game windows returned by the NBA, as named tables with headers and rows. Pass team_id from nba_standings, and optionally season (YYYY-YY, current by default) and measure_type (default Base). The NBA sets the window sizes. Use nba_team_game_logs for a separate row for each game.
 - **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; required upstream; `per_mode` (string, optional) — Aggregation; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type; `team_id` (integer, **required**) — Team id from nba-standings
 
 ### `nba_team_dash_by_opponent`
 
 - **HTTP:** `GET /nba/team-dash-by-opponent`
-- **What:** Returns one team's by opponent splits as several result sets. Returns one team's by opponent splits as several result sets.
+- **What:** Compare an NBA team's statistics across opposing teams. Returns named tables with headers and rows. Pass team_id from nba_standings, and optionally season (YYYY-YY, current by default) and measure_type (default Base). Use nba_team_game_logs for one row per matchup or nba_player_dash_by_opponent to compare a single player's opponents.
 - **Params:** `league_id` (string, optional) — League id; only 00 (NBA) is verified; `measure_type` (string, optional) — Statistic family; required upstream; `per_mode` (string, optional) — Aggregation; `season` (string, optional) — Season in YYYY-YY form; defaults to the current season; `season_type` (string, optional) — Season type; `team_id` (integer, **required**) — Team id from nba-standings
 
 ### `nba_team_dash_pt_pass`
 
 - **HTTP:** `GET /nba/team-dash-pt-pass`
-- **What:** Returns one team's passing dashboard: the pass-type breakdowns the upstream computes for that team, as several result sets. Returns one team's passing dashboard: the pass-type breakdowns the upstream computes for that team, as several result sets.
+- **What:** Get one NBA team's passing dashboard: the pass-type breakdowns the upstream computes for that team, as tables with headers and rows. team_id from nba_standings is required; optional season (YYYY-YY, current by default), season_type and per_mode. Use nba_player_dash_pt_pass for one player's passes by type and target, or nba_team_dash_pt_shots for the team's shot breakdowns.
 - **Params:** `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `per_mode` (string, optional) — Optional aggregation.; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.; `team_id` (integer, **required**) — Required team id from nba-standings.
 
 ### `nba_team_dash_pt_reb`
@@ -22555,7 +22555,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_team_dash_pt_shots`
 
 - **HTTP:** `GET /nba/team-dash-pt-shots`
-- **What:** Returns one team's tracking shot dashboard: the shot breakdowns the upstream computes for that team (by touch time and shot type), as several result sets. Returns one team's tracking shot dashboard: the shot breakdowns the upstream computes for that team (by touch time and shot type), as several result sets.
+- **What:** Get one NBA team's tracking shot dashboard: the shot breakdowns the upstream computes for that team (by touch time and shot type), as tables with headers and rows. team_id from nba_standings is required; optional season (YYYY-YY, current by default), season_type and per_mode. Use nba_player_dash_pt_shots for one player or nba_team_pt_shot for the league-wide team shooting table.
 - **Params:** `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `per_mode` (string, optional) — Optional aggregation.; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.; `team_id` (integer, **required**) — Required team id from nba-standings.
 
 ### `nba_team_details`
@@ -22567,25 +22567,25 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_team_game_logs`
 
 - **HTTP:** `GET /nba/team-game-logs`
-- **What:** Returns one team's game log for a season, one row per game with the team's box-score line (field goals, threes, rebounds, assists, steals, blocks, turnovers, points and plus-minus). Returns one team's game log for a season, one row per game with the team's box-score line (field goals, threes, rebounds, assists, steals, blocks, turnovers, points and plus-minus).
+- **What:** Get one NBA team's game log for a season, one row per game: TEAM_ID, TEAM_ABBREVIATION, TEAM_NAME, GAME_ID, GAME_DATE, MATCHUP, WL, MIN, FGM, FGA, FG_PCT, FG3M, REB, AST, STL, BLK, TOV, PTS and PLUS_MINUS. team_id from nba_standings is required; optional season (YYYY-YY, current by default) and season_type. Use nba_player_game_logs for one player or nba_box_score with a GAME_ID for the full game.
 - **Params:** `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.; `team_id` (integer, **required**) — Required team id from nba-standings.
 
 ### `nba_team_info_common`
 
 - **HTTP:** `GET /nba/team-info-common`
-- **What:** Returns one team's identity and season summary: city, name, abbreviation, code, conference and division, the win/loss record and per-game team averages, plus the team's available seasons. Returns one team's identity and season summary: city, name, abbreviation, code, conference and division, the win/loss record and per-game team averages, plus the team's available seasons.
+- **What:** Get one NBA team's identity and season summary: TEAM_ID, SEASON_YEAR, TEAM_CITY, TEAM_NAME, TEAM_ABBREVIATION, TEAM_CODE, TEAM_CONFERENCE, TEAM_DIVISION, W, L, PTS_PG, REB_PG, AST_PG and OPP_PTS_PG, as tables with headers and rows. team_id from nba_standings is required; optional season (YYYY-YY, current by default) and season_type. Use it before nba_team_roster or nba_team_game_logs, or nba_team_details for arena, ownership and titles.
 - **Params:** `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.; `team_id` (integer, **required**) — Required team id from nba-standings.
 
 ### `nba_team_on_off`
 
 - **HTTP:** `GET /nba/team-on-off`
-- **What:** Returns a team's on-court/off-court player splits: the on-court and off-court rows the upstream computes, with each player's minutes and rating impact. Returns a team's on-court/off-court player splits: the on-court and off-court rows the upstream computes, with each player's minutes and rating impact.
+- **What:** Get one NBA team's on-court/off-court player splits: the on-court and off-court result sets the upstream computes for that team's players, with columns passed through as returned. team_id from nba_standings is required; optional season (YYYY-YY, current by default), season_type, per_mode and measure_type (Base by default). Use nba_lineups for five-man lineup units or nba_team_dash_by_game_splits for the team's own splits.
 - **Params:** `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `measure_type` (string, optional) — Optional statistic family.; `per_mode` (string, optional) — Optional aggregation.; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.; `team_id` (integer, **required**) — Required team id from nba-standings.
 
 ### `nba_team_pt_shot`
 
 - **HTTP:** `GET /nba/team-pt-shot`
-- **What:** Returns the league's team shooting table: one row per team with the shooting line, split overall and from three. Returns the league's team shooting table: one row per team with the shooting line, split overall and from three.
+- **What:** Get the league's team shooting table for a season, one row per team: TEAM_ID, TEAM_NAME, TEAM_ABBREVIATION, GP, G, FREQ, FGA, FGM, FG_PCT, FG3A, FG3M and FG3_PCT. Optional season (YYYY-YY, current by default), season_type and per_mode. Use nba_opp_pt_shot for the shooting each team allows or nba_team_dash_pt_shots for one team's breakdowns.
 - **Params:** `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.; `per_mode` (string, optional) — Optional aggregation.; `season` (string, optional) — Optional season in YYYY-YY form; defaults to the current NBA season.; `season_type` (string, optional) — Optional season type.
 
 ### `nba_team_roster`
@@ -22615,7 +22615,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `nba_team_years`
 
 - **HTTP:** `GET /nba/team-years`
-- **What:** Returns every franchise and the range of seasons it has played, one row per team. Returns every franchise and the range of seasons it has played, one row per team.
+- **What:** List every NBA franchise with the range of seasons it has played, one row per team: TEAM_ID, ABBREVIATION, MIN_YEAR and MAX_YEAR (no team names). Takes only the optional league_id and makes one statistics read. Use it to find a franchise's team_id and season span before nba_franchise_history, nba_team_details or nba_team_game_logs.
 - **Params:** `league_id` (string, optional) — Optional league id; only 00 (NBA) is verified.
 
 ## NBC News (5)
@@ -23863,7 +23863,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `opendota_player`
 
 - **HTTP:** `GET /opendota/player`
-- **What:** OpenDota Player profile. Returns one OpenDota player profile as OpenDota sends it: persona name, avatar, Steam id and profile URL, rank tier and leaderboard rank, MMR estimate, country, plus status, last login and the Plus flag. Everything is returned, personal data included.
+- **What:** Get one Dota 2 player profile from OpenDota by a positive 32-bit Steam account_id. Returns the available source profile fields, including persona, avatar, Steam profile, rank tier, leaderboard rank, estimated MMR and country. Use opendota_search or opendota_pro_players to find the account ID. Unpopulated accounts may have empty profiles.
 - **Params:** `account_id` (integer, **required**) — Required positive OpenDota account id (the 32-bit Steam account id), for example 86745912. Take it from opendota_pro_players, opendota_search, opendota_top_players or the extras of opendota_match players. An account OpenDota has no data for returns an empty profile or zero counts; an id OpenDota does not know at all returns not found.
 
 ### `opendota_player_counts`
@@ -24729,7 +24729,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `papajohns_allergens`
 
 - **HTTP:** `GET /papajohns/allergens`
-- **What:** Get Papa John's full allergen guide. Returns Papa John's complete published item x allergen matrix (crusts, sauces, cheeses, meats, veggies, and more), grouped by section, each item flagged for peanut, tree nut, egg, milk, wheat, soy, fish, shellfish, and sesame content.
+- **What:** Get Papa John's published allergen guide in one call, with no inputs. Returns the full item-by-allergen matrix grouped by menu section, including crusts, sauces, cheeses, meats and vegetables. Each row carries source flags for peanut, tree nut, egg, milk, wheat, soy, fish, shellfish and sesame.
 - **Params:** _none_
 
 ### `papajohns_colombia_menu`
@@ -25249,7 +25249,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `pgatour_stats`
 
 - **HTTP:** `GET /pgatour/stats`
-- **What:** Get the golf statistics overview. Returns the selected public golf resource with its native identity, tour and resolved season context. Player IDs retain significant leading zeroes.
+- **What:** Browse the published statistics index for one golf tour. `tour` accepts R (PGA Tour, default), S (PGA Tour Champions), H (Korn Ferry Tour), or Y (PGA Tour Americas). Returns the source season year, categories, subcategories, featured stats, and stat IDs as strings so leading zeroes survive. Use pgatour_stat_detail for the rows of one selected statistic.
 - **Params:** `tour` (string, optional) — R: PGA Tour; S: Champions; H: Korn Ferry; Y: Americas
 
 ### `pgatour_tournament_broadcast`
@@ -25911,7 +25911,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `polymarket_event_detail`
 
 - **HTTP:** `GET /polymarket/event/{slug}`
-- **What:** Get Polymarket event detail. Returns one Polymarket event. This endpoint does not require a Polymarket user token, wallet signature, cookies, or personal account authentication.
+- **What:** Look up one public Polymarket event by its `slug`, such as world-cup-winner. Returns the event ID, title, status, published metrics, and nested market summaries where available. Find event slugs with polymarket_search or polymarket_events. Use polymarket_market_detail when you need a single market rather than the enclosing event.
 - **Params:** `slug` (string, **required**) — Polymarket event slug
 
 ### `polymarket_event_tags`
@@ -25941,7 +25941,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `polymarket_leaderboard`
 
 - **HTTP:** `GET /polymarket/leaderboard`
-- **What:** List Polymarket leaderboard rows. Returns trader leaderboard rows. The `window` enum accepts `1d`, `7d`, `30d`, and `all`; the `sort_by` enum accepts `profit` and `volume`.
+- **What:** Rank public Polymarket accounts by profit or volume over 1d, 7d, 30d or all time. Defaults to 30d, profit and 20 rows, with a maximum of 100. Returns ranked account rows with published trader identities and performance values. Use polymarket_activity_trades for trades associated with a particular market condition ID.
 - **Params:** `limit` (integer, optional) — Maximum rows, defaults to 20 and supports up to 100; `sort_by` (string, optional) — Leaderboard sort; `window` (string, optional) — Leaderboard time window
 
 ### `polymarket_market_detail`
@@ -25995,13 +25995,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `polymarket_rewards_markets`
 
 - **HTTP:** `GET /polymarket/rewards/markets`
-- **What:** List Polymarket rewards markets. Returns public rewards-market rows used by Polymarket's `/rewards` page. The `order_by` enum accepts `market`, `earnings`, `max_spread`, `min_size`, `rate_per_day`, `price`, `earning_percentage`, and `spread`; the `position` enum accepts `asc` and `desc`; the `tag_slug` enum accepts `all`, `politics`, `sports`, `crypto`, `pop-culture`, `middle-east`, `business`, and `science`.
+- **What:** Discover Polymarket markets eligible for liquidity rewards on a given date, defaulting to today in UTC. Filter by question text or category and sort by reward or market measures such as rate_per_day, max_spread or min_size. Returns market rows with reward terms. Use the returned cursor for another page. limit defaults to 100 and supports at most 100.
 - **Params:** `cursor` (string, optional) — Optional rewards cursor from a prior response; defaults to MA==; `date` (string, optional) — Reward program date in YYYY-MM-DD format; defaults to today in UTC; `limit` (integer, optional) — Maximum rows, defaults to 100 and supports up to 100; `order_by` (string, optional) — Rewards market sort; `position` (string, optional) — Sort direction; `q` (string, optional) — Optional market question search text; `tag_slug` (string, optional) — Rewards category
 
 ### `polymarket_search`
 
 - **HTTP:** `GET /polymarket/search`
-- **What:** Search Polymarket events. Searches Polymarket and returns event results. The `status` enum accepts `open`, `closed`, and `all`; the `sort` enum accepts `relevance`, `volume24hr`, `volume`, `liquidity`, and `endDate`.
+- **What:** Find public Polymarket events by keyword `q`. Returns matching events and their nested markets, with optional tag or profile matches. `status` defaults to open and also accepts closed or all. Sort by relevance, volume24hr, volume, liquidity, or endDate. `limit` defaults to 10 and caps at 50. Use polymarket_event_detail to retrieve a selected event by slug.
 - **Params:** `ascending` (boolean, optional) — Sort ascending when true; `include_profiles` (boolean, optional) — Include matching profiles; `include_tags` (boolean, optional) — Include matching tags; `limit` (integer, optional) — Maximum events, defaults to 10 and supports up to 50; `q` (string, **required**) — Search query; `sort` (string, optional) — Search sort; `status` (string, optional) — Event status filter
 
 ### `polymarket_tag`
@@ -28687,7 +28687,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `sec_company_search`
 
 - **HTTP:** `GET /sec/company/search`
-- **What:** Resolve a ticker or company name to EDGAR companies. Resolves a ticker symbol or company-name query to SEC EDGAR companies (CIK, ticker, name).
+- **What:** Find SEC EDGAR company identifiers by ticker symbol or company-name query `q`. Returns matching companies with CIK, ticker, and name. `limit` defaults to 10 and supports up to 100 matches. Use the CIK with sec_company_submissions to retrieve filing history.
 - **Params:** `limit` (integer, optional) — Max matches, default 10, max 100; `q` (string, **required**) — Ticker symbol or company name
 
 ### `sec_company_submissions`
@@ -29265,7 +29265,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `shop_app_search`
 
 - **HTTP:** `GET /shop-app/search`
-- **What:** Search Shop.app products. Searches Shop.app product results. Limit defaults to 20 and accepts values up to 50.
+- **What:** Find Shop.app products by keyword `query`. Returns result groups and product cards with product and variant IDs, titles, URLs, shops, and prices. `limit` defaults to 20 and caps at 50. `in_stock` defaults to true and `on_sale` to false. The compatibility flag `deep_search` leaves results unchanged. Use shop_app_product to inspect a selected product.
 - **Params:** `deep_search` (boolean, optional) — Accepted for compatibility; Shop.app no longer offers a separate deep search mode, so results are unchanged; `in_stock` (boolean, optional) — Request in-stock products; `limit` (integer, optional) — Maximum products, defaults to 20 and supports up to 50; `on_sale` (boolean, optional) — Request sale products; `query` (string, **required**) — Search query
 
 ### `shop_app_shop`
@@ -29431,7 +29431,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `shopify_product_recommendations`
 
 - **HTTP:** `GET /shopify/products/{handle}/recommendations`
-- **What:** List Shopify product recommendations. Returns recommended products from Shopify's product recommendations.
+- **What:** Get public Shopify product recommendations for a seed handle on the storefront specified by url. The intent is related by default or complementary by request. Returns normalized product recommendations, up to 20, with a default of 10. Use shopify_product to look up the seed product on the same storefront.
 - **Params:** `handle` (string, **required**) — Product handle; `intent` (string, optional) — Recommendation intent. Allowed values: related, complementary; `limit` (integer, optional) — Maximum products, defaults to 10 and supports up to 20; `url` (string, **required**) — Shopify storefront URL
 
 ### `shopify_products`
@@ -29461,7 +29461,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `shopify_store`
 
 - **HTTP:** `GET /shopify/store`
-- **What:** Get Shopify store metadata. Resolves a public Shopify storefront and returns its metadata.
+- **What:** Resolve a public Shopify storefront from its full HTTP or HTTPS `url`. Returns the requested and resolved storefront URLs plus store name, currency, country, and published catalog counts when exposed. For product records use shopify_products, or shopify_product for a known product handle.
 - **Params:** `url` (string, **required**) — Shopify storefront URL
 
 ## SimilarWeb (2)
@@ -31093,7 +31093,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `speedrun_level_categories`
 
 - **HTTP:** `GET /speedrun/levels/{id}/categories`
-- **What:** Get Speedrun level categories. Returns complete native level categories and context. Use game/category/level discovery IDs, not mutable abbreviations. Metadata embeds preserve their native wrappers; account/profile embeds are excluded. Records count places and preserve ties, empty boards and native pagination. Variable resources return every applicable value and its source scope.
+- **What:** List the per-level categories for an opaque Speedrun.com level id from speedrun_levels. Returns category IDs, names, types, rules and miscellaneous flags, with optional game or variables embeds. Filter by miscellaneous, including explicit false, or sort by name, miscellaneous or pos. Pass the category ID to speedrun_level_leaderboard to query a specific board.
 - **Params:** `direction` (string, optional) — Native order direction; `embed` (array, optional) — Native metadata embeds, comma-separated; `id` (string, **required**) — Native level ID, opaque alphanumeric; `miscellaneous` (boolean, optional) — Select source miscellaneous flag, preserving explicit false; `orderby` (string, optional) — Native contextual order
 
 ### `speedrun_level_detail`
@@ -31117,19 +31117,19 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `speedrun_level_variables`
 
 - **HTTP:** `GET /speedrun/levels/{id}/variables`
-- **What:** Get Speedrun level variables. Returns complete native level variables and context. Use game/category/level discovery IDs, not mutable abbreviations. Metadata embeds preserve their native wrappers; account/profile embeds are excluded. Records count places and preserve ties, empty boards and native pagination. Variable resources return every applicable value and its source scope.
+- **What:** List the variables that apply to an opaque Speedrun.com level id from speedrun_levels. Returns variable IDs, scopes, mandatory and user-defined flags and every source value ID and label. Supports the game embed and native ordering. Use this to build filters for speedrun_level_leaderboard, or call speedrun_category_variables for variables in one category.
 - **Params:** `direction` (string, optional) — Native order direction; `embed` (array, optional) — Native metadata embeds, comma-separated; `id` (string, **required**) — Native level ID, opaque alphanumeric; `orderby` (string, optional) — Native contextual order
 
 ### `speedrun_levels`
 
 - **HTTP:** `GET /speedrun/games/{id}/levels`
-- **What:** Get native game levels. Reads anonymous Speedrun.com v1 metadata and preserves native opaque identifiers, run context and pagination. Source attribution: Speedrun.com.
+- **What:** List Speedrun.com levels for an opaque game `id` from speedrun_games. Returns the site's level IDs, names, URLs, and links for stages used by per-level categories and leaderboards. Sort by name or native position (pos), choose asc or desc, and optionally embed categories or variables.
 - **Params:** `direction` (string, optional) — Native order direction; `embed` (array, optional) — Metadata embeds; `id` (string, **required**) — Native opaque alphanumeric game ID; `orderby` (string, optional) — Native level order
 
 ### `speedrun_records`
 
 - **HTTP:** `GET /speedrun/games/{id}/records`
-- **What:** Get native top-one game record boards. Reads anonymous Speedrun.com v1 metadata and preserves native opaque identifiers, run context and pagination. Source attribution: Speedrun.com.
+- **What:** List Speedrun.com record boards across a game's categories and levels using the opaque game id from speedrun_games. Returns native board context, run IDs, player identities, times and links. top defaults to 1 and counts places, preserving tied runs. Use max and offset to page through boards, skip_empty to omit empty boards, and speedrun_level_leaderboard for one level and category.
 - **Params:** `embed` (array, optional) — Metadata embeds; `id` (string, **required**) — Native opaque alphanumeric game ID; `max` (integer, optional) — Native page size from 1 to 200; `offset` (integer, optional) — Native zero-based result offset; `skip_empty` (boolean, optional) — Omit empty boards when true; explicit false preserved; `top` (integer, optional) — Top places, API budget1–200; compatibility default1
 
 ### `speedrun_resource_options`
@@ -31345,7 +31345,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `sportskeeda_guessing_game_entities`
 
 - **HTTP:** `GET /sportskeeda/guessing-game-entities`
-- **What:** List players for a Sportskeeda guessing game. Returns the live public entity list used by a discovered player-guessing game, including the game-specific team, position, and profile fields.
+- **What:** Read the public participant list behind one Sportskeeda player guessing game. Pass the host-free `slug` from sportskeeda_guessing_games for WWE Brainbuster or NFL Gridle. Returns the current player or entity list with the names and game-specific teams, positions, and profile attributes published for that game.
 - **Params:** `slug` (string, **required**) — Discovered host-free game page path
 
 ### `sportskeeda_guessing_games`
@@ -31721,7 +31721,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `spotify_albums_search`
 
 - **HTTP:** `GET /spotify/albums/search`
-- **What:** Search Spotify albums. Returns Spotify album search results for a search term. Caller-supplied Spotify bearer or client tokens are not required.
+- **What:** Search Spotify album metadata by q. Use offset and limit to paginate, with limit clamped to 1–50. Optional flags request pre-release and other context where available. Returns album search results without requiring a Spotify token. Use spotify_tracks_search for tracks.
 - **Params:** `include_album_pre_releases` (boolean, optional) — Include album pre-release results; `include_audiobooks` (boolean, optional) — Include audiobook context where available; `include_authors` (boolean, optional) — Include authors; `include_episode_content_ratings_v2` (boolean, optional) — Include Spotify episode content ratings v2; `include_pre_releases` (boolean, optional) — Include pre-release results; `limit` (integer, optional) — Album result limit, clamped to 1-50; `number_of_top_results` (integer, optional) — Top result limit, clamped to 1-50; `offset` (integer, optional) — Search offset; `q` (string, **required**) — Search term
 
 ### `spotify_artist`
@@ -31811,7 +31811,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `spotify_playlists_search`
 
 - **HTTP:** `GET /spotify/playlists/search`
-- **What:** Search Spotify playlists. Returns Spotify playlist search results for a search term. Caller-supplied Spotify bearer or client tokens are not required.
+- **What:** Search Spotify playlists by keyword `q`. Returns playlist matches with Spotify URIs, titles, and links when available, plus a deduplicated cross-entity results view. Use `offset` for paging, `limit` for playlist matches (default 10), and `number_of_top_results` for top matches (default 5). Both limits cap at 50. Use spotify_search for broader catalog results across entity types.
 - **Params:** `include_album_pre_releases` (boolean, optional) — Include album pre-release results; `include_audiobooks` (boolean, optional) — Include audiobook context where available; `include_authors` (boolean, optional) — Include authors; `include_episode_content_ratings_v2` (boolean, optional) — Include Spotify episode content ratings v2; `include_pre_releases` (boolean, optional) — Include pre-release results; `limit` (integer, optional) — Playlist result limit, clamped to 1-50; `number_of_top_results` (integer, optional) — Top result limit, clamped to 1-50; `offset` (integer, optional) — Search offset; `q` (string, **required**) — Search term
 
 ### `spotify_popular_by_country`
@@ -33228,7 +33228,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `tcdb_birthdays`
 
 - **HTTP:** `GET /tcdb/birthdays`
-- **What:** List TCDB birthdays. Lists the people with trading cards who were born on one day of the year.
+- **What:** List people in the Trading Card Database born on a given calendar day. Pass month from 1 to 12 and day from 1 to 31. Returns names and TCDB person IDs, with limit defaulting to 25 and capped at 100. Use tcdb_person with a returned ID to find that person's cards.
 - **Params:** `day` (integer, **required**) — Day of the month 1-31; `limit` (integer, optional) — Most people to return, default 25, max 100; `month` (integer, **required**) — Month 1-12
 
 ### `tcdb_card`
@@ -33360,7 +33360,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `tcdb_set_images`
 
 - **HTTP:** `GET /tcdb/set/images`
-- **What:** List a TCDB set's packaging images. Lists the photos of a set's packs, boxes and albums, and its sell sheets and advertisements.
+- **What:** List Trading Card Database images for the packaging and promotional materials of a set by numeric `set_id`. Returns image URLs, captions, submitters, and image kind when available, including packs, boxes, albums, and sell sheets. A known set with no images returns an empty list. Use tcdb_set_checklist for individual card images.
 - **Params:** `set_id` (string, **required**) — Numeric TCDB set id
 
 ### `tcdb_set_index`
@@ -35400,7 +35400,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `tiktok_top_ads_suggestions`
 
 - **HTTP:** `GET /tiktok/top-ads/suggestions`
-- **What:** Retrieve TikTok Top Ads suggestions. Returns Top Ads search suggestions from TikTok Creative Center. `count` is the maximum number of suggestions (default 50) and `scenario` picks the suggestion scenario id (default 1). The `query` list can be empty for the default scenario.
+- **What:** Get suggested search terms from TikTok Creative Center Top Ads. Set count to cap suggestions, default 50, and scenario to select the suggestion context, default 1. Returns suggested strings in query, which can be empty. Use tiktok_top_ads_list to find matching ads or tiktok_top_ads_recommend for related ads when you have a material ID.
 - **Params:** `count` (integer, optional) — Maximum number of suggestions to return; `scenario` (integer, optional) — Suggestion scenario id
 
 ### `tiktok_trending`
@@ -35522,7 +35522,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `timeslive_news`
 
 - **HTTP:** `GET /timeslive/news`
-- **What:** Get TimesLIVE top stories. Returns current TimesLIVE stories, including section-specific headlines. Article access can vary by story.
+- **What:** Get current headline metadata from the South African TimesLIVE top-stories feed. Takes no arguments and returns items with headlines, links, summaries, publication times, and bylines when available. Use timeslive_headlines with a section from timeslive_sections for coverage of that section, or send a story URL to timeslive_article for its body.
 - **Params:** _none_
 
 ### `timeslive_sections`
@@ -36120,7 +36120,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `tripadvisor_place`
 
 - **HTTP:** `GET /tripadvisor/place`
-- **What:** Get TripAdvisor place. Returns a rich TripAdvisor place profile.
+- **What:** Look up one public Tripadvisor place by its page URL or location id. Returns a normalized profile with the listing type, title, address, rating, review count, photos and type-specific details when available. Supports places such as destinations, attractions, bookable tours, restaurants and hotels. Use tripadvisor_hotels for hotel discovery.
 - **Params:** `id` (string, optional) — TripAdvisor location id fallback; `url` (string, optional) — TripAdvisor place URL
 
 ### `tripadvisor_reviews`
@@ -36968,7 +36968,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `vestiaire_suggest`
 
 - **HTTP:** `GET /vestiaire/suggest`
-- **What:** Vestiaire Collective search-box autocomplete. Returns Vestiaire Collective's own search-box autocomplete suggestions for a partial query: matching brands plus completed search phrases. Public data, sourced from Vestiaire Collective's own search-suggestions service.
+- **What:** Autocomplete a partial search-box query `q` on Vestiaire Collective. Returns matching brands with their IDs and completed search phrases. Pass a brand ID as `brand_id` or use a completed phrase in vestiaire_search to look up product listings. A valid query can return empty suggestions.
 - **Params:** `q` (string, **required**) — Partial search query to autocomplete
 
 ## Viator (9)
@@ -39111,7 +39111,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `yahoo_finance_ticker_quote`
 
 - **HTTP:** `GET /yahoo-finance/ticker/{symbol}/quote`
-- **What:** Yahoo Finance ticker quote. Returns fast quote fields for one Yahoo Finance `symbol` such as `AAPL`, for example `regularMarketPrice`, in a `quotes` list alongside the requested `symbols`. The symbol is the only input.
+- **What:** Retrieve quick Yahoo Finance quote fields for one symbol such as AAPL. Returns the requested symbols and a quotes array with available fields such as regularMarketPrice. Use yahoo_finance_ticker_history for historical price rows.
 - **Params:** `symbol` (string, **required**) — Yahoo Finance symbol such as AAPL
 
 ### `yahoo_finance_ticker_sec_filings`
@@ -39859,13 +39859,13 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `yelp_business_menu`
 
 - **HTTP:** `GET /yelp/business/{id}/menu`
-- **What:** Get Yelp business menu. Fetches menu items for a Yelp business.
+- **What:** Read a Yelp business menu by `id`, using the alias or encoded business ID from yelp_search. Returns item names, descriptions, listed prices, review counts, and photos when present. An empty list indicates no menu items on file. Use yelp_business for the business profile or yelp_business_reviews for customer reviews.
 - **Params:** `id` (string, **required**) — Yelp business alias or encoded id
 
 ### `yelp_business_photos`
 
 - **HTTP:** `GET /yelp/business/{id}/photos`
-- **What:** Get Yelp business photos. Fetches the photo gallery for a Yelp business.
+- **What:** Get the public Yelp photo gallery for a business alias or encoded ID. Set limit from 1 to 50 and use offset for subsequent pages. Returns total, pagination and photo entries with URLs, captions, dimensions and timestamps where available. Use yelp_business_reviews for review text or yelp_business_menu for menu data.
 - **Params:** `id` (string, **required**) — Yelp business alias or encoded id; `limit` (integer, optional) — Max photos to return, 1-50; `offset` (integer, optional) — Pagination offset
 
 ### `yelp_business_review_highlights`
@@ -39877,7 +39877,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `yelp_business_reviews`
 
 - **HTTP:** `GET /yelp/business/{id}/reviews`
-- **What:** Get Yelp business reviews. Fetches reviews for a Yelp business.
+- **What:** Read individual Yelp reviews for one business. Pass the business alias or encoded ID as `id`, obtainable from yelp_search. Returns review text, ratings, language, authors, and share URLs when present. Use `limit` (1–50, default 20) and `offset` to page through reviews. For the aggregate rating and business profile, use yelp_business.
 - **Params:** `id` (string, **required**) — Yelp business alias or encoded id; `limit` (integer, optional) — Max reviews to return, 1-50; `offset` (integer, optional) — Pagination offset
 
 ### `yelp_business_reviews_search`
@@ -39895,7 +39895,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `yelp_search`
 
 - **HTTP:** `GET /yelp/search`
-- **What:** Search Yelp businesses. Searches Yelp businesses for a term and location.
+- **What:** Find Yelp businesses by `term` and `location` (neighborhood, city, state, or ZIP code). Returns business IDs, names, categories, addresses, coordinates, photos, ratings, and review counts where available. `limit` defaults to 20 and caps at 50. Use `offset` for another result window. Pass a returned business ID to yelp_business for details or yelp_business_reviews for review text.
 - **Params:** `limit` (integer, optional) — Max results to return, 1-50; `location` (string, **required**) — Neighborhood, city, state, or zip code; `offset` (integer, optional) — Pagination offset; `term` (string, **required**) — Search term
 
 ## YOOX (4)

@@ -139,7 +139,7 @@ All paths are relative to the API base `https://api.crawlora.net/api/v1` and req
 ### `pgatour_stats`
 
 - **HTTP:** `GET /pgatour/stats`
-- **What:** Get the golf statistics overview. Returns the selected public golf resource with its native identity, tour and resolved season context. Player IDs retain significant leading zeroes.
+- **What:** Browse the published statistics index for one golf tour. `tour` accepts R (PGA Tour, default), S (PGA Tour Champions), H (Korn Ferry Tour), or Y (PGA Tour Americas). Returns the source season year, categories, subcategories, featured stats, and stat IDs as strings so leading zeroes survive. Use pgatour_stat_detail for the rows of one selected statistic.
 - **Params:** `tour` (string, optional) — R: PGA Tour; S: Champions; H: Korn Ferry; Y: Americas
 
 ### `pgatour_tournament_broadcast`
